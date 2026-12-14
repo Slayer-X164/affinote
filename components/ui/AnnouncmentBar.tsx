@@ -2,12 +2,12 @@
 import { motion } from "motion/react";
 
 const announcements = [
-  "🧨 Diwali sale is live",
-  "💖 Create Beautiful Memories On The Web",
-  "🧨 Diwali sale is live",
-  "💖 Create Beautiful Memories On The Web",
-  "🧨 Diwali sale is live",
-  "💖 Create Beautiful Memories On The Web",
+  "👋 Welcome to our community",
+  "✨ Discover something new",
+  "💙 Thanks for stopping by",
+  "👋 Welcome to our community",
+  "✨ Discover something new",
+  "💙 Thanks for stopping by",
 
 ];
 
