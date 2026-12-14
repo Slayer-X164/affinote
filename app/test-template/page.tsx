@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import ApologyForBf from "@/components/templates/ApologyForBf";
@@ -16,6 +17,9 @@ import MemoryTimeline from "@/components/templates/MemoryTimeline";
 import ModernLoveWebsite from "@/components/templates/FreeTemp";
 import Valentine_1 from "@/components/templates/Valentine_1";
 import WebProposal from "@/components/templates/WebProposal";
+
+const visibilityKey = "affinote:test-template:show-picker";
+const selectionKey = "affinote:test-template:selected";
 
 const templates = [
   { name: "Happy Couples Day", Component: HappyCouplesDay },
@@ -34,11 +38,39 @@ const templates = [
   { name: "Valentine 1", Component: Valentine_1 },
 ];
 
-export default function TestTemplate() {
-  const [selected, setSelected] = useState(0);
-  const [showPicker, setShowPicker] = useState(true);
+function readSetting(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function saveSetting(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Keep previews usable when browser storage is blocked.
+  }
+}
+
+function TestTemplate() {
+  const [selected, setSelected] = useState(() => readSetting(selectionKey));
+  const [showPicker, setShowPicker] = useState(() => readSetting(visibilityKey) !== "false");
   const toggleLabel = showPicker ? "Hide template picker" : "Show template picker";
-  const Template = templates[selected].Component;
+
+  function selectTemplate(name: string) {
+    setSelected(name);
+    saveSetting(selectionKey, name);
+  }
+
+  function togglePicker() {
+    setShowPicker(!showPicker);
+    saveSetting(visibilityKey, String(!showPicker));
+  }
+
+  const { name: currentName, Component: Template } =
+    templates.find(({ name }) => name === selected) ?? templates[0];
 
   return (
     <>
@@ -48,11 +80,11 @@ export default function TestTemplate() {
           hidden={!showPicker}
           aria-label="Preview template"
           className="min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-md"
-          value={selected}
-          onChange={(event) => setSelected(Number(event.target.value))}
+          value={currentName}
+          onChange={(event) => selectTemplate(event.target.value)}
         >
-          {templates.map(({ name }, index) => (
-            <option key={name} value={index}>
+          {templates.map(({ name }) => (
+            <option key={name} value={name}>
               {name}
             </option>
           ))}
@@ -63,7 +95,7 @@ export default function TestTemplate() {
           title={toggleLabel}
           aria-controls="template-picker"
           aria-expanded={showPicker}
-          onClick={() => setShowPicker((visible) => !visible)}
+          onClick={togglePicker}
           className={`grid h-8 w-8 shrink-0 place-items-center cursor-pointer rounded-full border border-gray-300 bg-white text-gray-900 shadow-md transition-opacity hover:bg-gray-100 ${showPicker ? "" : "opacity-50"}`}
         >
           {showPicker ?  <FiEye /> : <FiEyeOff />}
@@ -73,3 +105,5 @@ export default function TestTemplate() {
     </>
   );
 }
+
+export default dynamic(() => Promise.resolve(TestTemplate), { ssr: false });
