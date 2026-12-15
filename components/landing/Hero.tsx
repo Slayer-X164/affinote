@@ -73,6 +73,7 @@ export default function Hero({
           <mark className="rounded-[18px] px-5 py-1.5 max-[741px]:rounded-xl max-[741px]:px-[.23em] max-[741px]:py-[3px]">
             {content.highlight}
           </mark>
+          
         </span>
       </h1>
       <p

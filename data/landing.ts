@@ -144,7 +144,7 @@ export const landing: LandingContent = {
     highlight: "Forever",
     description:
       "No coding needed. Customize live and get your personal shareable link.",
-    action: { label: "Get Your’s", href: "#explore" },
+    action: { label: "Login", href: "/login" },
     cta: explore,
   },
   steps: [

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 536 222" stroke="#722018" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="lilac" x2="1" y2=".7">
+      <stop stop-color="#dcc4fa"/>
+      <stop offset=".5" stop-color="#f5eaff"/>
+      <stop offset="1" stop-color="#ebdcfa"/>
+    </linearGradient>
+    <linearGradient id="blush" x2=".95" y2=".6">
+      <stop stop-color="#ffccd2"/>
+      <stop offset=".5" stop-color="#ffe0e0"/>
+      <stop offset="1" stop-color="#ffd6d9"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x2="1" y2=".9">
+      <stop stop-color="#ffb8bf"/>
+      <stop offset="1" stop-color="#ff94a9"/>
+    </linearGradient>
+    <linearGradient id="letter" x2="1" y2=".3">
+      <stop stop-color="#fff1ed"/>
+      <stop offset="1" stop-color="#fffaf7"/>
+    </linearGradient>
+  </defs>
+  <path fill="#f9e2ea" opacity=".85" stroke="none" d="M2 196C-4 164 180 174 244 174S477 163 485 191C489 209 435 211 315 219Q270 223 219 220L67 212Q3 209 2 196Z"/>
+  <g transform="rotate(-9 64 145)" stroke-linecap="butt">
+    <path fill="url(#lilac)" d="M65 111C31 67 10 127 54 122L79 121C109 74 73 87 65 111Z"/>
+    <rect x="25" y="131" width="92" height="60" rx="8" fill="url(#lilac)"/>
+    <rect x="19" y="117" width="102" height="24" rx="6" fill="url(#lilac)"/>
+    <path d="M63 118v72" stroke="#bc97ea" stroke-width="15"/>
+    <path d="M62 117v23" stroke="#d5b2f6" stroke-width="16"/>
+  </g>
+  <path fill="url(#ribbon)" d="M145 57C108 59 83 48 98 27Q117 6 147 41C168-35 244 23 156 51Z"/>
+  <circle cx="149" cy="49" r="9" fill="#ffadbb"/>
+  <path fill="url(#blush)" d="M93 97 230 71 244 162Q246 176 231 177L124 192Q111 194 109 181Z"/>
+  <path d="m95 110 139-26" stroke="#ffabb5" stroke-width="10" opacity=".34"/>
+  <path fill="url(#ribbon)" d="M140 86 164 82 180 185 155 188Z"/>
+  <path fill="url(#blush)" d="M76 82Q74 71 85 68L225 37Q236 35 239 46L243 68Q245 78 235 80L92 108Q81 110 80 100Z"/>
+  <path fill="url(#ribbon)" d="m137 57 24-5 7 41-25 5Z"/>
+  <path fill="#ff98aa" stroke="none" d="M204 128C191 113 181 138 207 148C232 118 205 115 204 128Z"/>
+  <g transform="rotate(1.3 308 140)" fill="url(#letter)">
+    <rect x="243" y="93" width="128" height="93" rx="10"/>
+    <path d="M244 102Q265 127 307 144Q344 131 370 101"/>
+    <path fill="url(#ribbon)" d="M307 134C298 118 282 138 309 154C333 136 318 118 307 134Z"/>
+  </g>
+  <g transform="rotate(17 415 126)">
+    <rect x="367" y="66" width="96" height="121" rx="9" fill="#fffdfd"/>
+    <rect stroke="none" x="377" y="83" width="76" height="86" rx="4" fill="url(#blush)"/>
+    <circle cx="425" cy="113" r="9.5" fill="#ffdfae" stroke="none"/>
+    <path d="m377 153 20-23q3-3 6 0l17 20 16-14q2-2 5 1l12 12v16q0 4-4 4h-68q-4 0-4-4Z" stroke="none" fill="#d6b4f2"/>
+    <path d="m378 153 19-23q3-3 6 0l17 20 16-14q2-2 5 1l11 12" fill="none" stroke="#b18ad8" stroke-width="3"/>
+  </g>
+  <path d="M457 30v16m18 7 9-11m2 24 14-6" stroke="#ffbf43" stroke-width="4" fill="none"/>
+</svg>
