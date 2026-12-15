@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 164" fill="none" role="img" aria-label="Paper plane flying right">
+<path d="M10 100 C42 145 104 138 100 101 C96 68 44 77 56 107 C74 147 133 83 180 82" stroke="#9479DF" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
+<g transform="translate(209 82) rotate(0)"><g stroke="#7955D9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-28 14 L28 0 L-19 -17 L-12 -3 Z" fill="#C5B1FF"/>
+<path d="M-28 14 L-12 -3 L28 0 L-9 5 Z" fill="#A58AF7"/>
+<path d="M-9 5 L-5 19 L28 0 Z" fill="#7955D9"/>
+<path d="M-12 -3 L-9 5 L28 0" fill="#E9DFFF"/>
+</g></g>
+</svg>

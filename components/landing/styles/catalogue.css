@@ -1,0 +1,120 @@
+/* Interactive views */
+body:has(.landing dialog[open]) {
+  overflow: hidden;
+}
+.landing dialog {
+  margin: auto;
+  border: 0;
+  padding: 0 22px 22px;
+  width: min(1060px, 95vw);
+  max-height: 90dvh;
+  background: white;
+  color: var(--ink);
+  border-radius: 20px;
+  text-align: left;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.landing dialog::backdrop {
+  background: #17161799;
+}
+.dialog-bar {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 14px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+.dialog-bar h2 {
+  font-size: 32px;
+}
+.dialog-bar button {
+  padding: 10px;
+}
+.dialog-bar a,
+.filters button,
+.catalogue-grid span {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+  text-align: center;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.filters button {
+  background: #f2f2f2;
+  color: inherit;
+  text-transform: capitalize;
+}
+.filters button[aria-pressed="true"] {
+  background: var(--yellow);
+}
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 18px;
+}
+.catalogue-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid #ddd;
+}
+.catalogue-grid strong {
+  font-size: 20px;
+}
+.catalogue-grid p {
+  flex: 1;
+  color: #555;
+}
+.catalogue-grid img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.gift-catalogue li {
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+.landing .gift-preview {
+  width: min(800px, 96vw);
+  font:
+    400 16px/1.5 var(--font-geist-sans),
+    sans-serif;
+  padding-bottom: 0;
+}
+.preview-body {
+  position: relative;
+  contain: paint;
+  isolation: isolate;
+  text-align: initial;
+}
+@media (max-width: 560px) {
+  .landing dialog {
+    padding-inline: 12px;
+  }
+  .dialog-bar {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .dialog-bar a,
+  .filters button {
+    padding: 12px;
+  }
+  .dialog-bar h2 {
+    font-size: 25px;
+  }
+}

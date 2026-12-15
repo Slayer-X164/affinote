@@ -1,32 +1,61 @@
-export const revalidate = 86400; // 24 hours
+import { Instrument_Sans, Nunito, Playpen_Sans } from "next/font/google";
+import { getCatalogue, landing } from "@/data/landing";
+import Hero from "@/components/landing/Hero";
+import HowItWorks from "@/components/landing/HowItWorks";
+import FeaturedGifts from "@/components/landing/FeaturedGifts";
+import Catalogue from "@/components/landing/Catalogue";
+import Reviews from "@/components/landing/Reviews";
+import FAQ from "@/components/landing/FAQ";
+import Bundles from "@/components/landing/Bundles";
+import Contact from "@/components/landing/Contact";
+import Footer from "@/components/landing/Footer";
+import "./landing.css";
 
-import AnnouncementBar from "@/components/ui/AnnouncmentBar";
-import ContactBox from "@/components/ui/ContactBox";
-import Footer from "@/components/ui/Footer";
-import Hero from "@/components/ui/Hero";
-import Navbar from "@/components/ui/Navbar";
+export const revalidate = 86400;
 
-import ReviewCarousel from "@/components/ui/ReviewCarousel";
+const instrument = Instrument_Sans({ subsets: ["latin"] });
+const playful = Playpen_Sans({
+  weight: "600",
+  subsets: ["latin"],
+  variable: "--font-playful",
+  preload: false,
+});
+const nunito = Nunito({
+  subsets: ["latin"],
+  variable: "--font-nunito",
+  preload: false,
+});
 
-import TemplateSection from "@/components/ui/TemplateSection";
-
-
-export default function Home() {
+export default async function Home() {
+  const gifts = await getCatalogue();
+  const { visible, announcement } = landing;
   return (
-   <div className="min-h-screen ">
-    {/* <div className="w-screen h-screen z-100  text-center gap-4 flex flex-col items-center justify-center bg-white position absolute left-0 top-0">
-      <Image src={"https://media.tenor.com/pPoUmi0Z1fUAAAAi/cat-pet.gif"} unoptimized width={200} height={200} alt="maintance cat" ></Image>
-      <h1 className="text-3xl font-bold   text-blue-500">Affinote is Under Maintenance!!</h1>
-      <h3 className="animate-pulse">will be back soon...</h3>
-    </div> */}
-    <AnnouncementBar/>
-
-    <Navbar/>
-    <Hero/>
-    <TemplateSection/>
-    <ReviewCarousel/>
-    <ContactBox/>
-    <Footer/>
-   </div>
+    <div
+      id="home"
+      className={`landing ${instrument.className} ${nunito.variable} ${playful.variable}`}
+    >
+      {announcement && (
+        <a className="announcement" href={announcement.href}>
+          {announcement.label}
+        </a>
+      )}
+      <main>
+        {visible.hero && (
+          <Hero content={landing.hero} links={landing.navigation} />
+        )}
+        {visible.steps && <HowItWorks steps={landing.steps} />}
+        {visible.featured && (
+          <FeaturedGifts featured={landing.featured} gifts={gifts} />
+        )}
+        {visible.reviews && <Reviews reviews={landing.reviews} />}
+        {visible.faq && <FAQ questions={landing.faqs} />}
+        {visible.bundles && (
+          <Bundles bundles={landing.bundles} perks={landing.perks} />
+        )}
+        {visible.contact && <Contact bundles={landing.bundles} />}
+      </main>
+      {visible.footer && <Footer content={landing.footer} />}
+      <Catalogue gifts={gifts} />
+    </div>
   );
 }
