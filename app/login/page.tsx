@@ -1,4 +1,6 @@
 import { Nunito } from "next/font/google";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 const nunito = Nunito({ subsets: ["latin"] });
@@ -6,11 +8,22 @@ const nunito = Nunito({ subsets: ["latin"] });
 export default function LoginPage() {
   return (
     <main
-      className={`${nunito.className} grid min-h-svh place-items-center overflow-clip
+      className={`${nunito.className} relative grid min-h-svh place-items-center overflow-clip
         bg-[#fdf6f8] bg-[url(/login/corner.svg),url(/login/clouds.svg)] bg-no-repeat
         bg-position-[left_top,center_bottom] bg-size-[min(23vw,32svh)_auto,100%_min(28vw,16.8svh)]
-        pt-[calc(1rem+0.45svh)] pb-4 text-center text-[#391922]`}
+        pt-16 pb-4 text-center text-[#391922] sm:pt-[calc(1rem+0.45svh)]`}
     >
+      <Link
+        href="/"
+        className="absolute top-3 left-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-full
+          border border-[#e3cdd3] bg-white/80 px-4 text-sm font-bold transition-colors
+          hover:bg-[#ffe4a6] focus-visible:outline-2 focus-visible:outline-offset-4
+          focus-visible:outline-[#8a5bbb] sm:top-6 sm:left-6"
+      >
+        <ArrowLeft aria-hidden size={18} />
+        Back to home
+      </Link>
+
       <div className="@container w-full max-w-[clamp(40rem,91.5svh,75rem)]">
         <div
           className="isolate flex flex-col items-center 
