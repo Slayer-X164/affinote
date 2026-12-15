@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X } from "lucide-react";
+import GiftDialog, { dialogAction } from "./GiftDialog";
 import type { Gift } from "@/data/landing";
 import { getVisitorId } from "@/lib/visitor";
 import { useFavorites } from "./GiftActions";
@@ -45,7 +45,7 @@ function MyLinks() {
   return purchases.length ? (
     <ul>
       {purchases.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} className="wrap-anywhere p-2.5">
           <a className="underline" href={`/v/${item.id}`}>
             {item.template_id.replaceAll("-", " ")} · {item.id}
           </a>
@@ -89,10 +89,9 @@ export default function Catalogue({ gifts }: { gifts: Gift[] }) {
   }, []);
 
   return (
-    <dialog
+    <GiftDialog
       ref={dialog}
-      className="gift-catalogue"
-      aria-label="All Gifts"
+      title="All Gifts"
       onClose={() => {
         setOpen(false);
         setCategory("All Gifts");
@@ -104,19 +103,11 @@ export default function Catalogue({ gifts }: { gifts: Gift[] }) {
           );
       }}
     >
-      <div className="dialog-bar">
-        <h2>All Gifts</h2>
-        <button
-          aria-label="Close catalogue"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-      </div>
-      <div className="filters">
+      <div className="mb-6 flex flex-wrap gap-2">
         {categories.map((label) => (
           <button
             key={label}
+            className="rounded-xl bg-[#f2f2f2] px-4 py-3 text-center font-semibold capitalize aria-pressed:bg-[#ffc64b] max-[561px]:px-3"
             aria-pressed={category === label}
             onClick={() => setCategory(label)}
           >
@@ -128,25 +119,33 @@ export default function Catalogue({ gifts }: { gifts: Gift[] }) {
         (category === "My Links" ? (
           <MyLinks />
         ) : results.length ? (
-          <div className="catalogue-grid">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] gap-[18px]">
             {results.map((gift) => (
-              <Link key={gift.id} href={`/edit/${gift.id}`} prefetch={false}>
+              <Link
+                className="flex flex-col gap-3 rounded-[18px] border border-[#ddd] p-3"
+                key={gift.id}
+                href={`/edit/${gift.id}`}
+                prefetch={false}
+              >
                 <Image
+                  className="aspect-[1.6] w-full rounded-xl object-cover"
                   unoptimized
                   alt=""
                   src={gift.image}
                   width={360}
                   height={220}
                 />
-                <strong>{gift.title}</strong>
-                <p>{gift.description}</p>
-                <span>Customize Gift · ₹{gift.price}</span>
+                <strong className="text-[20px]">{gift.title}</strong>
+                <p className="flex-1 text-[#555]">{gift.description}</p>
+                <span className={dialogAction}>
+                  Customize Gift · ₹{gift.price}
+                </span>
               </Link>
             ))}
           </div>
         ) : (
           <p>Use the heart on a featured gift to save it here.</p>
         ))}
-    </dialog>
+    </GiftDialog>
   );
 }

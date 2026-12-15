@@ -9,7 +9,6 @@ import FAQ from "@/components/landing/FAQ";
 import Bundles from "@/components/landing/Bundles";
 import Contact from "@/components/landing/Contact";
 import Footer from "@/components/landing/Footer";
-import "./landing.css";
 
 export const revalidate = 86400;
 
@@ -32,14 +31,22 @@ export default async function Home() {
   return (
     <div
       id="home"
-      className={`landing ${instrument.className} ${nunito.variable} ${playful.variable}`}
+      className={`${instrument.className} ${nunito.variable} ${playful.variable}
+        mx-auto max-w-[1440px] overflow-clip px-[clamp(12px,2.36vw,34px)] pt-[clamp(12px,2vw,29px)] pb-[49px]
+        text-center leading-[1.2] text-black [--section-gap:clamp(72px,8.05vw,116px)] [&_mark]:inline-block
+        [&_mark]:whitespace-nowrap [&_mark]:bg-[#ffc64b] [&_mark]:text-black
+        max-[561px]:[&_mark]:mt-[5px] [&_:is(a,button,summary)]:cursor-pointer
+        motion-safe:[&_:is(a,button,summary)]:transition-[filter,background-color]
+        [&_:is(a,button,summary):hover]:brightness-[.91] [&_:is(a,button,summary):active]:brightness-[.83]
+        [&_:focus-visible]:outline-[3px] [&_:focus-visible]:outline-offset-3
+        [&_:focus-visible]:outline-[#7656ed]`}
     >
       {announcement && (
-        <a className="announcement" href={announcement.href}>
+        <a className="block p-3" href={announcement.href}>
           {announcement.label}
         </a>
       )}
-      <main>
+      <main className="[&>section]:relative [&>section]:scroll-m-6">
         {visible.hero && (
           <Hero content={landing.hero} links={landing.navigation} />
         )}

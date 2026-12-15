@@ -73,7 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${geistSans.variable} ${playfairDisplay.variable} antialiased has-[#home_dialog[open]]:overflow-hidden`}
       >
         {children}
         <InAppBrowserWarning />

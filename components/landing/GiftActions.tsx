@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, Heart, X } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
+import GiftDialog, { dialogAction } from "./GiftDialog";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -50,6 +51,8 @@ export function Favorite({ gift }: { gift: Gift }) {
   }
   return (
     <button
+      className="absolute top-2 right-1.5 flex size-11 items-center justify-center rounded-full border border-[#ffcdc3]
+        bg-[#f9e5df] text-[#ff8282] shadow-[0_2px_5px_#bb6a6415]"
       aria-label={`Favorite ${gift.title}`}
       aria-pressed={selected}
       onClick={toggle}
@@ -73,7 +76,13 @@ const previews = {
   }),
 };
 
-export function Preview({ gift }: { gift: Gift }) {
+export function Preview({
+  gift,
+  className,
+}: {
+  gift: Gift;
+  className: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const Template = Object.hasOwn(previews, gift.id)
@@ -81,13 +90,14 @@ export function Preview({ gift }: { gift: Gift }) {
     : null;
   if (!Template)
     return (
-      <Link href={`/edit/${gift.id}`} prefetch={false}>
+      <Link className={className} href={`/edit/${gift.id}`} prefetch={false}>
         Preview
       </Link>
     );
   return (
     <>
       <button
+        className={className}
         onClick={() => {
           setOpen(true);
           ref.current?.showModal();
@@ -96,30 +106,26 @@ export function Preview({ gift }: { gift: Gift }) {
         <Eye size={21} aria-hidden />
         Preview
       </button>
-      <dialog
+      <GiftDialog
         ref={ref}
-        className="gift-preview"
-        aria-label={gift.title}
+        title={gift.title}
         onClose={() => setOpen(false)}
-      >
-        <div className="dialog-bar">
-          <strong>{gift.title}</strong>
-          <Link href={`/edit/${gift.id}`} prefetch={false}>
+        action={
+          <Link
+            className={`${dialogAction} max-[561px]:px-3`}
+            href={`/edit/${gift.id}`}
+            prefetch={false}
+          >
             Customize · ₹{gift.price}
           </Link>
-          <button
-            aria-label="Close preview"
-            onClick={() => ref.current?.close()}
-          >
-            <X />
-          </button>
-        </div>
+        }
+      >
         {open && (
-          <div className="preview-body">
+          <div className="relative isolate text-start [contain:paint]">
             <Template />
           </div>
         )}
-      </dialog>
+      </GiftDialog>
     </>
   );
 }
