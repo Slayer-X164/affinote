@@ -1,5 +1,4 @@
-
-name = 'affinote-official'
+name = "affinote-official"
 main = ".open-next/worker.js"
 compatibility_date = "2026-03-05"
 compatibility_flags = ["nodejs_compat"]
@@ -8,7 +7,14 @@ compatibility_flags = ["nodejs_compat"]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-[observability]
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+[vars]
+NEXT_PUBLIC_BASE_URL = "https://affinote.site"
+NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "your-public-key"
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/Affinote"
+NEXT_PUBLIC_RAZORPAY_KEY_ID = "your-live-key-id"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "your-publishable-key"
+NEXT_PUBLIC_SUPABASE_URL = "your-supabase-url"
