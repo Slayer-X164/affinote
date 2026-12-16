@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#383ba3"/><stop offset=".32" stop-color="#6650ac"/><stop offset=".67" stop-color="#e880a7"/><stop offset="1" stop-color="#ffc590"/></linearGradient>
+    <linearGradient id="hills"><stop stop-color="#524397"/><stop offset=".55" stop-color="#b96396"/><stop offset="1" stop-color="#59489b"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f98c86"/><stop offset="1" stop-color="#ffeab0"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe56e" stop-opacity=".45"/><stop offset="1" stop-color="#ffce76" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#22133e"/><stop offset="1" stop-color="#502959"/></linearGradient>
+    <g id="light">
+      <circle r="33" fill="url(#glow)"/>
+      <path d="M-11-10Q-7-15 0-14T11-10L9 7Q9 14 0 14T-9 7Z" fill="url(#gold)"/>
+      <ellipse cy="10" rx="8" ry="4" fill="#fff7db"/>
+    </g>
+    <path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z" fill="#fff3c0"/>
+  </defs>
+  <path d="M0 0h420v200H0z" fill="url(#sky)"/>
+  <g fill="#ffefda" opacity=".8"><circle cx="86" cy="49" r="1"/><circle cx="152" cy="24" r="1.1"/><circle cx="315" cy="76" r="1"/><circle cx="251" cy="23" r=".8"/><circle cx="112" cy="96" r=".9"/><circle cx="189" cy="51" r=".7"/><circle cx="59" cy="72" r=".8"/><circle cx="220" cy="107" r=".7"/></g>
+  <use href="#star" x="81" y="100"/><use href="#star" x="347" y="82"/><use href="#star" x="233" y="69"/>
+  <use href="#light" transform="translate(145 68) rotate(-9) scale(.88)"/><use href="#light" transform="translate(285 56) rotate(11) scale(1.13)"/>
+  <use href="#light" transform="translate(200 26) rotate(4) scale(.55)"/><use href="#light" transform="translate(35 74) rotate(-10) scale(.7)"/>
+  <use href="#light" transform="translate(101 129) scale(.5)"/><use href="#light" transform="translate(300 149) scale(.33)"/><use href="#light" transform="translate(131 151) scale(.3)"/><use href="#light" transform="translate(171 144) scale(.35)"/>
+  <path fill="#ffbbc5" opacity=".6" d="M0 143q17-25 42-11 22-5 37 12H0M326 134q7-13 24-12 12-23 41-12 13-19 29-12v36Z"/>
+  <path fill="#d9799e" d="M0 159q79-8 163 15l34-13 71 14q61-24 152-32v57H0Z"/>
+  <path fill="url(#hills)" d="M0 158q70-16 153 24t129-4q81-32 138-21v43H0"/>
+  <path fill="#6c4892" d="M0 135q16-9 24 24 10-38 16-36 12 7-4 35 18-20 21-9t-5 13q34-19 26 4 19-12 21 7l76 27H0ZM420 132q-12-13-18 26-16-42-21-29-4 14 9 28-31-22-21 2-20-4-19 8l-80 33h150Z"/>
+  <path fill="#4f367a" d="M113 200q98-34 210 0Z"/>
+  <g fill="url(#dark)">
+    <path d="M170 190q-8-34 16-48l-1-7q-8-2-9-17-11-10 1-15 3-8 13-5 13-3 14 8 9 2 5 13l-4 14q-5 5-5 11 13 4 18 29l3 27h-48Z"/>
+    <path d="M217 200q-8-46 14-57-16-36 8-38 18-3 21 19 4 17 15 30 13 21 10 46Z"/>
+  </g>
+  <path d="M224 151q21 16 43-2 16 17 11 51h-58q-5-31 4-49" fill="#4c2a56"/>
+</svg>

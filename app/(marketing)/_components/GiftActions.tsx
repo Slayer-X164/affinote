@@ -65,8 +65,10 @@ export function Favorite({ gift }: { gift: Gift }) {
 export function Preview({
   gift,
   className,
+  children,
 }: {
-  gift: Gift;
+  gift: Pick<Gift, "id" | "title"> & Partial<Pick<Gift, "price">>;
+  children?: React.ReactNode;
   className: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -91,8 +93,7 @@ export function Preview({
           ref.current?.showModal();
         }}
       >
-        <Eye size={21} aria-hidden />
-        Preview
+        {children ?? <><Eye size={21} aria-hidden /> Preview</>}
       </button>
       <GiftDialog
         ref={ref}
@@ -104,7 +105,7 @@ export function Preview({
             href={`/edit/${gift.id}`}
             prefetch={false}
           >
-            Customize · ₹{gift.price}
+            {gift.price == null ? "Edit template" : `Customize · ₹${gift.price}`}
           </Link>
         }
       >
