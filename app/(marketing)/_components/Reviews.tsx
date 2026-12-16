@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
-import type { LandingContent } from "@/data/landing";
+import type { LandingContent } from "../landing";
 import SectionTag from "./SectionTag";
 
 // Figma positions the eight photos independently. Each slot owns its tape and crop.

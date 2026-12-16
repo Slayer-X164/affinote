@@ -1,5 +1,5 @@
 import { ArrowUpRight, Instagram } from "lucide-react";
-import type { LandingContent } from "@/data/landing";
+import type { LandingContent } from "../landing";
 
 export default function Footer({
   content,

@@ -1,4 +1,4 @@
-import { Templates } from "./template";
+import { Templates } from "@/data/template";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export interface LandingLink {

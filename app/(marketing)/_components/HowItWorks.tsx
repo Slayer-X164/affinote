@@ -1,4 +1,4 @@
-import type { LandingContent } from "@/data/landing";
+import type { LandingContent } from "../landing";
 import Image from "next/image";
 import SectionTag from "./SectionTag";
 

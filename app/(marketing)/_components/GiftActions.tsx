@@ -2,10 +2,10 @@
 
 import { Eye, Heart } from "lucide-react";
 import GiftDialog, { dialogAction } from "./GiftDialog";
-import dynamic from "next/dynamic";
+import { templateComponents } from "@/components/templates/templateComponents";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import type { Gift } from "@/data/landing";
+import type { Gift } from "../landing";
 
 function subscribe(listener: () => void) {
   window.addEventListener("storage", listener);
@@ -62,20 +62,6 @@ export function Favorite({ gift }: { gift: Gift }) {
   );
 }
 
-const previews = {
-  "apology-for-bf-gf": dynamic(
-    () => import("@/components/templates/ApologyForBf"),
-    { ssr: false },
-  ),
-  "flower-surprise": dynamic(
-    () => import("@/components/templates/CuteSurprise"),
-    { ssr: false },
-  ),
-  "five-reasons": dynamic(() => import("@/components/templates/FiveReasons"), {
-    ssr: false,
-  }),
-};
-
 export function Preview({
   gift,
   className,
@@ -85,8 +71,8 @@ export function Preview({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const Template = Object.hasOwn(previews, gift.id)
-    ? previews[gift.id as keyof typeof previews]
+  const Template = Object.hasOwn(templateComponents, gift.id)
+    ? templateComponents[gift.id as keyof typeof templateComponents]
     : null;
   if (!Template)
     return (
@@ -98,6 +84,8 @@ export function Preview({
     <>
       <button
         className={className}
+        aria-label={`Preview ${gift.title}`}
+        aria-haspopup="dialog"
         onClick={() => {
           setOpen(true);
           ref.current?.showModal();

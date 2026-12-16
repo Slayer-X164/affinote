@@ -3,7 +3,7 @@
 import SectionTag from "./SectionTag";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { Bundle } from "@/data/landing";
+import type { Bundle } from "../landing";
 
 const field =
   "my-4 block w-full rounded-[20px] border border-[#ccc] bg-white px-[23px] py-5 text-[18px] leading-[26px] font-normal";

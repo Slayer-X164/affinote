@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Bundle, LandingContent } from "@/data/landing";
+import type { Bundle, LandingContent } from "../landing";
 import SectionTag from "./SectionTag";
 
 function BundleCard({ bundle }: { bundle: Bundle }) {

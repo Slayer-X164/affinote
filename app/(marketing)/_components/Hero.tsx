@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
-import type { LandingContent } from "@/data/landing";
+import type { LandingContent } from "../landing";
 import Navbar from "./Navbar";
 
 function CustomerBadge({ text }: { text: string }) {

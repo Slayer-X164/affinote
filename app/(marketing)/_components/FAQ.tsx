@@ -1,4 +1,4 @@
-import type { LandingContent } from "@/data/landing";
+import type { LandingContent } from "../landing";
 import { Plus } from "lucide-react";
 import SectionTag from "./SectionTag";
 

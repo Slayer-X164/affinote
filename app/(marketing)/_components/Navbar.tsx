@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import type { LandingLink } from "@/data/landing";
+import type { LandingLink } from "../landing";
 
 export default function Navbar({
   links,

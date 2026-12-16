@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import type { FeaturedGift, Gift } from "@/data/landing";
+import type { FeaturedGift, Gift } from "../landing";
+import GiftOffer from "@/components/ui/GiftOffer";
 import { Favorite, Preview } from "./GiftActions";
 
 const cardAction =
@@ -56,36 +57,12 @@ function TemplateCard({ card, gift }: { card: FeaturedGift; gift: Gift }) {
         <p className="flex-1 tracking-[-.01em] text-[#70678b]">
           {card.description}
         </p>
-        <div className="mt-[17px] mb-[15px] flex items-center gap-1.5 text-[18px] leading-[22px] max-[1251px]:flex-wrap max-[381px]:gap-1">
-          <span
-            aria-hidden
-            className="flex items-center text-[#ffab19] max-[381px]:[&_svg]:w-[15px]"
-          >
-            {Array.from({ length: 5 }, (_, index) => (
-              <Star key={index} size={20} strokeWidth={1} fill="currentColor" />
-            ))}
-          </span>
-          {card.rating}{" "}
-          <small className="ml-[7px] text-[13px] font-normal text-[#666] max-[1251px]:ml-0 max-[381px]:text-[11px]">
-            ({card.loves} people loved this)
-          </small>
-        </div>
-        <div className="mb-[11px] flex items-center gap-[5px]">
-          <strong className="text-[32px] leading-[43px] font-bold text-[#39296e] max-[381px]:text-[27px]">
-            ₹{card.price}
-          </strong>
-          <del className="mb-[7px] self-end text-[17px] text-[#888]">
-            ₹{card.originalPrice}
-          </del>
-          <span
-            className="relative ml-auto rounded-[9px] border border-dashed border-[#539764] bg-[#e0f8e4] px-[13px] text-[16px]
-              leading-7 font-medium text-[#107330] after:absolute after:-top-3.5 after:-right-3.5 after:size-[17px]
-              after:bg-[#5ae375] after:mask-[url(/landing/bundles/rays.svg)] after:mask-contain after:mask-center
-              after:mask-no-repeat"
-          >
-            {Math.round(100 * (1 - card.price / card.originalPrice))}% off
-          </span>
-        </div>
+        <GiftOffer
+          rating={card.rating}
+          loves={card.loves}
+          price={card.price}
+          originalPrice={card.originalPrice}
+        />
       </div>
       <div className="grid grid-cols-[.86fr_1fr] gap-[9px] text-[16px] font-bold max-[1251px]:text-[15px] max-[381px]:text-[14px]">
         <Preview

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GiftDialog, { dialogAction } from "./GiftDialog";
-import type { Gift } from "@/data/landing";
+import type { Gift } from "../landing";
 import { getVisitorId } from "@/lib/visitor";
 import { useFavorites } from "./GiftActions";
 

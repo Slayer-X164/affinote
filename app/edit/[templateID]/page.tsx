@@ -8,23 +8,8 @@ import z from "zod";
 import toast, { Toaster } from "react-hot-toast";
 import ButtonLoder from "@/components/ui/ButtonLoder";
 import { uploadImages } from "@/lib/uploadImages";
-import dynamic from "next/dynamic";
+import { templateComponents as componentMap } from "@/components/templates/templateComponents";
 import { getVisitorId } from "@/lib/visitor";
-
-const componentMap: any = {
-  "envolope-letter": dynamic(() => import("@/components/templates/EnvolopeTemplate"), { ssr: false }),
-  "flower-surprise": dynamic(() => import("@/components/templates/CuteSurprise"), { ssr: false }),
-  "apology-for-gf": dynamic(() => import("@/components/templates/ApologyForGf"), { ssr: false }),
-  "apology-for-bf-gf": dynamic(() => import("@/components/templates/ApologyForBf"), { ssr: false }),
-  "memory-timeline": dynamic(() => import("@/components/templates/MemoryTimeline"), { ssr: false }),
-  "appreciation-for-friend": dynamic(() => import("@/components/templates/AppreciationFriend"), { ssr: false }),
-  "birthday": dynamic(() => import("@/components/templates/Birthday"), { ssr: false }),
-  "valentine_1": dynamic(() => import("@/components/templates/Valentine_1"), { ssr: false }),
-  "gratitude-page": dynamic(() => import("@/components/templates/Gratitude"), { ssr: false }),
-  "five-reasons":dynamic(()=>import("@/components/templates/FiveReasons"), {ssr:false}),
-   "girlfriend-day":dynamic(()=>import("@/components/templates/HappyGirlfriendDay"), {ssr:false}),
-   "couples-day":dynamic(()=>import("@/components/templates/CouplesDay"), {ssr:false})
-};
 
 type templateKey = keyof typeof componentMap;
 const generateSchema = (fields: any[]) => {
