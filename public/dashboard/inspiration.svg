@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 202" stroke="#901710" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="photo" x2=".3" y2="1"><stop stop-color="#ffd4e0"/><stop offset="1" stop-color="#ffe8ef"/></linearGradient>
+    <linearGradient id="light" x2=".5" y2="1"><stop stop-color="#ffce70"/><stop offset="1" stop-color="#fff0ac"/></linearGradient>
+    <linearGradient id="heart" x2="1" y2=".7"><stop stop-color="#ff94a6"/><stop offset="1" stop-color="#ffc2c2"/></linearGradient>
+  </defs>
+  <g transform="rotate(-13 65 145)">
+    <rect x="9" y="99" width="107" height="90" rx="9" fill="white"/>
+    <rect x="21" y="110" width="82" height="65" rx="4" fill="url(#photo)" stroke="none"/>
+    <circle cx="71" cy="130" r="9" fill="#ffdeac" stroke="none"/>
+    <path d="m21 159 21-18q2-2 4 0l20 16 16-12q2-2 5 0l16 14v12q0 4-4 4H25q-4 0-4-4Z" stroke="none" fill="#ddc1ff"/>
+    <path d="m22 158 20-17q2-2 4 0l20 16 16-12q2-2 5 0l15 13" fill="none" stroke="#b996f7" stroke-width="3"/>
+  </g>
+  <g transform="rotate(17 205 132)">
+    <rect x="159" y="82" width="92" height="96" rx="9" fill="white"/>
+    <rect x="170" y="94" width="70" height="70" rx="5" fill="url(#photo)" stroke="none"/>
+    <path d="M204 121c-11-21-38 0 0 26 36-25 14-46 0-26Z" fill="url(#heart)" stroke="#d22d3b"/>
+  </g>
+  <path d="m49 51 14 6M79 34l-8-14m41-4L111 3m38 28 11-14m-1 36 16-6" fill="none" stroke="#ffae28" stroke-width="4"/>
+  <g transform="rotate(-3 120 88)">
+    <path d="M104 121C103 101 78 95 78 70a41 38 0 0 1 82 0c0 23-21 32-24 51Z" fill="url(#light)"/>
+    <path d="M90 61q2-8 9-12" stroke="#fff4c6" stroke-width="6"/>
+    <path d="M119 69c-10-17-37-1 0 24 35-23 11-43 0-24Z" fill="url(#heart)"/>
+    <g fill="#f6a3cd" stroke="#7c1e31">
+      <path d="M110 134q2 20 19 11l3-11Z" fill="#b091c4"/>
+      <rect x="106" y="129" width="27" height="12" rx="5"/>
+      <rect x="103" y="125" width="32" height="9" rx="4"/>
+      <rect x="102" y="118" width="35" height="9" rx="4"/>
+    </g>
+  </g>
+</svg>
