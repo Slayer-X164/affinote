@@ -3,16 +3,19 @@ import {
   timestamp,
   uuid,
   varchar,
+  pgEnum,
+  text
 } from "drizzle-orm/pg-core";
 
-export const users = pgTable("users", {
+export const userRoleEnum = pgEnum("user_role_enum", ["CUSTOMER", "ADMIN"]);
+export const usersTable = pgTable.withRLS("users", {
   id: uuid("id")
     .primaryKey()
     .defaultRandom(),
-  name: varchar({ length: 255 }).notNull(),
+  name: varchar({ length: 255 }),
   email: varchar({ length: 255 }).notNull().unique(),
-  avatar: varchar({ length: 255 }).notNull(),
-
+  avatar: text(),
+  role: userRoleEnum("role").notNull().default("CUSTOMER"),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),

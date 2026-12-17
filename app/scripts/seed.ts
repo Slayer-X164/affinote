@@ -1,6 +1,6 @@
-import { users } from "../db/schema/users";
+import { usersTable } from "../db/schema/users";
 import {db} from "@/app/db/index"
-export const seedUsers: (typeof users.$inferInsert)[] = [
+export const seedUsers: (typeof usersTable.$inferInsert)[] = [
   "Aarav Mehta",
   "Maya Chen",
   "Kabir Shah",
@@ -17,4 +17,4 @@ export const seedUsers: (typeof users.$inferInsert)[] = [
   avatar: "/dashboard/avatar.webp",
 }));
 
-await db.insert(users).values(seedUsers).onConflictDoNothing().returning();
+await db.insert(usersTable).values(seedUsers).onConflictDoNothing().returning();
