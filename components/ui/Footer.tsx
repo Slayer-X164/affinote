@@ -1,30 +1,15 @@
-import { lobster } from '@/app/font'
-import React from 'react'
-import { BsTwitterX } from 'react-icons/bs'
-import { FaInstagram } from 'react-icons/fa'
+import Brand from "./Brand";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <div className='w-full flex items-center flex-col justify-center pt-10 '>
-       <div className='rounded-3xl  text-neutral-950 px-3 w-full max-w-6xl flex flex-col gap-6  md:gap-14 items-center '>
-         <div className='w-full  flex items-center justify-center flex-col gap-3 md:flex-row justify-between'>
-           <div className='flex flex-col items-center gap-4'>
-            <div className='flex items-center gap-2'>
-                {/* <img src="/logo1.svg" alt="logo" className='w-10' /> */}
-                <h3 className={`text-3xl font-bold ${lobster.className}`}>Affinote</h3>
-            </div>
-             <h3 className='text-sm md:text-lg font-normal md:w-[60%] w-full text-center text-neutral-500'>Create beautiful animated live Templates, apology letters, and appreciation pages. Pay once and share forever</h3>
-           </div>
-
-        </div>
-        <div className='w-full  flex  items-center  flex-col justify-between gap-3'>
-            <h3 className='text-sm font-semibold text-center'>@ 2026 affinote. All Rights Reserved</h3>
-
-        </div>
-       </div>
-       <img src="/footerv2.png" alt="footer img" className='w-full h-full' />
-    </div>
-  )
+    <footer className="grid justify-items-center gap-4 border-t border-[#f5ccd7] bg-[#fbe7ed] px-[15px] py-9 text-center text-[#684f5b]">
+      <Brand />
+      <p>
+        Create a personal page for someone you love.
+        <br />
+        Pay once and share forever.
+      </p>
+      <small>© {new Date().getFullYear()} Affinote. All rights reserved.</small>
+    </footer>
+  );
 }
-
-export default Footer

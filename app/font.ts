@@ -21,6 +21,7 @@ export const lobster = Lobster({
 })
 export const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
+  style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
 });

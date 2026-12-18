@@ -19,39 +19,7 @@ const chatContainer = {
     },
   },
 };
-const HeartRain = () => {
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {Array.from({ length: 14 }).map((_, i) => (
-        <HollowHeart
-          key={i}
-          left={`${Math.random() * 100}%`}
-          size={Math.random() * 14 + 12}
-          duration={Math.random() * 6 + 6}
-          delay={Math.random() * 2}
-        />
-      ))}
-    </div>
-  );
-};
-const HollowHeart = ({ left, size, duration, delay }: any) => (
-  <svg
-    className="heart"
-    style={{
-      left,
-      width: size,
-      height: size,
-      animationDuration: `${duration}s`,
-      animationDelay: `${delay}s`,
-    }}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#9B6CFF"
-    strokeWidth="2"
-  >
-    <path d="M20.8 4.6c-1.4-1.4-3.6-1.4-5 0L12 8.4 8.2 4.6c-1.4-1.4-3.6-1.4-5 0s-1.4 3.6 0 5l8.8 8.8 8.8-8.8c1.4-1.4 1.4-3.6 0-5z" />
-  </svg>
-);
+
 const chatBubble: Variants = {
   hidden: {
     y: 30,
@@ -136,11 +104,7 @@ export default function ApologyForBf({
               duration: 0.7,
               ease: "backInOut",
             }}
-            style={{
-              backgroundImage: `url('/ApologyBf/wallpaper.png')`,
-              backgroundSize: "cover",
-            }}
-            className="relative  w-[300px]  h-[560px] rounded-[40px]  border-[3px] border-[#23141a]  shadow-xl flex flex-col justify-between"
+            className="bg-[url('/ApologyBf/wallpaper.png')] bg-cover relative  w-[300px]  h-[560px] rounded-[40px]  border-[3px] border-[#23141a]  shadow-xl flex flex-col justify-between"
           >
             <div className="w-full h-full bg-neutral-900/40 z-0 absolute top-0 left-0 rounded-[38px]"></div>
             {/* Notch */}
@@ -338,11 +302,7 @@ export default function ApologyForBf({
                   src="/ApologyBf/kiss.png"
                   alt="kiss"
                   className="w-16 absolute pointer-events-none -z-1"
-                  style={{
-                    left: `${kiss.x}%`,
-                    top: `${kiss.y}%`,
-                  }}
-                  initial={{ scale: 0, opacity: 0, rotate: -20 }}
+                  initial={{ left: `${kiss.x}%`, top: `${kiss.y}%`, scale: 0, opacity: 0, rotate: -20 }}
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}
                   exit={{ scale: 0.5, opacity: 0 }}
                   transition={{ type: "spring", stiffness: 200, damping: 15 }}

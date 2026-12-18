@@ -1,48 +1,9 @@
-"use client";
-import { motion } from "motion/react";
-
-const announcements = [
-  "👋 Welcome to our community",
-  "✨ Discover something new",
-  "💙 Thanks for stopping by",
-  "👋 Welcome to our community",
-  "✨ Discover something new",
-  "💙 Thanks for stopping by",
-
-];
-
 export default function AnnouncementBar() {
   return (
-    <div className="w-full overflow-hidden bg-linear-to-b from-blue-900  to-blue-600 pb-1.5 pt-1">
-      <motion.div
-        className="flex w-max gap-10 text-sm font-normal  tracking-wider text-white"
-        animate={{ x: ["0%", "-50%"] }}
-        transition={{
-          ease: "linear",
-          duration: 30,
-          repeat: Infinity,
-        }}
-      >
-        {/* ORIGINAL */}
-        {announcements.map((text, idx) => (
-          <span key={idx} className="whitespace-nowrap">
-            {text}
-          </span>
-        ))}
-
-        {/* DUPLICATE */}
-        {announcements.map((text, idx) => (
-          <span key={`dup-${idx}`} className="whitespace-nowrap">
-            {text}
-          </span>
-        ))}
-        {/* DUPLICATE */}
-        {announcements.map((text, idx) => (
-          <span key={`dup-${idx}`} className="whitespace-nowrap">
-            {text}
-          </span>
-        ))}
-      </motion.div>
+    <div className="flex items-center justify-center [&>span+span]:before:content-['•'] [&>span+span]:before:mx-[.72em] [&>span+span]:before:text-[.75em] [&>span+span]:before:align-[.12em] h-11 border-b border-[#f5ccd7] bg-[#f8dee6] text-[15px] tracking-[-.003em] text-[#981638] max-[701px]:h-[34px] max-[701px]:text-[13px] max-[381px]:text-[11px]">
+      <span>Welcome to our community</span>
+      <span>Discover something new</span>
+      <span className="max-[701px]:hidden">Thanks for stopping by</span>
     </div>
   );
 }

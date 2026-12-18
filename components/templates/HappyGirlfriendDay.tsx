@@ -49,7 +49,7 @@ const PixelWindow = ({ title, children, onClose }: { title: string, children: Re
   </motion.div>
 );
 
-const PixelButton = ({ children, onClick, soundEffect, style, className = "", variant = "primary" }: any) => {
+const PixelButton = ({ children, onClick, soundEffect, className = "", variant = "primary" }: any) => {
   const bg = variant === "primary" ? "bg-[#930500]" : variant === "secondary" ? "bg-[#95BBEA]" : "bg-white";
   const text = variant === "primary" ? "text-white" : "text-[#2B2B2B]";
 
@@ -61,7 +61,6 @@ const PixelButton = ({ children, onClick, soundEffect, style, className = "", va
         soundEffect?.();
         onClick?.(event);
       }}
-      style={style}
       className={`${bg} ${text} ${className} border-4 border-[#2B2B2B] px-4 py-2 sm:px-6 sm:py-3 shadow-[4px_4px_0_0_rgba(43,43,43,1)] font-bold uppercase transition-colors`}
     >
       <span className={`text-[10px] sm:text-xs ${pressStart2P.className}`}>{children}</span>
@@ -569,7 +568,7 @@ export default function HappyGirlfriendDay({
   return (
     <div className="w-full min-h-screen bg-[#FFF8E7] flex flex-col items-center justify-center overflow-hidden selection:bg-[#95BBEA]">
       {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none opacity-20" style={{ backgroundImage: 'radial-gradient(#930500 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
+      <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(#930500_1px,transparent_1px)] bg-size-[24px_24px]"></div>
 
       {/* Scanlines effect */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.05)_50%)] bg-[length:100%_4px] z-50 mix-blend-overlay"></div>

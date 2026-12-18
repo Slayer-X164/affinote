@@ -1,80 +1,49 @@
-"use client";
-
-import { lobster } from "@/app/font";
 import Image from "next/image";
-import { memo } from "react";
+import Link from "next/link";
+import type { Templates } from "@/data/template";
 
-interface TemplateCardProps {
-  id: string;
-  title: string;
-  description: string;
-  img: string;
-  price: number;
-  st_price: number;
-  onClick?: () => void;
-}
-
-function TemplateCard({
+export default function TemplateCard({
+  id,
   title,
   description,
-  img,
+  previewImg,
   price,
   st_price,
-  onClick,
-}: TemplateCardProps) {
-
-  const handleClick = () => onClick?.();
-
+}: (typeof Templates)[number]) {
   return (
-    <article
-      onClick={handleClick}
-      className="group w-full  hover:skew-x-2 hover:scale-104 h-full flex flex-col bg-white rounded-2xl border border-neutral-200  hover:shadow-xl hover:shadow-neutral-600/10 hover:-translate-y-1 transition-all duration-200 cursor-pointer"
-    >
-      {/* Optimized Image */}
-      <div className="relative h-48 w-full overflow-hidden rounded-t-2xl">
+    <article className="relative overflow-hidden border border-[#f5ccd7] bg-[#fff9fa] motion-safe:transition motion-safe:duration-180 motion-safe:hover:-translate-y-[3px] motion-safe:hover:shadow-[0_10px_26px_#94244d16] flex flex-col rounded-[13px] focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#981638]">
+      <div className="relative aspect-[1.035] overflow-hidden border-b border-[#f9dbe3] bg-[#ffe8ef]">
         <Image
-        unoptimized={true}
-          src={img}
-          alt={title}
+          className="object-cover"
+          src={previewImg}
+          alt=""
           fill
-          sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw"
-          className="object-cover  transition-transform duration-300"
-          priority={false}
+          unoptimized
         />
       </div>
-
-      {/* Content */}
-      <div className="p-4 flex flex-1 flex-col">
-        <h2 className="text-md md:text-lg font-semibold text-gray-900">
+      <div className="flex flex-1 flex-col px-3.5 pt-[9px] pb-3.5 max-[701px]:px-2.5 max-[701px]:pb-2.5">
+        <h3 className="text-[clamp(16px,1.65vw,19px)] leading-[23px] font-bold tracking-[-.035em] max-[701px]:text-[15px] max-[701px]:leading-[19px]">
           {title}
-        </h2>
-
-        <p className="text-xs md:text-sm text-neutral-500/80   pt-1">
+        </h3>
+        <div className="my-1 flex items-center gap-[13px] text-[21px] leading-[27px] font-[720] text-[#b8446b] max-[701px]:gap-2 max-[701px]:text-[18px] max-[701px]:leading-[23px]">
+          ₹{price}
+          {st_price > price && (
+            <s className="text-[14px] font-[450] text-[#76616c] max-[701px]:text-[12px]">
+              ₹{st_price}
+            </s>
+          )}
+        </div>
+        <p className="mb-3.5 text-[14px] leading-[1.32] text-pretty text-[#342730] max-[701px]:text-[13px]">
           {description}
         </p>
-
-        {/*  Price + CTA */}
-        <div className="flex flex-col lg:flex-row gap-3 items-center justify-between mt-auto pt-4">
-          <span className={`text-blue-600 font-semibold text-xl md:text-xl flex items-center gap-2 `}>
-            ₹{price}
-            {st_price > price && <span className="line-through text-red-400 font-light text-sm font-semibold">
-              ₹{st_price}
-            </span>}
-          </span>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation(); // prevents double click bug
-              handleClick();
-            }}
-            className="px-4 py-2 hover:scale-105 bg-linear-to-b from-blue-400/80 to-blue-600 border-top-2 border-white text-white rounded-xl cursor-pointer w-full lg:w-auto  active:scale-95 transition font-semibold text-xs "
-          >
-            Use Template
-          </button>
-        </div>
+        <Link
+          className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white mt-auto rounded-[11px] text-center leading-10 font-[650] after:absolute after:inset-0 max-[701px]:rounded-[9px] max-[701px]:text-[14px] max-[701px]:leading-9"
+          href={`/edit/${id}`}
+          aria-label={`Use template · ${title}`}
+        >
+          Use template
+        </Link>
       </div>
     </article>
   );
 }
-
-export default memo(TemplateCard);

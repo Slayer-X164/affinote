@@ -26,4 +26,4 @@ All game textures live in `public/christmas-together`. The two font licenses are
 
 ## Verification
 
-Run `node --test components/templates/christmas-together/config.test.mjs` with Node 22.18+ for the configuration and save checks. For browser testing, play through each route above, tap A with a second finger while moving, cancel the movement pointer, and test a long letter. Verify that opening and closing the editor preview leaves no canvas behind and that two different gift URLs keep distinct saves.
+Run `node --test components/templates/christmas-together/config.test.mjs` with Node 22.18+ for the configuration and save checks. For browser testing, play through each route above, tap A with a second finger while moving, cancel the movement pointer, and test a long letter. Switch between phone and desktop in the editor and verify that the same game stays active. Edit a memory or the letter to preview its dialogue. Check that restarting the preview uses the current draft and that two different gift URLs keep distinct saves.

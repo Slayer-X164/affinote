@@ -1,65 +1,50 @@
 "use client";
-import { useState, useMemo } from "react";
-import TemplateCard from "./TemplateCard";
+
+import { useState } from "react";
 import { Templates } from "@/data/template";
-import { useRouter } from "next/navigation";
+import TemplateCard from "./TemplateCard";
 import MostUsed from "./MostUsed";
 
-const categories = ["all", ...Array.from(new Set(Templates.flatMap((t) => t.category)))];
+const categories = ["all", ...new Set(Templates.flatMap((t) => t.category))];
 
-const TemplateSection = () => {
-  const router = useRouter();
-  const [activeCategory, setActiveCategory] = useState("all");
-
-  const filteredTemplates = useMemo(
-    () =>
-      activeCategory === "all"
-        ? Templates
-        : Templates.filter((t) => t.category.includes(activeCategory)),
-    [activeCategory]
+export default function TemplateSection() {
+  const [category, setCategory] = useState("all");
+  const filtered = Templates.filter(
+    (t) => category === "all" || t.category.includes(category),
   );
 
   return (
-    <div className=" w-full flex justify-center flex-col items-center px-3 pt-20 ">
+    <div className="mx-[max(3%,(100%-1200px)/2)] max-[701px]:mx-[4%] mt-[37px] max-[701px]:mt-7">
       <MostUsed />
-      <div className="max-w-6xl w-full py-20 flex-col   gap-6 flex items-start justify-between md:justify-center">
-        <div className="w-full flex items-start flex-col gap-2">
-          <h3 id="explore" className="font-semibold">
-          Explore All Templates:
-        </h3>
-        <div className="flex items-center gap-3 flex-wrap">
-          {categories.map((cat) => (
+      <section
+        id="explore"
+        className="mt-[55px] scroll-mt-6 max-[701px]:mt-[22px]"
+      >
+        <h2 className="text-[31px] leading-10 font-[730] tracking-[-.045em] max-[701px]:text-2xl max-[701px]:leading-[31px]">
+          Explore all templates
+        </h2>
+        <div
+          role="group"
+          aria-label="Template category"
+          className="mt-[15px] mb-7 flex flex-wrap gap-2.5 max-[701px]:mt-3 max-[701px]:mb-[18px] max-[701px]:gap-1.5 max-[381px]:gap-1"
+        >
+          {categories.map((name) => (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1  rounded-sm font-medium border transition-all cursor-pointer capitalize ${
-                activeCategory === cat
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "text-neutral-400 bg-neutral-200/60 border-white hover:border-blue-400"
-              }`}
+              className="h-[34px] cursor-pointer rounded-full border border-[#f5ccd7] bg-[#ffffff45] px-[19px] text-[14px] font-medium text-[#79082e] capitalize hover:border-[#b8446b] aria-pressed:border-transparent aria-pressed:bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] aria-pressed:font-[650] aria-pressed:text-white max-[701px]:h-8 max-[701px]:px-[2.65vw] max-[701px]:text-[min(3.2vw,14px)] max-[381px]:px-[2.35vw]"
+              key={name}
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
             >
-              {cat}
+              {name}
             </button>
           ))}
         </div>
-        </div>
-        <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-10">
-          {filteredTemplates.map((temp) => (
-            <TemplateCard
-              key={temp.id}
-              id={temp.id}
-              title={temp.title}
-              description={temp.description}
-              img={temp.previewImg}
-              price={temp.price}
-              st_price={temp.st_price}
-              onClick={() => router.push(`/edit/${temp.id}`)}
-            />
+        <div className="grid grid-cols-4 gap-x-[15px] gap-y-6 max-[951px]:grid-cols-3 max-[701px]:grid-cols-2 max-[701px]:gap-x-2.5 max-[701px]:gap-y-3.5">
+          {filtered.map((t) => (
+            <TemplateCard key={t.id} {...t} />
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
-};
-
-export default TemplateSection;
+}

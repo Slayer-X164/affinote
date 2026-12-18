@@ -1,70 +1,30 @@
-import React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Crown } from "lucide-react";
 
-interface MostUsedTemplateCardProps {
-  id: string;
-  title: string;
-  description: string;
-  img: string;
-  price: number;
-  st_price: number;
-  onClick?: () => void;
-}
+type Props = { id: string; title: string; previewImg: string };
 
-const MostUsedTemplateCard: React.FC<MostUsedTemplateCardProps> = ({
-  id,
-  title,
-  description,
-  img,
-  price,
-  st_price,
-  onClick,
-}) => {
-
-
+export default function MostUsedTemplateCard({ id, title, previewImg }: Props) {
   return (
-    <div onClick={onClick} className = " w-full h-full flex flex-col bg-white rounded-2xl border-1 border-yellow-500     hover:-translate-y-1 cursor-pointer    transition-all duration-200 relative overflow-hidden " >
-  {/* Preview Image */ }
-{
-  id === "couples-day" ? (
-    <div className="bg-gradient-to-r from-rose-800 to-rose-600  text-white absolute top-0 left-0 z-50 px-4 text-sm rounded-r-2xl py-1">
-      🔥 New Template
-    </div>
-  ) : <h3 className="bg-gradient-to-r from-amber-500 to-amber-400 text-white absolute top-0 left-0 z-50 px-4 text-sm rounded-r-2xl py-1">Most Used</h3>
-}
-<div className="h-48 w-full overflow-hidden rounded-t-2xl relative">
-
-  <img
-    src={img}
-    alt={title}
-    className="w-full h-full object-cover transition-transform duration-300 "
-  />
-</div>
-
-{/* Content */ }
-<div className="p-4 flex flex-1 flex-col">
-  <h2 className="text-md md:text-lg font-semibold text-gray-900">{title}</h2>
-
-  <p className="text-xs md:text-sm text-gray-600 font-normal line-clamp-2 pt-1">
-    {description}
-  </p>
-
-  <div className="flex flex-row gap-4 items-center justify-between mt-auto pt-4">
-    <span className="text-blue-600  font-semibold text-xl md:text-xl flex items-center gap-2 ">
-
-      ₹{price}
-      <span className="line-through text-red-400 font-light text-sm font-semibold">₹{st_price}</span>
-    </span>
-
-    <button
-      onClick={onClick}
-      className="px-4 py-2 cursor-pointer bg-linear-to-b from-blue-400/80 to-blue-600 border-top-2 border-white active:scale-90 text-white rounded-xl w-auto hover:scale-105 transition font-semibold text-xs "
+    <Link
+      href={`/edit/${id}`}
+      className="relative overflow-hidden border border-[#f5ccd7] bg-[#fff9fa] motion-safe:transition motion-safe:duration-180 motion-safe:hover:-translate-y-[3px] motion-safe:hover:shadow-[0_10px_26px_#94244d16] rounded-[15px] aspect-[1.54] min-[701px]:nth-2:aspect-auto max-[701px]:flex-[0_0_min(69vw,300px)] max-[701px]:snap-start"
+      aria-label={title}
     >
-      Use Template
-    </button>
-  </div>
-</div>
-    </div >
+      <Image
+        className="object-cover"
+        src={previewImg}
+        alt={title}
+        fill
+        unoptimized
+        loading="eager"
+      />
+      {id === "apology-for-gf" && (
+        <span className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white absolute top-0 right-1.5 flex h-[26px] items-center gap-[5px] rounded-full px-2.5 text-[13px] font-[650]">
+          <Crown className="text-[#ffc761]" size={15} fill="currentColor" />{" "}
+          Popular
+        </span>
+      )}
+    </Link>
   );
-};
-
-export default MostUsedTemplateCard;
+}

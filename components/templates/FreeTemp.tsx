@@ -73,8 +73,10 @@ export default function ModernLoveWebsite() {
     } else {
       // Shake animation
       const input = document.getElementById("password-input")
-      input?.classList.add("shake")
-      setTimeout(() => input?.classList.remove("shake"), 500)
+      input?.animate(
+        [0, -10, 0, 10, 0].map(x => ({ translate: `${x}px` })),
+        { duration: 300, easing: "ease-in-out" }
+      )
     }
   }
 
@@ -136,17 +138,6 @@ export default function ModernLoveWebsite() {
             </p>
           </div>
         </motion.div>
-
-        <style jsx>{`
-          @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-          }
-          .shake {
-            animation: shake 0.3s ease-in-out;
-          }
-        `}</style>
       </div>
     )
   }

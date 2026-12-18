@@ -1,28 +1,26 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { FaStar } from "react-icons/fa"
-import CountUp from "react-countup"
+import { useEffect, useState } from "react";
+import { Users } from "lucide-react";
 
 export default function PaidCustomer() {
-  const [count, setCount] = useState<number | null>(null)
+  const [count, setCount] = useState<number>();
 
   useEffect(() => {
-    fetch("/api/paid-users")
-      .then(res => res.json())
-      .then(data => setCount(data.count))
-      .catch(() => setCount(150))
-  }, [])
+    const controller = new AbortController();
+    fetch("/api/paid-users", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (Number.isInteger(data?.count)) setCount(data.count);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   return (
-    <div className="text-center text-xs md:text-sm flex items-center justify-center font-semibold mb-5">
-      <div className="rounded-full px-3 py-1 bg-yellow-300/20 flex items-center gap-2 border text-yellow-600 border-yellow-600">
-        <FaStar />
-        <CountUpNumber value={count ?? 200} /> Happy Paid Customers
-      </div>
+    <div className="mx-auto flex min-h-[38px] w-fit items-center justify-center gap-2.5 rounded-full border border-[#f3bfd0] bg-[#fbecef] px-[18px] py-[5px] font-[650] tracking-[-.02em] text-[#981638] shadow-[inset_0_0_0_2px_#fff6f7] max-[701px]:min-h-8 max-[701px]:gap-[7px] max-[701px]:px-3 max-[701px]:py-1 max-[701px]:text-[13px] max-[701px]:[&>svg]:w-4">
+      <Users size={20} aria-hidden />
+      <span>{count?.toLocaleString("en-IN")} Happy Paid Customers</span>
     </div>
-  )
-}
-function CountUpNumber({ value }: { value: number }) {
-  return <CountUp end={value} duration={2} />
+  );
 }

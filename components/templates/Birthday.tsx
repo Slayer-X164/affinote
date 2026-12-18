@@ -55,16 +55,7 @@ export default function Birthday({
         <div className="min-h-screen overflow-x-hidden   flex flex-col items-center relative p-4">
             {/* White Grid with Dots Background */}
             <div
-                className="absolute inset-0 -z-1"
-                style={{
-                    backgroundImage: `
-        linear-gradient(to right, rgba(0,0,0,0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0,0,0,0.06) 1px, transparent 1px),
-        radial-gradient(circle, rgba(51,65,85,0.4) 1px, transparent 1px)
-      `,
-                    backgroundSize: "20px 20px, 20px 20px, 20px 20px",
-                    backgroundPosition: "0 0, 0 0, 0 0",
-                }}
+                className="absolute inset-0 -z-1 bg-[linear-gradient(to_right,#0000000f_1px,transparent_1px),linear-gradient(to_bottom,#0000000f_1px,transparent_1px),radial-gradient(circle,#33415566_1px,transparent_1px)] bg-size-[20px_20px]"
             />
             {typeof window !== "undefined" && showConfetti && (
                 <Confetti
@@ -144,42 +135,9 @@ export default function Birthday({
                 <h2 className="text-xl font-semibold mb-4">📸 Memory Wall</h2>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <motion.div
-                        style={{
-                            backgroundImage: `url(${memory_image_1})`,
-                            backgroundSize: "cover",
-                            backgroundRepeat: "no-repeat",
-                            backgroundPosition: "center"
-                        }}
-                        whileHover={{ scale: 1.05 }}
-                        className="bg-gray-200 rounded-xl flex-1 h-60 flex items-center justify-center"
-                    >
-
-                    </motion.div>
-                    <motion.div
-                        style={{
-                            backgroundImage: `url(${memory_image_2})`,
-                            backgroundSize: "cover",
-                            backgroundRepeat: "no-repeat",
-                            backgroundPosition: "center"
-                        }}
-                        whileHover={{ scale: 1.05 }}
-                        className="bg-gray-200 rounded-xl flex-1 h-60 flex items-center justify-center"
-                    >
-
-                    </motion.div>
-                    <motion.div
-                        style={{
-                            backgroundImage: `url(${memory_image_3})`,
-                            backgroundSize: "cover",
-                            backgroundRepeat: "no-repeat",
-                            backgroundPosition: "center"
-                        }}
-                        whileHover={{ scale: 1.05 }}
-                        className="bg-gray-200 rounded-xl flex-1 h-60 flex items-center justify-center"
-                    >
-
-                    </motion.div>
+                    <motion.img src={memory_image_1} alt="" whileHover={{ scale: 1.05 }} className="h-60 w-full rounded-xl bg-gray-200 object-cover" />
+                    <motion.img src={memory_image_2} alt="" whileHover={{ scale: 1.05 }} className="h-60 w-full rounded-xl bg-gray-200 object-cover" />
+                    <motion.img src={memory_image_3} alt="" whileHover={{ scale: 1.05 }} className="h-60 w-full rounded-xl bg-gray-200 object-cover" />
                 </div>
             </motion.div>
 

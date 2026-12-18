@@ -60,15 +60,10 @@ export default function EnvelopeLetter({
             >
               {/* Letter */}
               <motion.div
-                style={{
-                  backgroundImage: "url('/envTemp/env1.jpg')",
-                  backgroundPosition: "center",
-                  backgroundSize: "cover",
-                }}
                 initial={{ y: 40, opacity: 0 }}
                 animate={open ? { y: -80, opacity: 1 } : { y: 40, opacity: 0 }}
                 transition={{ duration: 0.6, ease: "easeInOut" }}
-                className="absolute left-4 right-4  top-4 bg-white rounded-md shadow-lg z-10 flex flex-col items-center gap-4 py-10 justify-center "
+                className="bg-[url('/envTemp/env1.jpg')] bg-cover bg-center absolute left-4 right-4  top-4 bg-white rounded-md shadow-lg z-10 flex flex-col items-center gap-4 py-10 justify-center "
               >
                 <p className="text-2xl font-mono font-bold text-center text-gray-700">
                   {person_name}🎉
@@ -109,16 +104,15 @@ export default function EnvelopeLetter({
                   className="absolute bottom-0 w-full h-1/2
                 bg-[url('/envTemp/letter-paper.svg')] bg-center opacity-90"
                 />
-                <div className="absolute left-0 top-0 w-1/2 h-full  bg-[url('/envTemp/letter-paper.svg')] bg-top  clip-left text-center" />
+                <div className="absolute left-0 top-0 w-1/2 h-full  bg-[url('/envTemp/letter-paper.svg')] bg-top  [clip-path:polygon(0_0,100%_50%,0_100%)] text-center" />
 
-                <div className="absolute right-0 top-0 w-1/2 h-full bg-[url('/envTemp/letter-paper.svg')] bg-right  clip-left clip-right" />
+                <div className="absolute right-0 top-0 w-1/2 h-full bg-[url('/envTemp/letter-paper.svg')] bg-right  [clip-path:polygon(100%_0,100%_100%,0_50%)]" />
 
                 <motion.div
                   initial={{ rotateX: 0 }}
                   animate={{ rotateX: open ? 180 : 0 }}
                   transition={{ duration: 0.6, ease: "easeInOut" }}
-                  style={{ transformOrigin: "top" }}
-                  className="absolute top-0 w-full h-1/2 bg-[url('/envTemp/letter-paper.svg')] bg-top   clip-top z-20"
+                  className="absolute top-0 w-full h-1/2 bg-[url('/envTemp/letter-paper.svg')] bg-top   origin-top [clip-path:polygon(0_0,50%_100%,100%_0)] z-20"
                 ></motion.div>
               </div>
             </div>
@@ -126,15 +120,12 @@ export default function EnvelopeLetter({
         ) : (
           /* ---------------- Surprise Section ---------------- */
           <motion.div
-            style={{
-              backgroundImage: "url('/envTemp/env2.svg')",
-            }}
             key="surprise"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="min-h-screen relative flex items-center px-4  justify-center bg-white py-20"
+            className="bg-[url('/envTemp/env2.svg')] min-h-screen relative flex items-center px-4  justify-center bg-white py-20"
           >
             <img
               src="/envTemp/mainLeft.png"
@@ -177,11 +168,7 @@ export default function EnvelopeLetter({
               className="left-0 bottom-0 z-1  absolute "
             />
             <div
-              style={{
-                backgroundImage: "url('/envTemp/actualLetter.svg') ",
-                backgroundSize: "cover",
-              }}
-              className="max-w-3xl  relative shadow-2xl shadow-neutral-900 min-h-screen flex items-center flex-col old-paper bg-red-100 w-full px-10 pt-20 pb-20 md:pb-30 z-230"
+              className="bg-[url('/envTemp/actualLetter.svg')] bg-cover max-w-3xl  relative shadow-2xl shadow-neutral-900 min-h-screen flex items-center flex-col old-paper bg-red-100 w-full px-10 pt-20 pb-20 md:pb-30 z-230"
             >
               <img
                 src="/envTemp/fl1.png"
@@ -237,19 +224,6 @@ export default function EnvelopeLetter({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Clip paths */}
-      <style>{`
-        .clip-top {
-          clip-path: polygon(0 0, 50% 100%, 100% 0);
-        }
-        .clip-left {
-          clip-path: polygon(0 0, 100% 50%, 0 100%);
-        }
-        .clip-right {
-          clip-path: polygon(100% 0, 100% 100%, 0 50%);
-        }
-      `}</style>
     </div>
   );
 }

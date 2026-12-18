@@ -71,7 +71,7 @@ function FloatingHearts({ count = 12 }: { count?: number }) {
         <motion.div
           key={i}
           className="absolute text-white select-none"
-          style={{
+          initial={{
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
             fontSize: `${Math.random() * 20 + 10}px`,
@@ -109,11 +109,11 @@ function CelebrationBurst() {
         <motion.div
           key={i}
           className="absolute text-xl"
-          style={{
+          initial={{
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
+            scale: 0, opacity: 0,
           }}
-          initial={{ scale: 0, opacity: 0 }}
           animate={{
             y: [0, -(Math.random() * 300 + 100)],
             x: [0, Math.random() * 200 - 100],
@@ -191,7 +191,7 @@ function MemoryCard({
         </div>
         <div className="flex-1 text-center sm:text-left">
           <span className="text-white text-2xl">✦</span>
-          <p className="mt-2 text-white font-medium text-lg leading-snug" style={{ fontFamily: "'Lora', Georgia, serif" }}>
+          <p className="mt-2 text-white font-medium text-lg leading-snug [font-family:Lora,Georgia,serif]">
             {memory.text}
           </p>
         </div>
@@ -237,7 +237,7 @@ function ReasonCard({ reason, index }: { reason: string; index: number }) {
       <div className={`text-2xl ${iconColors[index % iconColors.length]}`}>
         <Icon />
       </div>
-      <p className="text-white text-sm font-medium leading-snug" style={{ fontFamily: "'Lora', Georgia, serif" }}>
+      <p className="text-white text-sm font-medium leading-snug [font-family:Lora,Georgia,serif]">
         {reason}
       </p>
     </motion.div>
@@ -264,8 +264,7 @@ function LoveNote({ message }: { message: string }) {
           initial={{ opacity: 0, y: 12 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: i * 0.35 + 0.3, duration: 0.7, ease: "easeOut" }}
-          className="text-white text-lg leading-relaxed mb-1"
-          style={{ fontFamily: "'Lora', Georgia, serif" }}
+          className="text-white text-lg leading-relaxed mb-1 [font-family:Lora,Georgia,serif]"
         >
           {line}
         </motion.p>
@@ -295,19 +294,14 @@ function ProposalCard({ question }: { question: string }) {
         initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="relative bg-white/90 backdrop-blur-md rounded-[2rem] px-8 py-12 border border-rose-200 shadow-xl max-w-md w-full text-center"
-        style={{
-          boxShadow:
-            "0 0 0 1px #fbcfe8, 0 0 40px 8px #fce7f388, 0 8px 40px rgba(244,114,182,0.15)",
-        }}
+        className="relative bg-white/90 backdrop-blur-md rounded-[2rem] px-8 py-12 border border-rose-200 max-w-md w-full text-center shadow-[0_0_0_1px_#fbcfe8,0_0_40px_8px_#fce7f388,0_8px_40px_#f472b626]"
       >
         <div className="text-white text-5xl mb-4">💍</div>
-        <p className="text-white text-base mb-5 font-medium tracking-wide uppercase" style={{ letterSpacing: "0.08em" }}>
+        <p className="text-white text-base mb-5 font-medium tracking-[.08em] uppercase">
           So I have something important to ask…
         </p>
         <h2
-          className="text-white text-3xl sm:text-4xl font-bold mb-10 leading-tight"
-          style={{ fontFamily: "'Lora', Georgia, serif" }}
+          className="text-white text-3xl sm:text-4xl font-bold mb-10 leading-tight [font-family:Lora,Georgia,serif]"
         >
           {question}
         </h2>
@@ -321,7 +315,7 @@ function ProposalCard({ question }: { question: string }) {
               transition={{ type: "spring", stiffness: 200, damping: 15 }}
               className="text-center"
             >
-              <p className="text-white text-2xl font-bold" style={{ fontFamily: "'Lora', Georgia, serif" }}>
+              <p className="text-white text-2xl font-bold [font-family:Lora,Georgia,serif]">
                 🥰 You just made me the happiest person alive.
               </p>
             </motion.div>
@@ -398,11 +392,7 @@ export default function WebProposal({
 
   return (
     <div
-      className="min-h-screen w-full bg-indigo-600"
-      style={{
-        fontFamily: "'DM Sans', sans-serif",
-        // background: "linear-gradient(160deg, #fff1f2 0%, #fce7f3 30%, #e0f2fe 70%, #fdf4ff 100%)",
-      }}
+      className="min-h-screen w-full bg-indigo-600 [font-family:'DM_Sans',sans-serif]"
     >
       <motion.div
         className="fixed inset-0 bg-[#1e1a4d] origin-top z-500"
@@ -479,8 +469,7 @@ export default function WebProposal({
               <div className="text-center mb-12">
                 <span className="text-white uppercase text-xs tracking-[0.2em] font-semibold">Our Story</span>
                 <h2
-                  className="text-white text-3xl sm:text-4xl font-bold mt-2"
-                  style={{ fontFamily: "'Lora', Georgia, serif" }}
+                  className="text-white text-3xl sm:text-4xl font-bold mt-2 [font-family:Lora,Georgia,serif]"
                 >
                   Moments I Treasure
                 </h2>
@@ -497,8 +486,7 @@ export default function WebProposal({
               <div className="text-center mb-12">
                 <span className="text-white uppercase text-xs tracking-[0.2em] font-semibold">The List</span>
                 <h2
-                  className="text-white text-3xl sm:text-4xl font-bold mt-2"
-                  style={{ fontFamily: "'Lora', Georgia, serif" }}
+                  className="text-white text-3xl sm:text-4xl font-bold mt-2 [font-family:Lora,Georgia,serif]"
                 >
                   Why I Love You
                 </h2>
@@ -515,8 +503,7 @@ export default function WebProposal({
               <div className="text-center mb-10">
                 <span className="text-white uppercase text-xs tracking-[0.2em] font-semibold">A Note</span>
                 <h2
-                  className="text-white text-3xl sm:text-4xl font-bold mt-2"
-                  style={{ fontFamily: "'Lora', Georgia, serif" }}
+                  className="text-white text-3xl sm:text-4xl font-bold mt-2 [font-family:Lora,Georgia,serif]"
                 >
                   From My Heart
                 </h2>

@@ -1,5 +1,6 @@
 // components/templates/ApologyForGf.tsx
 "use client";
+import HeartRain from "../ui/HeartRain";
 
 import { FaLock } from "react-icons/fa";
 import { PiCursorClickThin } from "react-icons/pi";
@@ -246,39 +247,6 @@ const ApologyForGf = ({
   );
 };
 
-const HeartRain = () => {
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {Array.from({ length: 14 }).map((_, i) => (
-        <HollowHeart
-          key={i}
-          left={`${Math.random() * 100}%`}
-          size={Math.random() * 14 + 12}
-          duration={Math.random() * 6 + 6}
-          delay={Math.random() * 2}
-        />
-      ))}
-    </div>
-  );
-};
 
-const HollowHeart = ({ left, size, duration, delay }: any) => (
-  <svg
-    className="heart"
-    style={{
-      left,
-      width: size,
-      height: size,
-      animationDuration: `${duration}s`,
-      animationDelay: `${delay}s`,
-    }}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#9B6CFF"
-    strokeWidth="2"
-  >
-    <path d="M20.8 4.6c-1.4-1.4-3.6-1.4-5 0L12 8.4 8.2 4.6c-1.4-1.4-3.6-1.4-5 0s-1.4 3.6 0 5l8.8 8.8 8.8-8.8c1.4-1.4 1.4-3.6 0-5z" />
-  </svg>
-);
 
 export default ApologyForGf;

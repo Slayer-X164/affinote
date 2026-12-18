@@ -155,7 +155,7 @@ const Valentine_1 = ({
             <div className=" w-full max-w-md flex items-center justify-between">
               <button
                 onClick={() => setPhase("ph3")}
-                className="bg-[#28061f] text-amber-50 text-2xl px-6 py-2 rounded-2xl border-2 border-[#28061f] transition-all duration-300 cursor-pointer hover:border-2 hover:scale-110  hover:shadow-2xl shadow-amber-950/80 active:scale-90"
+                className="z-1 data-[raised=true]:z-10 bg-[#28061f] text-amber-50 text-2xl px-6 py-2 rounded-2xl border-2 border-[#28061f] transition-all duration-300 cursor-pointer hover:border-2 hover:scale-110  hover:shadow-2xl shadow-amber-950/80 active:scale-90"
               >
                 Yes
               </button>
@@ -375,11 +375,7 @@ const Valentine_1 = ({
                 src="/ApologyBf/kiss.png"
                 alt="kiss"
                 className="w-16 absolute pointer-events-none z-0"
-                style={{
-                  left: `${kiss.x}%`,
-                  top: `${kiss.y}%`,
-                }}
-                initial={{ scale: 0, opacity: 0, rotate: -20 }}
+                initial={{ left: `${kiss.x}%`, top: `${kiss.y}%`, scale: 0, opacity: 0, rotate: -20 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 exit={{ scale: 0.5, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15 }}
@@ -464,8 +460,7 @@ const Balloons = () => {
             key={i}
             src="https://i.pinimg.com/originals/62/c6/e7/62c6e7528aac2835a0a2dae848223eb3.png" // use any balloon image
             className="absolute bottom-0 w-12 opacity-80 pointer-events-none"
-            style={{ left: `${x}%` }}
-            initial={{ y: 200, opacity: 0 }}
+            initial={{ left: `${x}%`, y: 200, opacity: 0 }}
             animate={{ y: -600, opacity: 1 }}
             transition={{
               duration: 6 + Math.random() * 3,
@@ -539,12 +534,7 @@ const MusicPlayer = ({
 
   return (
     <div
-      style={{
-        backgroundImage:
-          "url(https://i.pinimg.com/736x/7f/be/f6/7fbef69f403c7a863cf70f49b796ec74.jpg)",
-        backgroundSize: "cover",
-      }}
-      className="w-[260px]  shadow-[#28061f7e] shadow-2xl p-4 rounded-xl font-serif"
+      className="bg-[url('https://i.pinimg.com/736x/7f/be/f6/7fbef69f403c7a863cf70f49b796ec74.jpg')] bg-cover w-[260px]  shadow-[#28061f7e] shadow-2xl p-4 rounded-xl font-serif"
     >
       {/* IMAGE FRAME */}
       <motion.div

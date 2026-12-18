@@ -4,7 +4,8 @@ export const revalidate = 3600; // cache 1 hour
 import { supabase } from "@/lib/supabase";
 import { configSchema, slug } from "@/components/templates/christmas-together/schema";
 
-import dynamic from "next/dynamic";
+import { componentMap, type TemplateKey } from "@/components/templates/catalog";
+import GameLoader from "@/components/templates/christmas-together/GameLoader";
 import {headers} from "next/headers";
 export const metadata = {
   robots: {
@@ -13,25 +14,7 @@ export const metadata = {
   },
 };
 
-const componentMap: any = {
-  [slug]: dynamic(() => import("@/components/templates/christmas-together/GameLoader")),
-  "envolope-letter": dynamic(() => import("@/components/templates/EnvolopeTemplate")),
-  "flower-surprise": dynamic(() => import("@/components/templates/CuteSurprise")),
-  "apology-for-gf": dynamic(() => import("@/components/templates/ApologyForGf")),
-  "apology-for-bf-gf": dynamic(() => import("@/components/templates/ApologyForBf")),
-  "memory-timeline": dynamic(() => import("@/components/templates/MemoryTimeline")),
-  "appreciation-for-friend": dynamic(() => import("@/components/templates/AppreciationFriend")),
-  "birthday": dynamic(() => import("@/components/templates/Birthday")),
-  "valentine_1": dynamic(() => import("@/components/templates/Valentine_1")),
-  "gratitude-page": dynamic(() => import("@/components/templates/Gratitude")),
-  "five-reasons":dynamic(()=>import("@/components/templates/FiveReasons")),
-  "girlfriend-day":dynamic(()=>import("@/components/templates/HappyGirlfriendDay")),
-  "couples-day":dynamic(()=>import("@/components/templates/CouplesDay"))
-};
-
-type templateKey = keyof typeof componentMap;
-
-export default async function ViewPage({ params }: any) {
+export default async function ViewPage({ params }: { params: Promise<{ id: string }> }) {
    const headersList = await headers();
   const isBot = headersList.get("x-bot-traffic") === "true";
   // FIX: unwrap promise
@@ -66,9 +49,9 @@ export default async function ViewPage({ params }: any) {
     );
   }
 
-  const TemplateComponent = componentMap[data.template_id];
+  const TemplateComponent = componentMap[data.template_id as TemplateKey];
 
-  if (!TemplateComponent) {
+  if (data.template_id !== slug && !TemplateComponent) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <h1 className="text-xl text-gray-600">Template not found.</h1>
@@ -93,7 +76,7 @@ export default async function ViewPage({ params }: any) {
   if (data.template_id === slug) {
     const gift = configSchema.safeParse(data.data);
     if (!gift.success) return <p>This Christmas gift could not be loaded.</p>;
-    return <TemplateComponent key={id} config={gift.data} instanceId={id} />;
+    return <GameLoader key={id} config={gift.data} instanceId={id} />;
   }
   return (
     <div className="min-h-screen w-full flex flex-col items-center ">

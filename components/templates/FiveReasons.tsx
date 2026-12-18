@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react";
-import { easeIn, motion, useMotionValue, useTransform } from "motion/react"
+import { easeIn, motion } from "motion/react"
 import { patrickHand } from "@/app/font";
 
 type FiveReasonsProps = {
@@ -60,46 +60,41 @@ export default function FiveReasons({
   const reasons = [
     {
       number: "#1",
-      color: "#bd413b",
+      color: "bg-[#bd413b]",
       title: reason_1_title,
       desc: reason_1_desc,
-      textColor: "#ffffff",
       sticker: "https://media.tenor.com/K0Op-0SpsvkAAAAj/dudu-cute.gif",
     },
 
     {
       number: "#2",
-      color: "#60a755",
+      color: "bg-[#60a755]",
       title: reason_2_title,
       desc: reason_2_desc,
-      textColor: "#ffffff",
       sticker: "https://media.tenor.com/-XYuUbo15zcAAAAi/minoi-indah.gif",
     },
 
     {
       number: "#3",
-      color: "#bf4d74",
+      color: "bg-[#bf4d74]",
       title: reason_3_title,
       desc: reason_3_desc,
-      textColor: "#ffffff",
       sticker: "https://media.tenor.com/xxtopNzO7jsAAAAi/bubu-dudu.gif",
     },
 
     {
       number: "#4",
-      color: "#3a67c4",
+      color: "bg-[#3a67c4]",
       title: reason_4_title,
       desc: reason_4_desc,
-      textColor: "#ffffff",
       sticker: "https://media.tenor.com/D6HDHJLAqb4AAAAi/dudu-bubu-dudu.gif",
     },
 
     {
       number: "#5",
-      color: "#000000",
+      color: "bg-[#000000]",
       title: reason_5_title,
       desc: reason_5_desc,
-      textColor: "#ffffff",
       sticker: "https://media.tenor.com/DXs3gd7Ce0kAAAAi/bubu-dudu-sseeyall.gif",
     },
   ];
@@ -196,7 +191,6 @@ type Reason = {
   color: string;
   title: string;
   desc: string;
-  textColor:string;
   sticker: string;
 };
 
@@ -216,14 +210,7 @@ function SwipeCard({
   setPhase: React.Dispatch<React.SetStateAction<"cover" | "cards" | "ending">>;
 }) {
   const isTop = i === 0;
-  const x = useMotionValue(0);
-
-  // useTransform is fine, but clamp ranges tightly to reduce unnecessary work
-  const swipeRange = typeof window !== "undefined" ? window.innerWidth * 0.22 : 100;
-
-  const rotate = useTransform(x, [-swipeRange, 0, swipeRange], [-50, 0, 50]);
-
-
+  const [tilt, setTilt] = useState(0);
   const stackRot = i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * i * 0.8;
 
   return (
@@ -232,17 +219,14 @@ function SwipeCard({
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.08}            // lower = less physics recalc on touch
       dragMomentum={false}          // kills post-drag momentum calculation entirely
-      style={{
-        x: isTop ? x : undefined,
-        rotate: isTop ? rotate : stackRot,
-        background: reason.color,
-        color: reason.textColor ,
-        zIndex: 100 - i,
-        willChange: isTop ? "transform" : "auto",   // GPU layer hint
-        touchAction: "none",        // prevents browser scroll fighting the drag
+      onDrag={(_, { offset }) => {
+        const range = window.innerWidth * 0.22;
+        const angle = (offset.x * 0.08 * 50) / range;
+        setTilt(Math.round(Math.max(-50, Math.min(50, angle))));
       }}
       onDragEnd={(_, info) => {
         if (!isTop) return;
+        setTilt(0);
         const shouldSwipe =
           Math.abs(info.offset.x) > 100 || Math.abs(info.velocity.x) > 500;
 
@@ -255,6 +239,7 @@ function SwipeCard({
         }
       }}
       animate={{
+        rotate: isTop ? tilt : stackRot,
         y: i * 14,
         scale: 1 - i * 0.04,
       }}
@@ -273,7 +258,9 @@ function SwipeCard({
         mass: 0.6,        // lighter mass = snappier without heavy recalc
       }}
       className={` absolute inset-0 rounded-2xl shadow-xl flex flex-col items-center
-       justify-between py-6 cursor-grab active:cursor-grabbing ${patrickHand.className}`}
+       justify-between py-6 cursor-grab active:cursor-grabbing text-white touch-none
+       ${reason.color} ${["z-50", "z-40", "z-30", "z-20", "z-10"][i]}
+       ${isTop ? "will-change-transform" : ""} ${patrickHand.className}`}
     >
 
 

@@ -18,25 +18,37 @@ import {
   type Target,
 } from "./game/bridge";
 import { soundtrack } from "./game/audio";
+import type { PreviewPanel } from "./preview";
 import { Controls } from "./Controls";
-import styles from "./game.module.css";
+import { surround, game, loading, pixelText, messageText } from "./gameClasses";
 
 function Photograph({ src, title }: { src: string; title: string }) {
   const [failed, fail] = useState(false);
   return failed ? (
     <p>Photo unavailable</p>
   ) : (
-    <div className={styles.photo}>
+    <div className="mx-auto my-[.65em] bg-white p-[.4em] shadow-[0_3px_#d6aea6]">
       {/* Preserve the uploaded photo at its original aspect ratio. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img loading="lazy" src={src} alt={title} onError={() => fail(true)} />
+      <img
+        className="max-h-[40dvh] w-full object-contain [image-rendering:auto]"
+        loading="lazy"
+        src={src}
+        alt={title}
+        onError={() => fail(true)}
+      />
     </div>
   );
 }
-type Props = { config?: Config; instanceId?: string };
+type Props = {
+  config?: Config;
+  instanceId?: string;
+  previewPanel?: PreviewPanel;
+};
 export default function ChristmasGame({
   config = defaults,
   instanceId,
+  previewPanel,
 }: Props) {
   const [run, restart] = useState(0);
   const [load, setLoad] = useState(0);
@@ -67,7 +79,13 @@ export default function ChristmasGame({
   const [progress, setProgress] = useState<Bridge["progress"]>();
   const memory = config.memories[index],
     gift = config.gifts[index];
+  // Editing dialogue should update the current scene without restarting it.
+  const initialConfig = useEffectEvent(() => config);
   useEffect(() => {
+    if (bridge.current) bridge.current.config = config;
+  }, [config]);
+  useEffect(() => {
+    const config = initialConfig();
     let cancelled = false,
       stop: (() => void) | undefined;
     const audio = soundtrack();
@@ -145,7 +163,22 @@ export default function ChristmasGame({
       bridge.current = null;
       music.current = null;
     };
-  }, [key, config, run]);
+  }, [key, run]);
+  // Show the edited message without awarding discoveries or saving progress.
+  const lastPreview = useRef<PreviewPanel | undefined>(undefined);
+  const showPreview = useEffectEvent((target: PreviewPanel) => {
+    const b = bridge.current;
+    if (!b || instanceId || lastPreview.current === target) return;
+    lastPreview.current = target;
+    b.blocked = true;
+    b.direction = { x: 0, y: 0 };
+    if (target.kind === "letter") setLetters(Infinity);
+    if (target.kind === "wish" && kind !== "wish") setWish(b.progress.wish);
+    setPanel(target);
+  });
+  useEffect(() => {
+    if (load === 1 && previewPanel) showPreview(previewPanel);
+  }, [load, previewPanel]);
   const typing = kind === "letter" && letters < letter.length;
   useEffect(() => {
     if (!typing) return;
@@ -281,21 +314,24 @@ export default function ChristmasGame({
     sign: "Village directions",
     journal: "Travel journal",
   };
+  const compact = kind === "welcome" || kind === "bench";
   const title = kind ? titles[kind] : config.title;
   return (
-    <div className={styles.surround}>
+    <div className={surround}>
       <div
         ref={shell}
-        className={styles.game}
+        className={game}
+        data-intro={load !== 1 || kind === "welcome"}
         tabIndex={-1}
         aria-label={config.title}
         onPointerDownCapture={(e) => {
           if (!(e.target as Element).closest("[data-audio]")) enableAudio();
         }}
       >
-        <header className={styles.header}>
+        <header className="flex h-(--bar-height) items-center justify-between group-data-[intro=true]/game:hidden motion-safe:transition-[margin] motion-safe:duration-300 motion-safe:ease-out border-b-3 border-[#39395b] px-[2.4cqw] [--bar-height:clamp(48px,12cqw,72px)] starting:mt-[calc(-1*var(--bar-height))] landscape:[@media(max-height:540px)]:[--bar-height:42px]">
           <button
             type="button"
+            className="h-full w-[max(44px,10cqw)] bg-size-[5cqw] bg-center bg-no-repeat active:translate-y-0.5 active:brightness-84 landscape:[@media(max-height:540px)]:bg-size-[22px] data-[icon=mute]:bg-[url('/christmas-together/mute.png')] data-[icon=sound]:bg-[url('/christmas-together/sound.png')]"
             data-audio
             aria-label={musicEnabled ? "Mute music" : "Turn music on"}
             data-icon={musicEnabled ? "sound" : "mute"}
@@ -304,84 +340,128 @@ export default function ChristmasGame({
               setMusicEnabled(!musicEnabled);
             }}
           />
-          <h1 aria-live="polite">{region}</h1>
+          <h1
+            className={`${pixelText} flex items-center gap-[3cqw] text-center text-[3.45cqw] before:size-[4.6cqw] before:bg-[url('/christmas-together/star.png')] before:bg-cover after:size-[4.6cqw] after:bg-[url('/christmas-together/star.png')] after:bg-cover landscape:[@media(max-height:540px)]:text-[14px]`}
+            aria-live="polite"
+          >
+            {region}
+          </h1>
           <button
             type="button"
+            className="h-full w-[max(44px,10cqw)] bg-size-[5cqw] bg-center bg-no-repeat active:translate-y-0.5 active:brightness-84 landscape:[@media(max-height:540px)]:bg-size-[22px] bg-[url('/christmas-together/book.png')]"
             data-icon="book"
             aria-label="Travel journal"
             disabled={(!!kind && kind !== "journal") || load !== 1}
             onClick={journal}
           />
         </header>
-        <div className={styles.screen}>
+        <div className="relative row-start-2 min-h-0 overflow-hidden">
           <div
             ref={host}
-            className={styles.canvas}
+            className="absolute inset-0 touch-none [&_canvas]:size-full! [&_canvas]:[image-rendering:pixelated]"
             aria-label="Christmas village"
           />
           {load !== 1 && (
-            <div className={styles.loading}>
+            <div className={loading}>
               <i />
               {load < 0 ? (
                 <button onClick={() => replay(false)}>Retry loading</button>
               ) : (
                 <>
                   {config.title}
-                  <progress value={load} max="1" />
+                  <progress
+                    className="h-[.6em] accent-[#ffd178]"
+                    value={load}
+                    max="1"
+                  />
                   Building the village · {Math.round(load * 100)}%
                 </>
               )}
             </div>
           )}
           {finale && !kind && (
-            <div className={styles.finale}>
-              <strong>Merry Christmas</strong>
+            <div className="pointer-events-none absolute inset-x-[4%] top-[3%] text-center wrap-anywhere [text-shadow:2px_2px_#181a35] [&>span]:text-[6cqw]">
+              <strong
+                className={`${pixelText} block text-[4cqw] text-[#ffd178]`}
+              >
+                Merry Christmas
+              </strong>
               <span>
                 {config.sender} &amp; {config.recipient}
               </span>
             </div>
           )}
           {!kind && prompt && (
-            <button type="button" className={styles.prompt} onClick={action}>
-              <b>A</b> {labels[prompt.kind]}
+            <button
+              type="button"
+              className={`${pixelText} absolute bottom-[4%] left-1/2 flex -translate-x-1/2 items-center gap-[3cqw] bg-[#181b39] px-[4cqw] py-[2cqw] text-[3cqw] whitespace-nowrap shadow-[0_0_0_3px_#fff0d9,0_0_0_7px_#181b39] landscape:[@media(max-height:540px)]:text-[14px]`}
+              onClick={action}
+            >
+              <b className="bg-[#fff0d9] px-[.4em] pt-[.3em] pb-[.1em] text-[#181b39]">
+                A
+              </b>{" "}
+              {labels[prompt.kind]}
             </button>
           )}
           {panel && (
-            <div className={styles.layer} data-kind={kind} key={kind}>
+            <div
+              className={`absolute inset-0 flex justify-center p-[5cqw] ${compact ? "items-end" : "items-center bg-[#10102a88]"} landscape:[@media(max-height:540px)]:p-2.5`}
+              data-kind={kind}
+              key={kind}
+            >
               <section
                 role="dialog"
                 aria-label={title}
-                className={styles.dialog}
+                className={`w-full overflow-y-auto overscroll-contain bg-[#fff1de] p-[4.2cqw] text-[clamp(20px,5.45cqw,32px)] whitespace-pre-wrap text-[#27213d] wrap-anywhere shadow-[0_0_0_4px_#27213d,0_5px_0_4px_#24204166,inset_0_-4px_#edc8bb] [&_strong]:font-normal [&_strong]:text-[#85304a] [&_p]:mt-[.45em] [&_ul]:mt-[.45em] ${compact ? "relative max-h-[44%]" : "max-h-full"} landscape:[@media(max-height:540px)]:max-h-full landscape:[@media(max-height:540px)]:w-[74%] landscape:[@media(max-height:540px)]:p-3 landscape:[@media(max-height:540px)]:text-[20px]`}
               >
-                {kind === "letter" && <i className={styles.mail} />}
-                <h2>{title}</h2>
+                {kind === "letter" && (
+                  <i className="mx-auto mb-[1em] block h-[9cqw] w-[13cqw] bg-[url('/christmas-together/mail.png')] bg-contain bg-center bg-no-repeat" />
+                )}
+                <h2 className="flex items-center gap-[2cqw] text-[1.15em] leading-[1.05] text-[#903755] before:size-[1.15em] before:flex-none before:bg-[url('/christmas-together/heart.png')] before:bg-contain before:bg-center">
+                  {title}
+                </h2>
                 {kind === "welcome" && (
                   <p>{personalize(config.welcome, config)}</p>
                 )}
                 {kind === "bench" && <p>{personalize(config.bench, config)}</p>}
                 {kind === "memory" && (
                   <>
-                    <Photograph src={memory.photo} title={memory.title} />
+                    {memory.photo && (
+                      <Photograph
+                        key={memory.photo}
+                        src={memory.photo}
+                        title={memory.title}
+                      />
+                    )}
                     {memory.date && <time>{memory.date}</time>}
-                    <p>{personalize(memory.description, config)}</p>
+                    <p className={messageText}>
+                      {personalize(memory.description, config)}
+                    </p>
                   </>
                 )}
                 {kind === "gift" && (
                   <>
                     {gift.photo && (
-                      <Photograph src={gift.photo} title={gift.title} />
+                      <Photograph
+                        key={gift.photo}
+                        src={gift.photo}
+                        title={gift.title}
+                      />
                     )}
-                    <p>{personalize(gift.message, config)}</p>
+                    <p className={gift.photo ? messageText : undefined}>
+                      {personalize(gift.message, config)}
+                    </p>
                   </>
                 )}
                 {kind === "wish" && (
                   <>
                     <p>{personalize(config.wish, config)}</p>
-                    <label>
+                    <label className="mt-[.45em] block">
                       {key
                         ? "Your wish · saved on this device"
                         : "Your wish · preview only"}
                       <textarea
+                        className={`${messageText} w-full resize-y border-2 border-[#cd9793] bg-[#fff9ed] p-[.5em]`}
                         placeholder="I wish for…"
                         value={wish}
                         onChange={(e) => setWish(e.target.value)}
@@ -402,7 +482,10 @@ export default function ChristmasGame({
                     )}
                     <ul>
                       {regions.map((r, i) => (
-                        <li key={r}>
+                        <li
+                          className="flex items-center justify-between border-b-2 border-dashed border-[#dbb9ab] py-[.35em]"
+                          key={r}
+                        >
                           <strong>
                             {["•", "←", "→", "↑", "↑"][i]} {r}
                           </strong>{" "}
@@ -424,7 +507,7 @@ export default function ChristmasGame({
                   </>
                 )}
                 {kind === "letter" && (
-                  <p className={styles.letter}>
+                  <p className={`${messageText}`}>
                     {letter.slice(0, letters)}
                     {letters >= letter.length && (
                       <strong>
@@ -436,7 +519,11 @@ export default function ChristmasGame({
                 {kind === "ending" && (
                   <>
                     <p>{personalize(config.ending, config)}</p>
-                    <button type="button" onClick={() => replay()}>
+                    <button
+                      className="mt-[.6em] block text-[.94em] text-[#973f5c]"
+                      type="button"
+                      onClick={() => replay()}
+                    >
                       Replay from the start
                     </button>
                   </>
@@ -444,7 +531,7 @@ export default function ChristmasGame({
                 <button
                   type="button"
                   onClick={action}
-                  className={styles.continue}
+                  className="mt-[.6em] ml-auto flex items-center gap-[2cqw] text-[.94em] tracking-[.06em] text-[#73314c] uppercase [&>span]:text-[.65em]"
                 >
                   {actionLabel()} <span aria-hidden>▶</span>
                 </button>
@@ -454,7 +541,7 @@ export default function ChristmasGame({
         </div>
         <Controls move={move} action={action} ready={load === 1} />
         {storageError && (
-          <p role="status" className={styles.warning}>
+          <p role="status" className="absolute top-[12%] bg-[#27213d] p-[1em]">
             Storage unavailable. Progress lasts for this visit only.
           </p>
         )}

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-import styles from "./game.module.css";
-
 export function Controls({
   move,
   action,
@@ -45,11 +43,14 @@ export function Controls({
     move(0, 0);
   }
   return (
-    <div className={styles.controls} onContextMenu={(e) => e.preventDefault()}>
+    <div
+      className="flex h-(--bar-height) items-center justify-between group-data-[intro=true]/game:hidden motion-safe:transition-[margin] motion-safe:duration-300 motion-safe:ease-out relative touch-none border-t-3 border-[#3d3c5d] pr-[7cqw] pl-[5cqw] [--bar-height:min(28cqw,17dvh)] starting:mb-[calc(-1*var(--bar-height))] landscape:[@media(max-height:540px)]:[--bar-height:100px] landscape:[@media(max-height:540px)]:absolute landscape:[@media(max-height:540px)]:inset-x-0 landscape:[@media(max-height:540px)]:bottom-0 landscape:[@media(max-height:540px)]:border-0 landscape:[@media(max-height:540px)]:pointer-events-none landscape:[@media(max-height:540px)]:px-2 landscape:[@media(max-height:540px)]:[&>*]:pointer-events-auto"
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <div
         role="group"
         aria-label="Move with the direction pad, WASD or arrow keys"
-        className={styles.pad}
+        className="touch-none! bg-contain bg-center bg-no-repeat [-webkit-tap-highlight-color:transparent] landscape:[@media(max-height:540px)]:bg-[#181b39] landscape:[@media(max-height:540px)]:opacity-90 h-[91%] aspect-[1.1] bg-[url('/christmas-together/pad.png')] data-[held=pressed]:translate-y-0.5 data-[held=pressed]:brightness-84"
         data-held={held}
         onPointerDown={(e) => {
           if (pointer.current !== null) return;
@@ -62,11 +63,14 @@ export function Controls({
         onLostPointerCapture={release}
         onPointerUp={release}
       />
-      <span className={styles.medallion} aria-hidden />
+      <span
+        className="absolute start-1/2 size-[8cqw] -translate-x-1/2 bg-[url('/christmas-together/heart.png')] bg-contain bg-center before:absolute before:top-[48%] before:right-full before:h-[3px] before:w-[5cqw] before:bg-[#585878] after:absolute after:top-[48%] after:left-full after:h-[3px] after:w-[5cqw] after:bg-[#585878] landscape:[@media(max-height:540px)]:hidden"
+        aria-hidden
+      />
       <button
         type="button"
         aria-label="A · Interact"
-        className={styles.action}
+        className="touch-none! bg-contain bg-center bg-no-repeat [-webkit-tap-highlight-color:transparent] landscape:[@media(max-height:540px)]:bg-[#181b39] landscape:[@media(max-height:540px)]:opacity-90 h-[68%] aspect-square bg-[url('/christmas-together/a.png')] active:translate-y-0.5 active:brightness-84"
         disabled={!ready}
         onPointerDown={(e) => {
           if (e.button === 0) action();

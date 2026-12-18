@@ -3,7 +3,7 @@ export const Templates = [
     id: "christmas-together",
     category: ["couples", "christmas"],
     title: "A Christmas Together",
-    description: "Walk hand in hand through a snowy village filled with your photos, little gifts and a Christmas letter.",
+    description: "A cozy, interactive Christmas message with cute surprises in the snow.",
     price: 99,
     st_price: 99,
     isFree: false,
@@ -15,7 +15,7 @@ export const Templates = [
     category: ["couples"],
     title: "5 Reasons Why I Love You",
     description:
-      "A cute swipeable card deck where you share five reasons why someone means the world to you.",
+      "A heartfelt and simple way to share the five biggest reasons you love them.",
     price: 49,
     st_price: 109,
     isFree: false,
@@ -106,7 +106,7 @@ export const Templates = [
     category: ["couples"],
     title: "Apology For BF/GF",
     description:
-      "a message like cute template for you angry loved one , make them happy",
+      "A sweet and sincere apology note with a personal touch to make things right.",
     price: 79,
     st_price: 149,
     isFree: false,
@@ -146,7 +146,7 @@ export const Templates = [
     category: ["couples", "friends"],
     title: "Memory Timeline",
     description:
-      "A nostalgic memory timeline with photos and notes for your loved one",
+      "Relive your special moments together in a beautiful, scrollable timeline.",
     price: 69,
     st_price: 119,
     isFree: false,
@@ -261,7 +261,7 @@ export const Templates = [
     category: ["general"],
     title: "Birthday Page",
     description:
-      "birthday template with cake animation, memory wall, wish jar, confetti celebration and floating hearts interaction.",
+      "Blow out the candles, open a jar of wishes and revisit favorite photos.",
     price: 69,
     st_price: 119,
     isFree: false,
@@ -320,7 +320,7 @@ export const Templates = [
     category: ["couples"],
     title: "Apology For GF/BF 2.0",
     description:
-      "a small fun interactive Apology Template for your angry partner",
+      "Say sorry with a personal note, a bouquet and a little surprise.",
     price: 79,
     st_price: 149,
     isFree: false,
@@ -345,7 +345,7 @@ export const Templates = [
     category: ["couples", "friends"],
     title: "Gratitude Page",
     description:
-      "A all-occasion Gratitude page with memories, gallery, promises and a heartfelt message.",
+      "Share favorite photos, personal promises and a heartfelt thank-you.",
     price: 29,
     st_price: 59,
     isFree: false,
@@ -394,7 +394,7 @@ export const Templates = [
     category: ["general"],
     title: "Vintage Letter",
     description:
-      "An Letter with warmth and timeless charm using this beautifully design",
+      "Send a personal letter tucked inside a vintage envelope.",
     price: 49,
     st_price: 99,
     isFree: false,
@@ -422,7 +422,7 @@ export const Templates = [
     category: ["couples"],
     title: "Valentine's Gift",
     description:
-      "Beautiful Valentine Template with multiple gift options to choose from",
+      "Invite your valentine to choose a gift and uncover your message.",
     price: 69,
     st_price: 149,
     isFree: false,

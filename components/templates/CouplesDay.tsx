@@ -157,9 +157,9 @@ const HappyCouplesDay = ({
                 animate={{ scale: yesScale }}
                 whileHover={{ scale: yesScale * 1.1 }}
                 whileTap={{ scale: yesScale * 0.9 }}
-                style={{ zIndex: yesScale > 1 ? 10 : 1 }}
+                data-raised={yesScale > 1}
                 transition={{type:"spring",stiffness:100,damping:5,bounce:1}}
-                className="bg-[#28061f] text-amber-50 text-2xl px-6 py-2 rounded-2xl border-2 border-[#28061f] cursor-pointer hover:border-2 hover:shadow-2xl shadow-amber-950/80"
+                className="z-1 data-[raised=true]:z-10 bg-[#28061f] text-amber-50 text-2xl px-6 py-2 rounded-2xl border-2 border-[#28061f] cursor-pointer hover:border-2 hover:shadow-2xl shadow-amber-950/80"
               >
                 Yes
               </motion.button>
@@ -377,22 +377,6 @@ const HappyCouplesDay = ({
             }}
             className=" flex flex-col items-center justify-center gap-6 p-3 overflow-hidden min-h-screen h-full w-full "
           >
-            {/* {kisses.map((kiss) => (
-              <motion.img
-                key={kiss.id}
-                src="/ApologyBf/kiss.png"
-                alt="kiss"
-                className="w-16 absolute pointer-events-none z-0"
-                style={{
-                  left: `${kiss.x}%`,
-                  top: `${kiss.y}%`,
-                }}
-                initial={{ scale: 0, opacity: 0, rotate: -20 }}
-                animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                exit={{ scale: 0.5, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              />
-            ))} */}
             <div className="wrap-words max-w-[550px] font-semibold capitalize w-full md:min-w-[550px] text-lg md:text-xl font-sans font-normal px-6 py-6  rounded-3xl min-h-60 bg-[#4a2611] text-[#fff4ea] relative">
 
               {your_message}
@@ -472,8 +456,7 @@ const Balloons = () => {
             key={i}
             src="https://i.pinimg.com/originals/62/c6/e7/62c6e7528aac2835a0a2dae848223eb3.png" // use any balloon image
             className="absolute bottom-0 w-12 opacity-80 pointer-events-none"
-            style={{ left: `${x}%` }}
-            initial={{ y: 200, opacity: 0 }}
+            initial={{ left: `${x}%`, y: 200, opacity: 0 }}
             animate={{ y: -600, opacity: 1 }}
             transition={{
               duration: 6 + Math.random() * 3,
@@ -547,12 +530,7 @@ const MusicPlayer = ({
 
   return (
     <div
-      style={{
-        backgroundImage:
-          "url(https://i.pinimg.com/736x/7f/be/f6/7fbef69f403c7a863cf70f49b796ec74.jpg)",
-        backgroundSize: "cover",
-      }}
-      className="w-[260px]  shadow-[#28061f7e] shadow-2xl p-4 rounded-xl font-serif"
+      className="bg-[url('https://i.pinimg.com/736x/7f/be/f6/7fbef69f403c7a863cf70f49b796ec74.jpg')] bg-cover w-[260px]  shadow-[#28061f7e] shadow-2xl p-4 rounded-xl font-serif"
     >
       {/* IMAGE FRAME */}
       <motion.div

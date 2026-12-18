@@ -109,22 +109,18 @@ const CuteSurprise = ({
 
   const isDraw = !winner && board.every((square) => square !== null);
 
-  const getLineStyles = () => {
-    if (winningLine.length === 0) return { base: {}, rotate: 0 };
+  function lineClasses() {
     const [a, , c] = winningLine;
     if (Math.floor(a / 3) === Math.floor(c / 3)) {
-      const tops = ["16.6%", "50%", "83.3%"];
-      return { base: { top: tops[Math.floor(a / 3)], left: "5%", width: "90%", height: "6px" }, rotate: 0 };
+      const row = ["top-[16.6%]", "top-1/2", "top-[83.3%]"][Math.floor(a / 3)];
+      return `${row} left-[5%] h-1.5 w-[90%]`;
     }
     if (a % 3 === c % 3) {
-      const lefts = ["16.6%", "50%", "83.3%"];
-      return { base: { left: lefts[a % 3], top: "5%", width: "6px", height: "90%" }, rotate: 0 };
+      const column = ["left-[16.6%]", "left-1/2", "left-[83.3%]"][a % 3];
+      return `${column} top-[5%] h-[90%] w-1.5`;
     }
-    if (winningLine.includes(0) && winningLine.includes(8)) {
-      return { base: { top: "50%", left: "50%", width: "135%", height: "6px", x: "-50%", y: "-50%" }, rotate: 45 };
-    }
-    return { base: { top: "50%", left: "50%", width: "135%", height: "6px", x: "-50%", y: "-50%" }, rotate: -45 };
-  };
+    return `top-1/2 left-1/2 h-1.5 w-[135%] -translate-1/2 ${a === 0 ? "rotate-45" : "-rotate-45"}`;
+  }
 
   return (
     <div className="min-h-screen bg-blue-50 flex items-center justify-center overflow-hidden p-4 font-sans selection:bg-blue-200">
@@ -162,7 +158,7 @@ const CuteSurprise = ({
             className="cursor-pointer group flex flex-col items-center gap-4"
           >
             <div className="relative w-80 h-52 bg-white rounded-b-2xl shadow-2xl shadow-blue-800/30 flex items-center justify-center border-2 border-blue-100 overflow-hidden">
-              <div className="absolute inset-0 bg-blue-300" style={{ clipPath: "polygon(0 0, 50% 50%, 100% 0)" }}></div>
+              <div className="absolute inset-0 bg-blue-300 [clip-path:polygon(0_0,50%_50%,100%_0)]"></div>
               <p className="z-10 text-blue-400 font-semibold text-center px-4 pt-20">
                 {start_message}
               </p>
@@ -199,10 +195,9 @@ const CuteSurprise = ({
               {winner && (
                 <motion.div
                   initial={{ scaleX: 0, opacity: 0 }}
-                  animate={{ scaleX: 1, opacity: 1, rotate: getLineStyles().rotate }}
+                  animate={{ scaleX: 1, opacity: 1 }}
                   transition={{ duration: 0.5, ease: "easeOut" }}
-                  className="absolute bg-blue-500 rounded-full z-20 pointer-events-none"
-                  style={{ ...getLineStyles().base, transformOrigin: "center" }}
+                  className={`absolute bg-blue-500 rounded-full z-20 pointer-events-none ${lineClasses()}`}
                 />
               )}
             </div>

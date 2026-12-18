@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import "tailwindcss/index.css";
 import { geistSans, playfairDisplay } from "./font";
 import InAppBrowserWarning from "@/components/ui/InAppBrowserWarning";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | Affinote",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: { url: "/updated-logos/affinote-logo.svg", type: "image/svg+xml" },
   },
 
   description:
@@ -73,7 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${geistSans.variable} ${playfairDisplay.variable} antialiased has-[[data-expanded=true]]:overflow-hidden [&:has([data-embedded])_nextjs-portal]:hidden`}
       >
         {children}
         <InAppBrowserWarning />

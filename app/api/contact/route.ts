@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       replyTo: email,
       subject: `To Team Affinote - Message from ${name || "Affinote visitor"}`,
       html: `
-        <div style="font-family: Arial, sans-serif">
+        <div>
           <h2>New Contact Message</h2>
           <p><strong>Name:</strong> ${name || "-"}</p>
           <p><strong>Email:</strong> ${email}</p>

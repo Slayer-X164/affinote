@@ -1,188 +1,134 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { IoIosLink } from "react-icons/io";
-import { LuLink } from "react-icons/lu";
-import { getVisitorId } from "@/lib/visitor";
-import ButtonLoder from "./ButtonLoder";
-import { lobster } from "@/app/font";
-import { FaCode } from "react-icons/fa";
 
-const Navbar = () => {
-  const [openContact, setOpenContact] = useState<boolean>(false);
-  const [openLinks, setOpenLinks] = useState<boolean>(false);
-  const contactRef = useRef<HTMLDivElement | null>(null);
-  const [links, setLinks] = useState<any[]>([]);
-  const [loadingLinks, setLoadingLinks] = useState(false);
-  const [visitID, setVisitID] = useState<string | null>(null);
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { getVisitorId } from "@/lib/visitor";
+import Brand from "./Brand";
+
+type SavedLink = { id: string; template_id: string };
+
+export default function Navbar() {
+  const [menu, setMenu] = useState<"contact" | "links" | null>(null);
+  const nav = useRef<HTMLDivElement>(null);
+  const [links, setLinks] = useState<SavedLink[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [visitor, setVisitor] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        contactRef.current &&
-        !contactRef.current.contains(e.target as Node)
-      ) {
-        setOpenContact(false);
-        setOpenLinks(false);
-      }
+    function outside(event: PointerEvent) {
+      if (!nav.current?.contains(event.target as Node)) setMenu(null);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenu(null);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
     };
-    // get visitor id
-    const id = getVisitorId();
-    setVisitID(id);
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  async function toggleLinks() {
+    if (menu === "links") return setMenu(null);
+    setMenu("links");
+    if (links.length || status === "loading") return;
+    setStatus("loading");
+    try {
+      const id = getVisitorId();
+      setVisitor(id);
+      const res = await fetch(`/api/history?visitor_id=${id}`);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error();
+      setLinks(data);
+      setStatus("idle");
+    } catch {
+      setStatus("error");
+    }
+  }
+
   return (
-    <header className="w-full h-20   flex justify-center items-center px-3 mb-3 mt-0">
+    <header className="relative z-5 border-b border-[#f5ccd7] px-[3%] font-(family-name:--font-geist-sans) max-[701px]:px-[4%]">
       <div
-        ref={contactRef}
-        className="max-w-6xl relative  py-2 items-center w-full bg-blue-500/10 border border-blue-200  rounded-xl px-2 flex justify-between"
+        ref={nav}
+        className="relative mx-auto flex h-[67px] max-w-[1200px] items-center justify-between max-[701px]:h-[60px]"
       >
-        <Link href={"/"}>
-          <h3 className={`text-xl lg:text-2xl  ${lobster.className} `}>
-            <span className={`text-blue-500 pl-3 `}>Affinote</span>.site
-          </h3>
-        </Link>
-
-        <div className="flex items-center gap-3">
+        <Brand />
+        <div className="flex items-center gap-3 max-[701px]:gap-[7px]">
           <button
-            onClick={async () => {
-              setOpenContact(false);
-              setOpenLinks((prev) => !prev);
-
-              if (links.length === 0) {
-                setLoadingLinks(true);
-                const visitorId = getVisitorId();
-
-                const res = await fetch(`/api/history?visitor_id=${visitorId}`);
-                const data = await res.json();
-
-                setLinks(data);
-                setLoadingLinks(false);
-              }
-            }}
-            className="cursor-pointer  transition-all duration-300 active:scale-90 text-blue-500  py-1 px-4  border-blue-400 border-2 border-dashed bg-transparent    font-semibold rounded-xl "
+            className="h-[38px] cursor-pointer rounded-[10px] border px-4 text-[14px] hover:border-[#b8446b] max-[701px]:h-[34px] max-[701px]:px-3 max-[701px]:text-[13px] max-[381px]:px-[9px] max-[381px]:text-[12px] border-[#f5ccd7] bg-[#ffffff45] font-medium"
+            aria-expanded={menu === "links"}
+            onClick={toggleLinks}
           >
             My Links
           </button>
           <button
-            onClick={() => {
-              setOpenContact((prev) => !prev);
-              setOpenLinks(false);
-            }}
-            className="cursor-pointer transition-all duration-300 active:scale-90 bg-blue-400  py-1.5 px-4 text-neutral-50  font-semibold rounded-xl shadow-lg shadow-blue-800/20"
+            className="h-[38px] cursor-pointer rounded-[10px] border px-4 text-[14px] hover:border-[#b8446b] max-[701px]:h-[34px] max-[701px]:px-3 max-[701px]:text-[13px] max-[381px]:px-[9px] max-[381px]:text-[12px] bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white border-transparent font-[650]"
+            aria-expanded={menu === "contact"}
+            onClick={() => setMenu(menu === "contact" ? null : "contact")}
           >
             Contact
           </button>
         </div>
-        <AnimatePresence>
-          {openLinks && (
-            <motion.div
-              initial={{
-                scale: 0,
-                y: -70,
-                opacity: 0,
-              }}
-              animate={{
-                scale: 1,
-                y: 0,
-                opacity: 1,
-              }}
-              exit={{
-                scale: 0,
-                y: -70,
-                opacity: 0,
-              }}
-              transition={{
-                duration: 0.3,
-                ease: "backInOut",
-              }}
-              className="absolute px-4 py-3  right-0 top-16 bg-blue-100 border-blue-400 rounded-2xl flex flex-col  min-h-20 max-h-90  shadow-blue-800/60/10 z-1000    items-stretch shadow-xl overflow-y-auto"
-            >
-              <h3 className="flex text-center flex-col items-center w-full font-semibold gap-1 text-sm text-neutral-500">
-                visitor id: <br /> <span className="text-xs w-[80%]  font-mono">{visitID}</span>
-              </h3>
-              {loadingLinks && (
-                <div className="w-60 h-20 flex items-center justify-center">
-                  <ButtonLoder />
-                </div>
-              )}
-
-              {!loadingLinks && links.length === 0 && (
-                <p className="text-sm px-5  py-5 text-red-700 w-60 text-center">
-                  No links found since you haven't purchased any
-                  <br /> Template
-                </p>
-              )}
-
-              {links.map((item) => (
-                <div key={item.id} className="flex flex-col gap-1 pt-2.5 ">
-                  <h3 className="text-sm pl-1 pb-0.5 capitalize font-semibold text-neutral-800">
-                    {item.template_id.replaceAll("-", " ")}:
-                  </h3>
-                  <a
-                    href={`/v/${item.id}`}
-                    target="_blank"
-                    className="text-purple-700 py-2 px-3 w-60 text-ellipsis whitespace-nowrap  overflow-hidden bg-white rounded-xl shadow-xl shadow-blue-800/60/10"
-                  >
-                    https://affinote.site/v/{item.id}
-
-                  </a>
-
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <AnimatePresence>
-          {openContact && (
-            <motion.div
-              initial={{
-                scale: 0,
-                y: -70,
-                opacity: 0,
-              }}
-              animate={{
-                scale: 1,
-                y: 0,
-                opacity: 1,
-              }}
-              exit={{
-                scale: 0,
-                y: -70,
-                opacity: 0,
-              }}
-              transition={{
-                duration: 0.3,
-                ease: "backInOut",
-              }}
-              className="absolute px-3 py-3  right-0 top-16 bg-blue-100 border-blue-400 rounded-2xl flex flex-col gap-3   z-1000"
-            >
+        {menu === "links" && (
+          <div
+            className="absolute top-[calc(100%-4px)] right-0 max-h-[55dvh] max-w-[min(340px,100%)] overflow-auto rounded-2xl border border-[#f5ccd7] bg-white p-2.5 text-[14px] wrap-anywhere shadow-[0_10px_35px_#7625421a] [&_small]:block [&_small]:text-[#684f5b] [&_small]:normal-case [&>*]:p-2.5 [&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:rounded-[9px] [&_a]:font-[550] [&_a]:capitalize [&_a:hover]:bg-[#fff7f8]"
+            aria-live="polite"
+          >
+            {visitor && <small>Visitor ID · {visitor}</small>}
+            {status === "loading" && <p>Loading links…</p>}
+            {status === "error" && (
+              <p>Couldn’t load your links. Please try again.</p>
+            )}
+            {status === "idle" && !links.length && (
+              <p>No purchases on this device yet.</p>
+            )}
+            {links.map((item) => (
               <a
-                href="https://www.instagram.com/getaffinote?igsh=N2JvZ3Ewdjdlenph"
+                key={item.id}
+                href={`/v/${item.id}`}
                 target="_blank"
-                className="flex hover:bg-neutral-100  text-neutral-600 font-semibold  items-center gap-3 bg-neutral-50 shadow-2xl shadow-blue-800/60 rounded-xl px-4 py-2"
+                rel="noopener"
               >
-                <img src="/insta.png" alt="instagram" className="w-6 " />
-                Chat with Us
+                <span>
+                  {item.template_id.replaceAll("-", " ")}
+                  <small>https://affinote.site/v/{item.id}</small>
+                </span>
               </a>
-              <a
-                href="#contact"
-                className="flex hover:bg-neutral-100 shadow-2xl shadow-blue-800/60  text-neutral-600 font-semibold  items-center gap-3 bg-neutral-50 rounded-xl px-4 py-2"
-              >
-                <img src="/gmail.png" alt="instagram" className="w-6 " />
-                Mail Us
-              </a>
-               
-            </motion.div>
-          )}
-        </AnimatePresence>
+            ))}
+          </div>
+        )}
+        {menu === "contact" && (
+          <div className="absolute top-[calc(100%-4px)] right-0 max-h-[55dvh] max-w-[min(340px,100%)] overflow-auto rounded-2xl border border-[#f5ccd7] bg-white p-2.5 text-[14px] wrap-anywhere shadow-[0_10px_35px_#7625421a] [&_small]:block [&_small]:text-[#684f5b] [&_small]:normal-case [&>*]:p-2.5 [&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:rounded-[9px] [&_a]:font-[550] [&_a]:capitalize [&_a:hover]:bg-[#fff7f8]">
+            <a
+              href="https://www.instagram.com/getaffinote?igsh=N2JvZ3Ewdjdlenph"
+              target="_blank"
+              rel="noopener"
+            >
+              <Image
+                src="/insta.png"
+                alt=""
+                width={24}
+                height={24}
+                unoptimized
+              />
+              Chat with Us
+            </a>
+            <Link href="/#contact" onClick={() => setMenu(null)}>
+              <Image
+                src="/gmail.png"
+                alt=""
+                width={24}
+                height={24}
+                unoptimized
+              />
+              Mail Us
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   );
-};
-
-export default Navbar;
+}

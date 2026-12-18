@@ -1,14 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import styles from "./game.module.css";
+import { surround, game, loading } from "./gameClasses";
 
 export default dynamic(() => import("./ChristmasGame"), {
   ssr: false,
   loading: () => (
-    <div className={styles.surround}>
-      <div className={styles.game}>
-        <div className={styles.loading} role="status">
+    <div className={surround}>
+      <div className={game}>
+        <div className={loading} role="status">
           <i /> Lighting the lanterns…
         </div>
       </div>

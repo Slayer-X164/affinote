@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useState } from "react";
 import { motion, AnimatePresence, Variants } from "motion/react";
 
 type memoryTlPropType = {
@@ -148,21 +149,9 @@ const MemoryTimeline = ({
                 >
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-6 h-6 bg-gray-700 rounded-sm z-10" />
                   <div
-                    style={{
-                      backgroundImage: `url("https://i.pinimg.com/1200x/4d/b5/62/4db562e1925a1ac7685c9d201a50314a.jpg")`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                    className="w-44 h-56 bg-[#f7d7c9] rounded-md p-3 shadow-lg"
+                    className="bg-[url('https://i.pinimg.com/1200x/4d/b5/62/4db562e1925a1ac7685c9d201a50314a.jpg')] bg-cover bg-center w-44 h-56 bg-[#f7d7c9] rounded-md p-3 shadow-lg"
                   >
-                    <div
-                      style={{
-                        backgroundImage: `url(${photo_1})`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                      }}
-                      className="w-full h-36 rounded-sm"
-                    />
+                    <Image unoptimized src={photo_1} width={176} height={144} alt="" className="w-full h-36 rounded-sm object-cover" />
                     <p className="text-center text-sm mt-3 text-rose-600 font-medium"></p>
                   </div>
                 </motion.div>
@@ -179,21 +168,9 @@ const MemoryTimeline = ({
                 >
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-6 h-6 bg-gray-700 rounded-sm z-10" />
                   <div
-                    style={{
-                      backgroundImage: `url("https://i.pinimg.com/1200x/4d/b5/62/4db562e1925a1ac7685c9d201a50314a.jpg")`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                    className="w-44 h-56 bg-[#f7d7c9] rounded-md p-3 shadow-lg"
+                    className="bg-[url('https://i.pinimg.com/1200x/4d/b5/62/4db562e1925a1ac7685c9d201a50314a.jpg')] bg-cover bg-center w-44 h-56 bg-[#f7d7c9] rounded-md p-3 shadow-lg"
                   >
-                    <div
-                      style={{
-                        backgroundImage: `url(${photo_2})`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                      }}
-                      className="w-full h-36 rounded-sm"
-                    />
+                    <Image unoptimized src={photo_2} width={176} height={144} alt="" className="w-full h-36 rounded-sm object-cover" />
                     <p className="text-center text-sm mt-3 text-rose-600 font-medium"></p>
                   </div>
                 </motion.div>
@@ -232,14 +209,7 @@ const MemoryTimeline = ({
               <motion.div variants={rowVariants} className="row1 flex items-center gap-4">
                 <img src="/Memotime/g1.png" alt="g1" className="w-30" />
                 <div className="p-4 w-46 h-64 rotate-12 bg-white flex items-start relative">
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_3})`,
-                      backgroundPosition: "center",
-                      backgroundSize: "cover",
-                    }}
-                    className="w-full h-46"
-                  />
+                  <Image unoptimized src={photo_3} width={176} height={184} alt="" className="w-full h-46 object-cover" />
                   <img
                     src="/Memotime/star.png"
                     alt="star"
@@ -251,14 +221,7 @@ const MemoryTimeline = ({
               {/* Row 2 */}
               <motion.div variants={rowVariants} className="row2 flex items-center gap-4">
                 <div className="p-4 w-46 h-64 -rotate-12 bg-white flex items-start relative">
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_4})`,
-                      backgroundPosition: "center",
-                      backgroundSize: "cover",
-                    }}
-                    className="w-full h-46"
-                  />
+                  <Image unoptimized src={photo_4} width={176} height={184} alt="" className="w-full h-46 object-cover" />
                   <img
                     src="/Memotime/star.png"
                     alt="star"
@@ -272,14 +235,7 @@ const MemoryTimeline = ({
               <motion.div variants={rowVariants} className="row3 flex items-center gap-4">
                 <img src="/Memotime/g3.png" alt="g1" className="w-30" />
                 <div className="p-4 w-46 h-64 rotate-12 bg-white flex items-start relative">
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_5})`,
-                      backgroundPosition: "center",
-                      backgroundSize: "cover",
-                    }}
-                    className="w-full h-46"
-                  />
+                  <Image unoptimized src={photo_5} width={176} height={184} alt="" className="w-full h-46 object-cover" />
                   <img
                     src="/Memotime/star.png"
                     alt="star"
@@ -305,12 +261,7 @@ const MemoryTimeline = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             key="ph4"
-            className="w-full h-dvh flex justify-center px-4 py-32"
-            style={{
-              backgroundImage: `url("https://i.pinimg.com/1200x/02/ad/b1/02adb1beb56fc11a7bd7c584b3f1ef3b.jpg")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
+            className="w-full h-dvh flex justify-center px-4 py-32 bg-[url('https://i.pinimg.com/1200x/02/ad/b1/02adb1beb56fc11a7bd7c584b3f1ef3b.jpg')] bg-cover bg-center"
           >
             <h3 className="sm:w-[450px] mt-20 sm:mt-24 w-full h-fit text-lg text-center bg-[#a2cbed] rounded-xl p-6 font-bold border-3 border-[#522912] text-[#274660] relative break-words">
               {end_message}
@@ -331,39 +282,22 @@ const MemoryTimeline = ({
    CONFETTI (SSR SAFE)
 ========================= */
 
-const Confetti = () => {
-  const [mounted, setMounted] = useState(false);
+const confettiColors = ["bg-[#ff5c8a]", "bg-[#ffd166]", "bg-[#6c63ff]", "bg-[#00c2ff]"];
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
-
+function Confetti() {
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden">
-      {[...Array(40)].map((_, i) => {
-        const isLeft = i % 2 === 0;
-        return (
-          <span
-            key={i}
-            className="absolute w-2 h-4 rounded-sm animate-confetti"
-            style={{
-              left: isLeft
-                ? `${Math.random() * 20}%`
-                : `${80 + Math.random() * 20}%`,
-              top: "-10px",
-              backgroundColor: ["#ff5c8a", "#ffd166", "#6c63ff", "#00c2ff"][
-                Math.floor(Math.random() * 4)
-              ],
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${3 + Math.random() * 2}s`,
-            }}
-          />
-        );
-      })}
+    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden motion-reduce:hidden">
+      {Array.from({ length: 40 }, (_, i) => (
+        <motion.span
+          key={i}
+          className={`absolute -top-2.5 h-4 w-2 rounded-sm ${confettiColors[i % 4]}`}
+          initial={{ left: `${(i % 2 ? 80 : 0) + (i * 7.39) % 20}%`, y: "0vh", rotate: 0, opacity: 1 }}
+          animate={{ y: "110vh", rotate: 720, opacity: 0 }}
+          transition={{ duration: 3 + (i * 0.61) % 2, delay: (i * 0.37) % 2, ease: "linear", repeat: Infinity }}
+        />
+      ))}
     </div>
   );
-};
+}
 
 export default MemoryTimeline;

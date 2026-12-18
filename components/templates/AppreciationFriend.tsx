@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, Variants } from "motion/react";
 
@@ -219,12 +220,7 @@ export default function AppreciationFriend({
                   duration: 8,
                   ease: "linear",
                 }}
-                style={{
-                  backgroundImage: 'url("/AppFriend/disc.png")',
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
-                className="absolute inset-0 w-80 h-80 rounded-full shadow-2xl pointer-events-none"
+                className="bg-[url('/AppFriend/disc.png')] bg-cover bg-center absolute inset-0 w-80 h-80 rounded-full shadow-2xl pointer-events-none"
               />
 
               {/* Photos Stagger Container (Stationary & Staggered Animations) */}
@@ -244,14 +240,7 @@ export default function AppreciationFriend({
                     alt="star"
                     className="w-16 fixed -left-3 -top-3"
                   />
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_1})`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                    className="w-44 h-46"
-                  />
+                  <Image unoptimized src={photo_1} width={176} height={184} alt="" className="w-44 h-46 object-cover" />
                   <h3 className="text-[#615b41] font-mono font-semibold text-md">
                     {photo_text_1}
                   </h3>
@@ -267,14 +256,7 @@ export default function AppreciationFriend({
                     alt=""
                     className="fixed -bottom-5 -right-10 w-20"
                   />
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_2})`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                    className="w-44 h-46"
-                  />
+                  <Image unoptimized src={photo_2} width={176} height={184} alt="" className="w-44 h-46 object-cover" />
                   <h3 className="text-[#615b41] font-mono font-semibold text-md">
                     {photo_text_2}
                   </h3>
@@ -290,14 +272,7 @@ export default function AppreciationFriend({
                     alt=""
                     className="fixed -bottom-2 -left-10 w-20"
                   />
-                  <div
-                    style={{
-                      backgroundImage: `url(${photo_3})`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                    className="w-44 h-46"
-                  />
+                  <Image unoptimized src={photo_3} width={176} height={184} alt="" className="w-44 h-46 object-cover" />
                   <h3 className="text-[#615b41] font-mono font-semibold text-md">
                     {photo_text_3}
                   </h3>

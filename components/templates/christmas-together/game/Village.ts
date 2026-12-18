@@ -110,7 +110,8 @@ export class Village extends Phaser.Scene {
       .setDepth(board.y + 0.2);
   }
   private preview(board: Landmark) {
-    if (this.previews.has(board.index)) return;
+    const source = this.bridge.config.memories[board.index].photo;
+    if (!source || this.previews.has(board.index)) return;
     this.previews.add(board.index);
     const thumb = this.textures.createCanvas("photo" + board.index, 42, 27)!;
     const image = new Image();
@@ -134,7 +135,6 @@ export class Village extends Phaser.Scene {
           .image(board.x, board.y - 28, "village", "heart")
           .setDepth(board.y + 0.1);
     };
-    const source = this.bridge.config.memories[board.index].photo;
     image.src = source.startsWith("https:")
       ? source + (source.includes("?") ? "&" : "?") + "tr=w-126,h-81"
       : source;

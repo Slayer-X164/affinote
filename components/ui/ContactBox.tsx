@@ -1,91 +1,77 @@
 "use client";
 
 import { useState } from "react";
-import { FaHeart } from "react-icons/fa";
-import ButtonLoder from "./ButtonLoder";
-import toast from "react-hot-toast";
 
 export default function ContactBox() {
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(
+    "idle",
+  );
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus("sending");
+    const body = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          message: formData.get("message"),
-        }),
+        body: JSON.stringify(body),
       });
-
-      setLoading(false);
-
-      if (res.ok) {
-        setSent(true);
-        form.reset();
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "something went wrong!"
-      )
+      setStatus(response.ok ? "sent" : "failed");
+    } catch {
+      setStatus("failed");
     }
-
   }
 
   return (
-    <div id="contact" className=" flex justify-center items-center w-full h-auto px-3">
-      <div className="max-w-xl w-full mx-auto my-10 p-6  bg-blue-100 border-blue-400 rounded-2xl  relative">
-        <span className="w-full -z-1 h-full  absolute left-2 top-2 "></span>
-        {!sent && (
-          <h2 className="text-2xl font-bold text-blue-900 capitalize text-center mb-5 font-sans">
-            Get in Touch for <br /> any issues or suggestions
-          </h2>
-        )}
-
-        {sent ? (
-          <p className="text-blue-400 font-mono text-center font-bold text-2xl">
-            Thanks! Your message <br /> has been sent & will Connect <br /> with you soon <FaHeart className="inline-block" />
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <input
-              name="name"
-              placeholder="Your name"
-              className="bg-neutral-50 px-4 py-2 rounded-2xl shadow-2xl shadow-blue-800/40 outline-0"
-            />
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="Your email"
-              className="bg-neutral-50 px-4 py-2 rounded-2xl shadow-2xl shadow-blue-800/40 outline-0"
-            />
-            <textarea
-              name="message"
-              required
-              rows={4}
-              placeholder="Your Issues / Suggestions / feedback"
-              className="bg-neutral-50 px-4 py-2 rounded-2xl shadow-2xl shadow-blue-800/30 outline-0"
-            />
-
-            <button
-              disabled={loading}
-              className="bg-blue-500 text-white py-2 mt-2 rounded-2xl font-semibold cursor-pointer flex items-center justify-center"
-            >
-              {loading ? <ButtonLoder /> : "Send"}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+    <section
+      id="contact"
+      className="mx-auto mb-[65px] w-[min(540px,92%)] scroll-mt-[30px] rounded-[22px] border border-[#f5ccd7] bg-[#fffafb] p-[clamp(18px,4vw,32px)] text-center [&_p]:text-[#981638]"
+    >
+      <h2 className="font-[730] tracking-[-.045em] text-[29px] leading-9 max-[701px]:text-2xl max-[701px]:leading-[31px]">
+        Get in touch
+      </h2>
+      {status === "sent" ? (
+        <p role="status">
+          Thanks for your message! We’ll get back to you soon.
+        </p>
+      ) : (
+        <form className="mt-[22px] grid gap-3" onSubmit={handleSubmit}>
+          <input
+            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
+            name="name"
+            placeholder="Your name"
+            aria-label="Your name"
+            autoComplete="name"
+          />
+          <input
+            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
+            name="email"
+            placeholder="Your email"
+            aria-label="Your email"
+            autoComplete="email"
+            type="email"
+            required
+          />
+          <textarea
+            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
+            name="message"
+            placeholder="Tell us about an issue or share a suggestion"
+            aria-label="Message"
+            rows={4}
+            required
+          />
+          {status === "failed" && (
+            <p role="alert">We couldn’t send your message. Please try again.</p>
+          )}
+          <button
+            className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white min-w-0 cursor-pointer rounded-xl px-4 py-3 font-[650] hover:brightness-93"
+            disabled={status === "sending"}
+          >
+            {status === "sending" ? "Sending…" : "Send message"}
+          </button>
+        </form>
+      )}
+    </section>
   );
 }
