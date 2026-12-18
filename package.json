@@ -28,6 +28,7 @@
     "lucide-react": "^0.562.0",
     "motion": "^12.23.26",
     "next": "^16.1.0",
+    "phaser": "^3.90.0",
     "react": "^19.2.3",
     "react-confetti": "^6.4.0",
     "react-countup": "^6.5.3",

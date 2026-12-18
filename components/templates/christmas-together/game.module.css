@@ -1,0 +1,394 @@
+@font-face {
+  font-family: Village;
+  src: url("/christmas-together/jersey-10.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Lantern;
+  src: url("/christmas-together/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+.surround {
+  --cream: #fff0d9;
+  --midnight: #181b39;
+  --ink: #27213d;
+  --gold: #ffd178;
+  background: #10142f url("/christmas-together/night.png") center bottom/auto
+    100% repeat-x;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  image-rendering: pixelated;
+}
+.game {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  color: var(--cream);
+  width: min(100vw, 65dvh, 624px);
+  max-width: 100%;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--midnight);
+  box-shadow:
+    0 0 0 3px #626287,
+    0 0 0 8px #10132e,
+    0 24px 64px #070a22;
+  outline: 0;
+  overflow: hidden;
+  line-height: 1.1;
+  font-family: Village, system-ui, sans-serif;
+  user-select: none;
+}
+.game button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.game button:focus-visible {
+  outline: 3px dashed var(--gold);
+  outline-offset: 2px;
+}
+.header,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header {
+  height: clamp(48px, 12cqw, 72px);
+  padding-inline: 2.4cqw;
+  border-bottom: 3px solid #39395b;
+}
+.header button {
+  height: 100%;
+  width: max(44px, 10cqw);
+  background: center/5cqw no-repeat;
+}
+.header [data-icon="mute"] {
+  background-image: url("/christmas-together/mute.png");
+}
+.header [data-icon="sound"] {
+  background-image: url("/christmas-together/sound.png");
+}
+.header [data-icon="book"] {
+  background-image: url("/christmas-together/book.png");
+}
+.header h1,
+.prompt,
+.finale strong {
+  font-family: Lantern, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  line-height: 1.45;
+}
+.header h1 {
+  font-size: 3.45cqw;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+}
+.header h1:before,
+.header h1:after {
+  content: "";
+  background: url("/christmas-together/star.png") center/100%;
+  width: 4.6cqw;
+  height: 4.6cqw;
+}
+.screen {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.canvas,
+.loading,
+.layer {
+  position: absolute;
+  inset: 0;
+}
+.canvas {
+  touch-action: none;
+}
+.canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+}
+.controls {
+  height: min(28cqw, 17dvh);
+  padding: 0 7cqw 0 5cqw;
+  position: relative;
+  border-top: 3px solid #3d3c5d;
+  touch-action: none;
+}
+.pad,
+.action {
+  background: center/contain no-repeat;
+  touch-action: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad {
+  height: 91%;
+  aspect-ratio: 1.1;
+  background-image: url("/christmas-together/pad.png");
+}
+.action {
+  height: 68%;
+  aspect-ratio: 1;
+  background-image: url("/christmas-together/a.png");
+}
+.pad[data-held="pressed"],
+.action:active,
+.header button:active {
+  transform: translateY(2px);
+  filter: brightness(0.84);
+}
+.medallion {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: 8cqw;
+  height: 8cqw;
+  background: url("/christmas-together/heart.png") center/contain;
+}
+.medallion::before,
+.medallion::after {
+  content: "";
+  position: absolute;
+  width: 5cqw;
+  height: 3px;
+  background: #585878;
+  top: 48%;
+}
+.medallion::before {
+  right: 100%;
+}
+.medallion::after {
+  left: 100%;
+}
+.prompt {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--midnight);
+  padding: 2cqw 4cqw;
+  font-size: 3cqw;
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 7px var(--midnight);
+  white-space: nowrap;
+  display: flex;
+  gap: 3cqw;
+  align-items: center;
+}
+.prompt b {
+  color: var(--midnight);
+  background: var(--cream);
+  padding: 0.3em 0.4em 0.1em;
+}
+.layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5cqw;
+  background: #10102a88;
+}
+.layer:is([data-kind="welcome"], [data-kind="bench"]) {
+  align-items: end;
+  background: transparent;
+}
+.dialog {
+  background: #fff1de;
+  color: var(--ink);
+  max-height: 100%;
+  width: 100%;
+  padding: 4.2cqw;
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 5px 0 4px #24204166,
+    inset 0 -4px #edc8bb;
+  font-size: clamp(20px, 5.45cqw, 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.layer:is([data-kind="welcome"], [data-kind="bench"]) .dialog {
+  max-height: 44%;
+  position: relative;
+}
+.dialog h2 {
+  font-size: 1.15em;
+  color: #903755;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  line-height: 1.05;
+}
+.dialog h2:before {
+  content: "";
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  background: url("/christmas-together/heart.png") center / contain;
+}
+.dialog p,
+.dialog ul,
+.dialog label {
+  display: block;
+  margin-top: 0.45em;
+}
+.dialog button {
+  display: block;
+  color: #973f5c;
+  font-size: 0.94em;
+  margin-top: 0.6em;
+}
+.dialog .continue {
+  margin-left: auto;
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  color: #73314c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.continue span {
+  font-size: 0.65em;
+}
+.dialog li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px dashed #dbb9ab;
+  padding: 0.35em 0;
+  align-items: center;
+}
+.dialog strong {
+  font-weight: 400;
+  color: #85304a;
+}
+.dialog textarea,
+.letter,
+.photo + p,
+.photo ~ p {
+  font:
+    400 clamp(16px, 3.7cqw, 20px)/1.55 var(--font-geist-sans),
+    sans-serif;
+  user-select: text;
+}
+.dialog textarea {
+  width: 100%;
+  background: #fff9ed;
+  padding: 0.5em;
+  border: 2px solid #cd9793;
+  resize: vertical;
+}
+.photo {
+  padding: 0.4em;
+  background: white;
+  margin: 0.65em auto;
+  box-shadow: 0 3px #d6aea6;
+}
+.photo img {
+  width: 100%;
+  max-height: 40dvh;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.mail {
+  display: block;
+  width: 13cqw;
+  height: 9cqw;
+  background: url("/christmas-together/mail.png") center/contain no-repeat;
+  margin: 0 auto 1em;
+}
+.finale {
+  position: absolute;
+  inset: 3% 4% auto;
+  text-align: center;
+  text-shadow: 2px 2px #181a35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.finale strong {
+  font-size: 4cqw;
+  color: var(--gold);
+  display: block;
+}
+.finale span {
+  font-size: 6cqw;
+}
+.loading {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1em;
+  font-size: 6cqw;
+  background: var(--midnight);
+  text-align: center;
+}
+.loading progress {
+  accent-color: var(--gold);
+  height: 0.6em;
+}
+.loading i {
+  background: url("/christmas-together/pine0.png") center/contain no-repeat;
+  width: 20cqw;
+  height: 28cqw;
+}
+.warning {
+  position: absolute;
+  top: 12%;
+  background: var(--ink);
+  padding: 1em;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .game {
+    width: min(100vw, 150dvh);
+    grid-template-rows: 42px 1fr;
+  }
+  .controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    border: 0;
+    pointer-events: none;
+    padding: 0 8px;
+  }
+  .controls > * {
+    pointer-events: auto;
+  }
+  .medallion {
+    display: none;
+  }
+  .pad,
+  .action {
+    background-color: var(--midnight);
+    opacity: 0.9;
+  }
+  .dialog {
+    font-size: 20px;
+    padding: 12px;
+    width: 74%;
+  }
+  .layer {
+    padding: 10px;
+  }
+  .layer:is([data-kind="welcome"], [data-kind="bench"]) .dialog {
+    max-height: 100%;
+  }
+  .header h1,
+  .prompt {
+    font-size: 14px;
+  }
+  .header button {
+    background-size: 22px;
+  }
+}

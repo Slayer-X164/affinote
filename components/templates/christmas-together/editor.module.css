@@ -1,0 +1,139 @@
+.editor {
+  max-width: 1000px;
+  margin: 1rem auto 6rem;
+  padding: 0 1rem;
+  display: grid;
+  gap: 2rem;
+  color: #202443;
+  font:
+    16px/1.45 var(--font-geist-sans),
+    sans-serif;
+}
+@media (min-width: 800px) {
+  .editor {
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+  }
+  .intro {
+    position: sticky;
+    top: 2rem;
+  }
+}
+.intro img {
+  image-rendering: pixelated;
+}
+.intro h1 {
+  font:
+    bold 2rem/1.2 var(--font-playfair-display),
+    serif;
+  margin: 1rem 0;
+}
+.intro button,
+.form button,
+.preview > button {
+  padding: 0.75rem 1rem;
+  background: #234da5;
+  color: white;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.75rem;
+}
+.intro button:disabled,
+.form button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.form,
+.form fieldset {
+  min-width: 0;
+}
+.form details {
+  border: 1px solid #cbd9f0;
+  border-radius: 14px;
+  margin-bottom: 0.8rem;
+  padding: 1rem;
+  background: white;
+}
+.form summary,
+.form h3 {
+  font-weight: 650;
+  cursor: pointer;
+}
+.form p,
+.form label {
+  display: block;
+  font-weight: 500;
+  padding: 0.5rem 0 0.15rem;
+  font-size: 0.92rem;
+}
+.form input:not([type="checkbox"]),
+.form select,
+.form textarea {
+  font:
+    400 16px/1.4 var(--font-geist-sans),
+    sans-serif;
+  min-width: 0;
+  background: #f3f7ff;
+  display: block;
+  width: 100%;
+  border: 1px solid #cbd9f0;
+  padding: 0.65rem;
+  margin-top: 0.35rem;
+  border-radius: 9px;
+  text-overflow: ellipsis;
+}
+.form select {
+  text-transform: capitalize;
+  padding: 0.5rem 0.2rem;
+}
+.card {
+  margin: 1rem 0;
+  border-top: 1px solid #d7daeb;
+  padding-top: 1rem;
+}
+.card button {
+  background: #eaf0fc;
+  color: #20427c;
+  padding: 0.55rem;
+  font-size: 0.9rem;
+  margin-right: 0.25rem;
+}
+.toggle input {
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #244b9f;
+}
+.editor .error {
+  position: fixed;
+  z-index: 100;
+  bottom: 2rem;
+  max-width: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #8f2744;
+}
+.preview {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: #10142f;
+}
+.preview > button {
+  margin: 0;
+  height: 42px;
+  border-radius: 0;
+  width: 100%;
+  background: #303558;
+  padding: 0;
+}
+.preview > div,
+.preview > div > div {
+  height: calc(100dvh - 42px);
+  min-height: 0;
+}
+body:has(.preview) {
+  overflow: hidden;
+}

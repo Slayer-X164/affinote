@@ -11,6 +11,10 @@ import { uploadImages } from "@/lib/uploadImages";
 import dynamic from "next/dynamic";
 import { getVisitorId } from "@/lib/visitor";
 
+import type { Config } from "@/components/templates/christmas-together/schema";
+
+const ChristmasEditor = dynamic(() => import("@/components/templates/christmas-together/ChristmasEditor"), { ssr: false });
+
 const componentMap: any = {
   "envolope-letter": dynamic(() => import("@/components/templates/EnvolopeTemplate"), { ssr: false }),
   "flower-surprise": dynamic(() => import("@/components/templates/CuteSurprise"), { ssr: false }),
@@ -82,7 +86,7 @@ export default function page() {
   };
 
   // storing tempate data to supabase and redirect to payment page
-  const createInstance = async () => {
+  const createInstance = async (gift?: Config) => {
     if (!generateSchema) return;
 
     // Create schema from template fields
@@ -107,7 +111,7 @@ export default function page() {
         method: "POST",
         body: JSON.stringify({
           template_id: templateID,
-          data: formData,
+          data: gift ?? formData,
           visitor_id: visitor_ID,
           email,
         }),
@@ -133,6 +137,7 @@ export default function page() {
       );
 
     } catch (error) {
+      setBtnLoader(false);
       toast.error(
         error instanceof Error
           ? error.message
@@ -143,6 +148,14 @@ export default function page() {
 
 
   };
+  if (templateID === "christmas-together" && currTemplate) {
+    return <>
+      <Navbar />
+      <Toaster />
+      <ChristmasEditor price={currTemplate.price} email={email} setEmail={setEmail}
+        busy={btnLoader} submit={createInstance} />
+    </>;
+  }
   return (
     <div className="min-h-screen flex flex-col justify-start items-center">
       <Navbar />
@@ -267,7 +280,7 @@ export default function page() {
               className="py-3 px-3  w-full bg-green-50 rounded-lg border-dashed border-green-600 border-2 outline-0 text-green-800"
             />
             <button
-              onClick={createInstance}
+              onClick={() => createInstance()}
               disabled={btnLoader}
               aria-busy={btnLoader}
               aria-live="polite"

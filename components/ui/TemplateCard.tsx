@@ -57,9 +57,9 @@ function TemplateCard({
         <div className="flex flex-col lg:flex-row gap-3 items-center justify-between mt-auto pt-4">
           <span className={`text-blue-600 font-semibold text-xl md:text-xl flex items-center gap-2 `}>
             ₹{price}
-            <span className="line-through text-red-400 font-light text-sm font-semibold">
+            {st_price > price && <span className="line-through text-red-400 font-light text-sm font-semibold">
               ₹{st_price}
-            </span>
+            </span>}
           </span>
 
           <button

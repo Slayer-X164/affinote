@@ -3,39 +3,26 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import ApologyForBf from "@/components/templates/ApologyForBf";
-import ApologyForGf from "@/components/templates/ApologyForGf";
-import AppreciationFriend from "@/components/templates/AppreciationFriend";
-import Birthday from "@/components/templates/Birthday";
-import CuteSurprise from "@/components/templates/CuteSurprise";
-import EnvelopeLetter from "@/components/templates/EnvolopeTemplate";
-import FiveReasons from "@/components/templates/FiveReasons";
-import HappyCouplesDay from "@/components/templates/CouplesDay";
-import HappyGirlfriendDay from "@/components/templates/HappyGirlfriendDay";
-import Gratitude from "@/components/templates/Gratitude";
-import MemoryTimeline from "@/components/templates/MemoryTimeline";
-import ModernLoveWebsite from "@/components/templates/FreeTemp";
-import Valentine_1 from "@/components/templates/Valentine_1";
-import WebProposal from "@/components/templates/WebProposal";
 
 const visibilityKey = "affinote:test-template:show-picker";
 const selectionKey = "affinote:test-template:selected";
 
 const templates = [
-  { name: "Happy Couples Day", Component: HappyCouplesDay },
-  { name: "Happy Girlfriend Day", Component: HappyGirlfriendDay },
-  { name: "Five Reasons", Component: FiveReasons },
-  { name: "Web Proposal", Component: WebProposal },
-  { name: "Apology for Boyfriend", Component: ApologyForBf },
-  { name: "Apology for Girlfriend", Component: ApologyForGf },
-  { name: "Friend Appreciation", Component: AppreciationFriend },
-  { name: "Birthday", Component: Birthday },
-  { name: "Cute Surprise", Component: CuteSurprise },
-  { name: "Envelope Letter", Component: EnvelopeLetter },
-  { name: "Gratitude", Component: Gratitude },
-  { name: "Memory Timeline", Component: MemoryTimeline },
-  { name: "Modern Love Website", Component: ModernLoveWebsite },
-  { name: "Valentine 1", Component: Valentine_1 },
+  { name: "A Christmas Together", Component: dynamic(() => import("@/components/templates/christmas-together/ChristmasGame"), { ssr: false }) },
+  { name: "Happy Couples Day", Component: dynamic(() => import("@/components/templates/CouplesDay"), { ssr: false }) },
+  { name: "Happy Girlfriend Day", Component: dynamic(() => import("@/components/templates/HappyGirlfriendDay"), { ssr: false }) },
+  { name: "Five Reasons", Component: dynamic(() => import("@/components/templates/FiveReasons"), { ssr: false }) },
+  { name: "Web Proposal", Component: dynamic(() => import("@/components/templates/WebProposal"), { ssr: false }) },
+  { name: "Apology for Boyfriend", Component: dynamic(() => import("@/components/templates/ApologyForBf"), { ssr: false }) },
+  { name: "Apology for Girlfriend", Component: dynamic(() => import("@/components/templates/ApologyForGf"), { ssr: false }) },
+  { name: "Friend Appreciation", Component: dynamic(() => import("@/components/templates/AppreciationFriend"), { ssr: false }) },
+  { name: "Birthday", Component: dynamic(() => import("@/components/templates/Birthday"), { ssr: false }) },
+  { name: "Cute Surprise", Component: dynamic(() => import("@/components/templates/CuteSurprise"), { ssr: false }) },
+  { name: "Envelope Letter", Component: dynamic(() => import("@/components/templates/EnvolopeTemplate"), { ssr: false }) },
+  { name: "Gratitude", Component: dynamic(() => import("@/components/templates/Gratitude"), { ssr: false }) },
+  { name: "Memory Timeline", Component: dynamic(() => import("@/components/templates/MemoryTimeline"), { ssr: false }) },
+  { name: "Modern Love Website", Component: dynamic(() => import("@/components/templates/FreeTemp"), { ssr: false }) },
+  { name: "Valentine 1", Component: dynamic(() => import("@/components/templates/Valentine_1"), { ssr: false }) },
 ];
 
 function readSetting(key: string) {

@@ -2,7 +2,7 @@
 export const revalidate = 3600; // cache 1 hour
 
 import { supabase } from "@/lib/supabase";
-import { createClient } from "@supabase/supabase-js";
+import { configSchema, slug } from "@/components/templates/christmas-together/schema";
 
 import dynamic from "next/dynamic";
 import {headers} from "next/headers";
@@ -14,6 +14,7 @@ export const metadata = {
 };
 
 const componentMap: any = {
+  [slug]: dynamic(() => import("@/components/templates/christmas-together/GameLoader")),
   "envolope-letter": dynamic(() => import("@/components/templates/EnvolopeTemplate")),
   "flower-surprise": dynamic(() => import("@/components/templates/CuteSurprise")),
   "apology-for-gf": dynamic(() => import("@/components/templates/ApologyForGf")),
@@ -40,7 +41,7 @@ export default async function ViewPage({ params }: any) {
 
   const { data, error } = await supabase
     .from("template_instance")
-    .select("*")
+    .select("template_id, paid, data")
     .eq("id", id)
     .single();
 
@@ -88,6 +89,11 @@ export default async function ViewPage({ params }: any) {
       </div>
       </div>
     );
+  }
+  if (data.template_id === slug) {
+    const gift = configSchema.safeParse(data.data);
+    if (!gift.success) return <p>This Christmas gift could not be loaded.</p>;
+    return <TemplateComponent key={id} config={gift.data} instanceId={id} />;
   }
   return (
     <div className="min-h-screen w-full flex flex-col items-center ">

@@ -1,5 +1,16 @@
 export const Templates = [
   {
+    id: "christmas-together",
+    category: ["couples", "christmas"],
+    title: "A Christmas Together",
+    description: "Walk hand in hand through a snowy village filled with your photos, little gifts and a Christmas letter.",
+    price: 99,
+    st_price: 99,
+    isFree: false,
+    previewImg: "/christmas-together/cover.png",
+    fields: [],
+  },
+  {
     id: "five-reasons",
     category: ["couples"],
     title: "5 Reasons Why I Love You",
