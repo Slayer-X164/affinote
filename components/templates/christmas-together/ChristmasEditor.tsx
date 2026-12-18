@@ -1,6 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Heart,
+  Users,
+  Images,
+  Snowflake,
+  TreePine,
+  MailOpen,
+  Settings,
+} from "lucide-react";
 import FieldGroup, {
   inputClasses,
   labelClasses,
@@ -13,7 +22,7 @@ import type { Template } from "@/components/editor/fields";
 import { colors, defaults, type Config } from "./schema";
 
 const editButton =
-  "cursor-pointer rounded-[10px] bg-[#f1eeff] px-[13px] py-[9px] text-[14px] font-[550] text-[#5935c3]";
+  "cursor-pointer rounded-[10px] bg-[#fce6ef] transition-colors hover:bg-[#f9d2e1] px-[13px] py-[9px] text-[14px] font-[550] text-[#981638]";
 type FieldProps = {
   label: string;
   value: string;
@@ -73,13 +82,13 @@ export default function ChristmasEditor({ template }: { template: Template }) {
   function patch(update: Partial<Config>) {
     setDraft((prev) => ({ ...prev, ...update }));
   }
-  async function upload(group: "memories" | "gifts", i: number, file: File) {
-    setUploading(group + i);
+  async function upload(i: number, file: File) {
+    setUploading("memories" + i);
     try {
-      const photo = await uploadImages(file, "temp", "christmas-" + group, i);
+      const photo = await uploadImages(file, "temp", "christmas-memories", i);
       setDraft((prev) => ({
         ...prev,
-        [group]: prev[group].map((entry, j) =>
+        memories: prev.memories.map((entry, j) =>
           j === i ? { ...entry, photo } : entry,
         ),
       }));
@@ -91,14 +100,14 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       setUploading("");
     }
   }
-  function photoField(group: "memories" | "gifts", i: number) {
+  function photoField(i: number) {
     return (
       <PhotoField
-        label={group === "gifts" ? "Optional photo" : "Memory photo"}
-        src={draft[group][i].photo}
-        uploading={uploading === group + i}
+        label="Memory photo"
+        src={draft.memories[i].photo}
+        uploading={uploading === "memories" + i}
         disabled={!!uploading}
-        onUpload={(file) => void upload(group, i, file)}
+        onUpload={(file) => void upload(i, file)}
       />
     );
   }
@@ -113,6 +122,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       <FieldGroup
         open
         fields="sender recipient title welcome"
+        icon={Heart}
         title="Welcome screen"
       >
         <div className="mb-4 grid grid-cols-2 gap-3.5">
@@ -142,11 +152,11 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           max={450}
           onChange={(welcome) => patch({ welcome })}
         />
-        <p className="mt-2.5 text-[13px] leading-[1.55] text-[#6e6d80] first-of-type:group-has-[summary+p]:mt-0">
+        <p className="mt-2.5 text-[13px] leading-[1.55] text-[#795664] first-of-type:group-has-[summary+p]:mt-0">
           Use [recipientName] or [senderName] in any message to include a name.
         </p>
       </FieldGroup>
-      <FieldGroup fields="first second" title="Your characters">
+      <FieldGroup fields="first second" icon={Users} title="Your characters">
         {(["first", "second"] as const).map((who, i) => {
           const person = draft[who];
           function update(change: Partial<typeof person>) {
@@ -154,7 +164,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           }
           return (
             <div
-              className="my-5 border-t border-[#e6e5eb] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
+              className="my-5 border-t border-[#f5ccd7] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
               key={who}
             >
               <h3>{i ? "Right" : "Left"} character</h3>
@@ -182,10 +192,14 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           );
         })}
       </FieldGroup>
-      <FieldGroup fields="memories" title="Memory Lane" count={memories.length}>
-        <p className="mt-2.5 text-[13px] leading-[1.55] text-[#6e6d80] first-of-type:group-has-[summary+p]:mt-0">
-          Replace the illustrated postcards with your own photos, or keep them
-          in your gift.
+      <FieldGroup
+        fields="memories"
+        icon={Images}
+        title="Memory Lane"
+        count={memories.length}
+      >
+        <p className="mt-2.5 text-[13px] leading-[1.55] text-[#795664] first-of-type:group-has-[summary+p]:mt-0">
+          Replace the illustrated postcards with your own photos.
         </p>
         {memories.map((item, i) => {
           function update(change: Partial<typeof item>) {
@@ -198,10 +212,10 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           return (
             <div
               key={i}
-              className="my-5 border-t border-[#e6e5eb] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
+              className="my-5 border-t border-[#f5ccd7] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
             >
               <h3>Memory {i + 1}</h3>
-              {photoField("memories", i)}
+              {photoField(i)}
               <Field
                 label="Title"
                 value={item.title}
@@ -251,22 +265,8 @@ export default function ChristmasEditor({ template }: { template: Template }) {
             </div>
           );
         })}
-        <button
-          className={editButton}
-          disabled={memories.length >= 16}
-          onClick={() =>
-            patch({
-              memories: [
-                ...memories,
-                { photo: "", title: "", description: "", date: "" },
-              ],
-            })
-          }
-        >
-          + Add memory
-        </button>
       </FieldGroup>
-      <FieldGroup fields="bench" title="Frozen Pond">
+      <FieldGroup fields="bench" icon={Snowflake} title="Frozen Pond">
         <Field
           label="Message on the bench"
           value={draft.bench}
@@ -274,7 +274,12 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           onChange={(bench) => patch({ bench })}
         />
       </FieldGroup>
-      <FieldGroup fields="wish gifts" title="Wish Tree" count={gifts.length}>
+      <FieldGroup
+        fields="wish gifts"
+        icon={TreePine}
+        title="Wish Tree"
+        count={gifts.length}
+      >
         <Field
           label="Your Christmas wish"
           value={draft.wish}
@@ -290,7 +295,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           return (
             <div
               key={i}
-              className="my-5 border-t border-[#e6e5eb] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
+              className="my-5 border-t border-[#f5ccd7] pt-[18px] [&>h3]:mb-3 [&>h3]:font-semibold [&>label]:mt-4 [&>button]:mt-2.5 [&>button]:mr-1.5"
             >
               <h3>Present {i + 1}</h3>
               <Field
@@ -311,16 +316,6 @@ export default function ChristmasEditor({ template }: { template: Template }) {
                 value={item.wrap}
                 change={(wrap) => update({ wrap })}
               />
-              {photoField("gifts", i)}
-              {item.photo && (
-                <button
-                  className={editButton}
-                  disabled={!!uploading}
-                  onClick={() => update({ photo: "" })}
-                >
-                  Remove photo
-                </button>
-              )}
               <button
                 className={editButton}
                 disabled={!!uploading || gifts.length === 1}
@@ -340,7 +335,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
             patch({
               gifts: [
                 ...gifts,
-                { photo: "", title: "", message: "", wrap: "red" },
+                { title: "", message: "", wrap: "red" },
               ],
             })
           }
@@ -350,6 +345,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       </FieldGroup>
       <FieldGroup
         fields="letter celebration signature ending"
+        icon={MailOpen}
         title="The letter &amp; finale"
       >
         <Field
@@ -380,14 +376,18 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           onChange={(ending) => patch({ ending })}
         />
       </FieldGroup>
-      <FieldGroup fields="music snow locked" title="Game settings">
+      <FieldGroup
+        fields="music snow locked"
+        icon={Settings}
+        title="Game settings"
+      >
         {(["music", "snow", "locked"] as const).map((field, i) => (
           <label
             className="flex items-center gap-2.5 text-[14px] font-[550]"
             key={field}
           >
             <input
-              className="size-[18px] accent-[#6843e7]"
+              className="size-[18px] accent-[#b8446b]"
               type="checkbox"
               checked={draft[field]}
               onChange={(e) => patch({ [field]: e.target.checked })}

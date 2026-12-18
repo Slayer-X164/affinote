@@ -19,8 +19,8 @@ export default function MostUsedTemplateCard({ id, title, previewImg }: Props) {
         unoptimized
         loading="eager"
       />
-      {id === "apology-for-gf" && (
-        <span className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white absolute top-0 right-1.5 flex h-[26px] items-center gap-[5px] rounded-full px-2.5 text-[13px] font-[650]">
+      {(id === "apology-for-gf" || id === "apology-for-bf-gf") && (
+        <span className="bg-linear-to-r from-rose-950 to-[#be3e67] mt-2 text-white absolute top-0 right-1.5 flex h-[26px] items-center gap-[5px] rounded-full px-2.5 text-[13px] font-[650]">
           <Crown className="text-[#ffc761]" size={15} fill="currentColor" />{" "}
           Popular
         </span>

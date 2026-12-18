@@ -34,7 +34,8 @@ export const configSchema = z.object({
       }),
     )
     .min(1)
-    .max(16),
+    .max(16)
+    .transform((memories) => memories.slice(0, 2)),
   bench: text(700),
   wish: text(700),
   gifts: z
@@ -42,7 +43,6 @@ export const configSchema = z.object({
       z.object({
         title: text(70),
         message: text(700),
-        photo: z.union([image, z.literal("")]),
         wrap: z.enum(colors),
       }),
     )
@@ -80,12 +80,6 @@ export const defaults: Config = {
         "Two mugs of cocoa, one blanket, and you stealing all the marshmallows.",
       date: "",
     },
-    {
-      photo: "/christmas-together/postcard3.png",
-      title: "Under the stars",
-      description: "You pointed out a constellation. I was looking at you.",
-      date: "",
-    },
   ],
   bench:
     "Let’s stay here a little longer. I want to remember how quiet the world feels with you beside me.",
@@ -96,20 +90,17 @@ export const defaults: Config = {
       message:
         "A coupon for breakfast in bed, your favorite playlist and absolutely no alarms.",
       wrap: "rose",
-      photo: "",
     },
     {
       title: "A tiny confession",
       message: "I still smile at my phone every time your name pops up.",
       wrap: "teal",
-      photo: "",
     },
     {
       title: "My promise",
       message:
         "Even when we’re old and gray, I’ll save the last bite of dessert for you.",
       wrap: "gold",
-      photo: "",
     },
   ],
   letter:

@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import LandingHeading from "./LandingHeading";
+import LoveLetter from "./LoveLetter";
+
+const field =
+  "mt-1 block w-full min-w-0 rounded-[11px] border border-[#ee9bba] bg-[#fffbfc70] px-[.95em] py-[.5em] text-[clamp(16px,1.56vw,18px)] leading-[1.35] font-normal outline-[#b8446b] placeholder:text-[#78465b]";
 
 export default function ContactBox() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(
@@ -26,52 +31,76 @@ export default function ContactBox() {
   return (
     <section
       id="contact"
-      className="mx-auto mb-[65px] w-[min(540px,92%)] scroll-mt-[30px] rounded-[22px] border border-[#f5ccd7] bg-[#fffafb] p-[clamp(18px,4vw,32px)] text-center [&_p]:text-[#981638]"
+      className="mx-auto mb-[clamp(48px,7.8vw,100px)] grid w-[93%] max-w-[1200px] scroll-mt-8 grid-cols-[44%_1fr] items-center rounded-[clamp(22px,3.2vw,38px)] bg-[#fce6ef] py-[clamp(30px,4.2vw,52px)] pr-[min(3.7vw,48px)] pl-[min(4.4vw,58px)] text-[#100e15] max-[701px]:w-[92%] max-[701px]:grid-cols-1 max-[701px]:gap-5 max-[701px]:px-4"
     >
-      <h2 className="font-[730] tracking-[-.045em] text-[29px] leading-9 max-[701px]:text-2xl max-[701px]:leading-[31px]">
-        Get in touch
-      </h2>
-      {status === "sent" ? (
-        <p role="status">
-          Thanks for your message! We’ll get back to you soon.
+      <div className="max-[701px]:text-center">
+        <LandingHeading title="Get in" accent="touch" />
+        <p className="mt-[.95em] pl-[.2em] text-[clamp(17px,2.2vw,26px)] leading-[1.4] tracking-[-.018em]">
+          Have a question or an idea?
+          <br />
+          We’d love to hear from you.
         </p>
-      ) : (
-        <form className="mt-[22px] grid gap-3" onSubmit={handleSubmit}>
-          <input
-            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
-            name="name"
-            placeholder="Your name"
-            aria-label="Your name"
-            autoComplete="name"
-          />
-          <input
-            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
-            name="email"
-            placeholder="Your email"
-            aria-label="Your email"
-            autoComplete="email"
-            type="email"
-            required
-          />
-          <textarea
-            className="min-w-0 resize-y rounded-xl border border-[#f5ccd7] bg-white px-4 py-3 outline-[#b8446b]"
-            name="message"
-            placeholder="Tell us about an issue or share a suggestion"
-            aria-label="Message"
-            rows={4}
-            required
-          />
-          {status === "failed" && (
-            <p role="alert">We couldn’t send your message. Please try again.</p>
-          )}
-          <button
-            className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white min-w-0 cursor-pointer rounded-xl px-4 py-3 font-[650] hover:brightness-93"
-            disabled={status === "sending"}
+        <div className="mt-[min(4.6vw,60px)] w-[93%] max-[701px]:mx-auto max-[701px]:mt-4 max-[701px]:w-[min(65%,220px)]">
+          <LoveLetter />
+        </div>
+      </div>
+      <div className="rounded-[20px] border border-[#f6bcd1] bg-[#fff9fbbf] px-[min(3vw,40px)] pt-[min(1.8vw,25px)] pb-[min(2.45vw,32px)] max-[701px]:rounded-2xl max-[701px]:p-4">
+        {status === "sent" ? (
+          <p
+            role="status"
+            className="py-12 text-center text-lg font-medium text-[#981638]"
           >
-            {status === "sending" ? "Sending…" : "Send message"}
-          </button>
-        </form>
-      )}
+            Thanks for your message! We’ll get back to you soon.
+          </p>
+        ) : (
+          <form
+            className="grid gap-[clamp(14px,1.65vw,21px)] text-[clamp(16px,1.72vw,20px)] leading-tight font-semibold"
+            onSubmit={handleSubmit}
+          >
+            <label>
+              Name
+              <input
+                className={field}
+                name="name"
+                placeholder="Your name"
+                autoComplete="name"
+              />
+            </label>
+            <label>
+              Email
+              <input
+                className={field}
+                name="email"
+                placeholder="Your email"
+                autoComplete="email"
+                type="email"
+                required
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                className={`${field} min-h-24 resize-y`}
+                name="message"
+                placeholder="Tell us about an issue or share a suggestion"
+                rows={3}
+                required
+              />
+            </label>
+            {status === "failed" && (
+              <p role="alert" className="text-[#981638]">
+                We couldn’t send your message. Please try again.
+              </p>
+            )}
+            <button
+              className="mt-1 min-h-11 cursor-pointer rounded-[11px] bg-[#bd416e] px-4 py-[.62em] text-[clamp(16px,1.9vw,22px)] font-semibold text-white transition-colors hover:bg-[#a32d58] disabled:cursor-wait"
+              disabled={status === "sending"}
+            >
+              {status === "sending" ? "Sending…" : "Send message"}
+            </button>
+          </form>
+        )}
+      </div>
     </section>
   );
 }

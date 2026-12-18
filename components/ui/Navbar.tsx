@@ -57,13 +57,7 @@ export default function Navbar() {
       >
         <Brand />
         <div className="flex items-center gap-3 max-[701px]:gap-[7px]">
-          <button
-            className="h-[38px] cursor-pointer rounded-[10px] border px-4 text-[14px] hover:border-[#b8446b] max-[701px]:h-[34px] max-[701px]:px-3 max-[701px]:text-[13px] max-[381px]:px-[9px] max-[381px]:text-[12px] border-[#f5ccd7] bg-[#ffffff45] font-medium"
-            aria-expanded={menu === "links"}
-            onClick={toggleLinks}
-          >
-            My Links
-          </button>
+          
           <button
             className="h-[38px] cursor-pointer rounded-[10px] border px-4 text-[14px] hover:border-[#b8446b] max-[701px]:h-[34px] max-[701px]:px-3 max-[701px]:text-[13px] max-[381px]:px-[9px] max-[381px]:text-[12px] bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white border-transparent font-[650]"
             aria-expanded={menu === "contact"}

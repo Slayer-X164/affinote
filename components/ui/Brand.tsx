@@ -2,14 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { lobster } from "@/app/font";
 
-export default function Brand() {
+export default function Brand({ footer = false }: { footer?: boolean }) {
+  const size = footer
+    ? "text-[clamp(42px,5.7vw,68px)] text-[#bb1855]"
+    : "text-[30px] text-[#b8446b] max-[701px]:gap-[3px] max-[701px]:text-[25px] max-[381px]:text-[21px]";
   return (
     <Link
       href="/"
-      className={`flex items-center gap-[5px] text-[30px] leading-none text-[#b8446b] max-[701px]:gap-[3px] max-[701px]:text-[25px] max-[381px]:text-[21px] ${lobster.className}`}
+      className={`flex items-center gap-[5px] leading-none ${size} ${lobster.className}`}
     >
       <Image
-        className="size-[1.5em]"
+        className={footer ? "size-[1.35em] -my-[.15em]" : "size-[1.5em]"}
         src="/updated-logos/affinote-logo-transparent.svg"
         width={44}
         height={44}

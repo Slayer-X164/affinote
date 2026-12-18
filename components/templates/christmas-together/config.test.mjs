@@ -3,10 +3,9 @@ import { test } from "node:test";
 import { configSchema, defaults, personalize } from "./schema.ts";
 import { readProgress } from "./game/bridge.ts";
 
-test("sample gift and ImageKit photos round-trip through the stored configuration", () => {
+test("sample configuration and ImageKit memory photos round-trip", () => {
   const payload = structuredClone(defaults);
   payload.memories[0].photo = "https://ik.imagekit.io/example/photo.webp";
-  payload.gifts[1].photo = payload.memories[0].photo;
   const config = configSchema.parse({
     ...JSON.parse(JSON.stringify(payload)),
     instanceId: "other",
@@ -18,15 +17,26 @@ test("sample gift and ImageKit photos round-trip through the stored configuratio
     "To Alex, from Sam",
   );
 });
-test("only supported photo sources and reachable board and gift counts are accepted", () => {
+test("legacy gift photos are discarded when loading saved configurations", () => {
+  const legacy = structuredClone(defaults);
+  legacy.gifts[1].photo = "https://ik.imagekit.io/example/photo.webp";
+  const config = configSchema.parse(legacy);
+  assert.equal(Object.hasOwn(config.gifts[1], "photo"), false);
+});
+test("Memory Lane keeps two photos without changing the gift limit", () => {
+  assert.equal(defaults.memories.length, 2);
+
   for (const field of ["gifts", "memories"]) {
     const max = field === "gifts" ? 8 : 16;
     const valid = Array(max).fill(defaults[field][0]);
-    for (const entries of [
-      [],
-      valid.concat(valid[0]),
-      [{ ...valid[0], photo: "https://example.org/private" }],
-    ]) {
+    const invalidEntries = [[], valid.concat(valid[0])];
+    if (field === "memories") {
+      invalidEntries.push([
+        { ...valid[0], photo: "https://example.org/private" },
+      ]);
+    }
+
+    for (const entries of invalidEntries) {
       assert.equal(
         configSchema.safeParse({ ...defaults, [field]: entries }).success,
         false,
@@ -36,6 +46,13 @@ test("only supported photo sources and reachable board and gift counts are accep
       configSchema.safeParse({ ...defaults, [field]: valid }).success,
       true,
     );
+
+    if (field === "memories") {
+      assert.equal(
+        configSchema.parse({ ...defaults, memories: valid }).memories.length,
+        2,
+      );
+    }
   }
 });
 test("saves are isolated and invalid progress cannot inflate the discovery count", () => {

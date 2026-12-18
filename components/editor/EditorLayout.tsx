@@ -11,6 +11,7 @@ import {
   type Config,
 } from "@/components/templates/christmas-together/schema";
 import Navbar from "@/components/ui/Navbar";
+import { HeadingAccent } from "@/components/ui/LandingHeading";
 import { getVisitorId } from "@/lib/visitor";
 import { labelFor, type Template } from "./fields";
 import { inputClasses } from "./FieldGroup";
@@ -36,6 +37,9 @@ export default function EditorLayout({
   const [expanded, setExpanded] = useState(false);
   const fields = useRef<HTMLFieldSetElement>(null);
   const email = useRef<HTMLInputElement>(null);
+  const accent =
+    template.title.match(/(?:Love You|\S+(?: \d+\.\d+)?)$/)?.[0] ??
+    template.title;
 
   function invalid(name: string, message: string) {
     const input = fields.current?.querySelector<HTMLElement>(
@@ -117,15 +121,12 @@ export default function EditorLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f9] font-(family-name:--font-geist-sans) text-[#171724]">
-      <div
-        className="bg-white [&_header]:border-[#e6e5eb] [&_header]:px-[4vw] [&_header>div]:max-w-[1400px] [&_header_button]:border-[#e6e5eb] [&_header_button+button]:border-transparent [&_header_button+button]:bg-[#6843e7] [&_header_button+button]:bg-none"
-        inert={expanded}
-      >
+    <div className="min-h-dvh bg-white font-(family-name:--font-geist-sans) text-[#11121b] selection:bg-[#fac7d9] [&_:is(button,a,summary):focus-visible]:outline-[3px] [&_:is(button,a,summary):focus-visible]:outline-offset-3 [&_:is(button,a,summary):focus-visible]:outline-[#981638]">
+      <div inert={expanded}>
         <Navbar />
       </div>
       <Toaster />
-      <main className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1.25fr)_minmax(395px,1fr)] items-start gap-[4vw] px-[4vw] pb-16 max-[821px]:block max-[821px]:max-w-[600px]">
+      <main className="mx-auto grid w-[94%] max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(395px,1fr)] items-start gap-[4%] pb-16 max-[821px]:block max-[821px]:w-[92%] max-[821px]:max-w-[600px]">
         <LivePreview
           id={template.id}
           draft={draft}
@@ -133,22 +134,23 @@ export default function EditorLayout({
           setExpanded={setExpanded}
         />
         <div
-          className="min-w-0 pt-10 max-[821px]:pt-7 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50"
+          className="min-w-0 pt-10 max-[821px]:pt-4 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50"
           inert={expanded}
         >
-          <div className="flex items-center justify-between text-[14px] font-[550] text-[#6843e7] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-1 max-[821px]:bg-[#f7f7f9] max-[821px]:py-2.5 [&>span]:flex [&>span]:items-center [&>span]:gap-2">
-            <span>
-              <PencilLine size={15} /> Customize template
+          <div className="flex items-center justify-between text-sm font-semibold text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-[#fdf2f5]/95 max-[821px]:py-2.5">
+            <span className="flex items-center gap-2 rounded-full border border-[#f3bfd0] bg-[#fbecef] px-3.5 py-1.5 shadow-[inset_0_0_0_2px_#fff6f7] max-[381px]:px-2 max-[381px]:text-xs">
+              <PencilLine size={15} aria-hidden /> Customize template
             </span>
             <button
-              className="hidden cursor-pointer items-center gap-2 max-[821px]:flex"
+              className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#b74069] px-3 py-2 text-white max-[821px]:flex max-[381px]:text-xs"
               onClick={() => setExpanded(true)}
             >
               <Eye size={16} /> Preview
             </button>
           </div>
-          <h1 className="mt-1.5 mb-6 text-[clamp(26px,2.5vw,36px)] leading-[1.2] font-[650] tracking-[-.042em]">
-            {template.title}
+          <h1 className="mt-3 mb-7 pr-[.65em] font-(family-name:--font-playfair-display) text-[clamp(32px,3.5vw,45px)] leading-[1.15] font-[550] tracking-[-.035em] text-balance max-[821px]:mt-1 max-[821px]:mb-5 max-[821px]:text-[clamp(25px,7.65vw,38px)]">
+            {template.title.slice(0, -accent.length)}
+            <HeadingAccent>{accent}</HeadingAccent>
           </h1>
           <fieldset
             className="grid min-w-0 gap-3.5"
@@ -156,10 +158,11 @@ export default function EditorLayout({
             ref={fields}
           >
             {children}
-            <section className="min-w-0 rounded-[19px] border border-[#e6e5eb] bg-white px-[23px] py-[22px] max-[821px]:px-[17px] [&_span]:mb-3.5 [&_span]:flex [&_span]:items-center [&_span]:gap-2 [&_span]:text-[17px] [&_span]:font-[610]">
+            <section className="min-w-0 rounded-[19px] border border-[#f1bbcd] bg-[#fce6ef] px-[23px] py-[22px] max-[821px]:px-[17px]">
               <label>
-                <span>
-                  <Mail size={18} /> Delivery email
+                <span className="mb-3 flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
+                  <Mail size={19} className="text-[#b63964]" aria-hidden />{" "}
+                  Delivery email
                 </span>
                 <input
                   className={inputClasses}
@@ -170,12 +173,12 @@ export default function EditorLayout({
                   required
                 />
               </label>
-              <p className="mt-2.5 text-[13px] leading-[1.55] text-[#6e6d80]">
+              <p className="mt-2.5 text-[13px] leading-[1.55] text-[#684f5b]">
                 We’ll send your shareable link to this email
                 {!template.isFree && " after payment"}.
               </p>
               <button
-                className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#6843e7] p-3.5 font-semibold text-white hover:bg-[#5430cf]"
+                className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] px-3 py-3.5 font-semibold text-white shadow-[0_5px_12px_#94244d16] transition hover:brightness-93 max-[381px]:text-sm"
                 type="button"
                 onClick={submit}
                 disabled={uploading || busy}

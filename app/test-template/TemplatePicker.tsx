@@ -41,7 +41,7 @@ function saveSetting(key: string, value: string) {
   }
 }
 
-function TestTemplate() {
+function TemplatePicker() {
   const [selected, setSelected] = useState(() => readSetting(selectionKey));
   const [showPicker, setShowPicker] = useState(() => readSetting(visibilityKey) !== "false");
   const toggleLabel = showPicker ? "Hide template picker" : "Show template picker";
@@ -93,4 +93,4 @@ function TestTemplate() {
   );
 }
 
-export default dynamic(() => Promise.resolve(TestTemplate), { ssr: false });
+export default dynamic(() => Promise.resolve(TemplatePicker), { ssr: false });

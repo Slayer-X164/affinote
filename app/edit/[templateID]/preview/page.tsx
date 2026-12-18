@@ -22,7 +22,15 @@ export default function PreviewPage() {
   }>();
 
   useEffect(() => {
-    if (window.parent === window) return;
+    const editorPath = `/edit/${encodeURIComponent(templateID)}`;
+    if (window.parent === window) {
+      window.location.replace(editorPath);
+      return;
+    }
+    // Only the matching, same-origin editor can supply the preview draft.
+    if (!window.frameElement || window.parent.location.pathname !== editorPath) {
+      return;
+    }
     function receive({ origin, source, data }: MessageEvent) {
       if (origin !== location.origin || source !== window.parent) return;
       if (data?.type !== "affinote:draft" || data.id !== templateID) return;

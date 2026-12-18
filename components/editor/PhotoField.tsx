@@ -22,7 +22,7 @@ export default function PhotoField({
   return (
     <label className={labelClasses}>
       {label}
-      <span className="relative mt-2 flex cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#c4baf9] bg-[#f1eeff] p-[15px] text-[#5935c3] focus-within:outline-2 focus-within:outline-[#6843e7]">
+      <span className="relative mt-2 flex cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#e998b3] bg-[#fff2f6] p-[15px] text-[#a12f57] transition-colors hover:bg-[#fce6ef] focus-within:outline-2 focus-within:outline-[#b8446b]">
         {src ? (
           <Image
             className="h-16 rounded-lg object-cover"

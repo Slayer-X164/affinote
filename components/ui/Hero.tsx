@@ -13,7 +13,7 @@ export default function Hero() {
         className="absolute -z-1 h-[150px] opacity-[.78] bg-[radial-gradient(circle,#f4afc7_.85px,transparent_1.2px)] bg-size-[17.5px_17.5px] max-[701px]:h-20 max-[701px]:w-1/4 max-[701px]:bg-size-[12px_12px] bottom-[62px] right-[2.5%] w-[21%] rotate-180 [mask-image:linear-gradient(154deg,black_46%,transparent_47%)] max-[951px]:h-[110px] max-[701px]:bottom-[30px]"
       />
       <PaidCustomer />
-      <h1 className="mt-3 mb-1 text-[clamp(44px,6.28vw,78px)] leading-[1.095] font-[730] tracking-[-.052em] max-[701px]:mt-4 max-[701px]:mb-2.5 max-[701px]:text-[7.9vw] max-[701px]:leading-[1.18]">
+      <h1 className="mt-3 mb-1 text-[clamp(44px,6.28vw,78px)] leading-[1.095] font-[530] tracking-[-.052em] max-[701px]:mt-4 max-[701px]:mb-2.5 max-[701px]:text-[7.9vw] max-[701px]:leading-[1.18]">
         <em className="font-(family-name:--font-playfair-display) text-[1.2em] leading-[1.04] font-semibold tracking-[-.068em] text-[#b8446b] [word-spacing:.07em] max-[701px]:block max-[701px]:text-[1.55em] max-[701px]:leading-[1.18] max-[701px]:tracking-[-.06em]">
           Create Memories
         </em>{" "}

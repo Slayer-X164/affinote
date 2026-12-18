@@ -20,7 +20,7 @@ export default function TemplateSection() {
         id="explore"
         className="mt-[55px] scroll-mt-6 max-[701px]:mt-[22px]"
       >
-        <h2 className="text-[31px] leading-10 font-[730] tracking-[-.045em] max-[701px]:text-2xl max-[701px]:leading-[31px]">
+        <h2 className="text-[31px] leading-10 font-[530] tracking-[-.045em] max-[701px]:text-2xl max-[701px]:leading-[31px]">
           Explore all templates
         </h2>
         <div

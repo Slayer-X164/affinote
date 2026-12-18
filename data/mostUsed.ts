@@ -1,24 +1,65 @@
 export const MostUsedTemplates = [
-  {
-    id: "girlfriend-day",
-    title: "Happy Girlfriend Day",
+ {
+    id: "apology-for-gf",
+    title: "Apology For GF/BF 2.0",
     description:
-      "A sweet and heartfelt gift to celebrate your girlfriend and share a special message.",
+      "a small fun interactive Apology Template for your angry girlfriend",
     price: 79,
-    st_price: 139,
-    isFree: false,
-    previewImg: "https://ik.imagekit.io/3znfse3pj/previewImg/girlfriend_day",
+  st_price: 149,
+   isFree:false,
+    previewImg: "https://ik.imagekit.io/3znfse3pj/previewImg/ApologyForGf.png?updatedAt=1770318113956",
     fields: [
+      { name: "from_name", type: "text", placeholder: "example: Raj" },
       {
-        name: "name",
-        type: "text",
-        placeholder: "example: Ananya",
-      },
-      {
-        name: "letter_text",
+        name: "sorry_message",
         type: "textarea",
         placeholder:
-          "example: You make every day brighter, and I’m so grateful for your love and smile.",
+          "example: I’m really sorry, okay? I messed up and I know I hurt you. That was not cool of me at all...",
+      },
+      {
+        name: "end_message",
+        type: "text",
+        placeholder: "example: Got this Bouquet and a Cat for you baby❤️...",
+      },
+    ],
+  },
+   {
+    id: "apology-for-bf-gf",
+    category: ["couples"],
+    title: "Apology For BF/GF",
+    description:
+      "A sweet and sincere apology note with a personal touch to make things right.",
+    price: 79,
+    st_price: 149,
+    isFree: false,
+    previewImg: "https://ik.imagekit.io/3znfse3pj/previewImg/ApologyForBFGF.png?updatedAt=1770318113974",
+    fields: [
+      { name: "from_name", type: "text", placeholder: "example: Raj❤️" },
+      {
+        name: "left_text_1",
+        type: "text",
+        placeholder: "example: Im soo done with you 😠",
+      },
+      {
+        name: "right_text_1",
+        type: "text",
+        placeholder: "example: im sorry babe i messed up😔",
+      },
+      {
+        name: "right_text_2",
+        type: "text",
+        placeholder: "example: But i made smth for you",
+      },
+      {
+        name: "sorry_message",
+        type: "textarea",
+        placeholder:
+          "example: I’m really sorry, okay? I messed up and I know I hurt you. That was not cool of me at all...",
+      },
+      {
+        name: "final_message",
+        type: "text",
+        placeholder: "example: Forgive me baby ily ❤️",
       },
     ],
   },
@@ -45,30 +86,7 @@ export const MostUsedTemplates = [
       },
     ],
   },
- {
-    id: "apology-for-gf",
-    title: "Apology For GF/BF 2.0",
-    description:
-      "a small fun interactive Apology Template for your angry girlfriend",
-    price: 79,
-  st_price: 149,
-   isFree:false,
-    previewImg: "https://ik.imagekit.io/3znfse3pj/previewImg/ApologyForGf.png?updatedAt=1770318113956",
-    fields: [
-      { name: "from_name", type: "text", placeholder: "example: Raj" },
-      {
-        name: "sorry_message",
-        type: "textarea",
-        placeholder:
-          "example: I’m really sorry, okay? I messed up and I know I hurt you. That was not cool of me at all...",
-      },
-      {
-        name: "end_message",
-        type: "text",
-        placeholder: "example: Got this Bouquet and a Cat for you baby❤️...",
-      },
-    ],
-  },
+ 
 
 
 ];

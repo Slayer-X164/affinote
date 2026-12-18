@@ -1,18 +1,10 @@
 import type { MetadataRoute } from "next";
+import { Templates } from "@/data/template";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://affinote.site";
 
-  const staticRoutes = [
-    "",
-    "/templates",
-    "/template/birthday-envelope-letter",
-    "/template/flower-surprise",
-    "/template/apology-for-gf",
-    "/template/apology-for-bf-gf",
-    "/template/memory-timeline",
-    "/template/appreciation-for-friend",
-  ];
+  const staticRoutes = ["", ...Templates.map(({ id }) => `/edit/${id}`)];
 
   return staticRoutes.map((route) => ({
     url: `${baseUrl}${route}`,

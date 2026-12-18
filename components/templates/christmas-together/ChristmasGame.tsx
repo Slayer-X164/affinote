@@ -440,18 +440,7 @@ export default function ChristmasGame({
                   </>
                 )}
                 {kind === "gift" && (
-                  <>
-                    {gift.photo && (
-                      <Photograph
-                        key={gift.photo}
-                        src={gift.photo}
-                        title={gift.title}
-                      />
-                    )}
-                    <p className={gift.photo ? messageText : undefined}>
-                      {personalize(gift.message, config)}
-                    </p>
-                  </>
+                  <p>{personalize(gift.message, config)}</p>
                 )}
                 {kind === "wish" && (
                   <>
