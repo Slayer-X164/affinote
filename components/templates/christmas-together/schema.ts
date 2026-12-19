@@ -2,6 +2,14 @@ import { z } from "zod";
 
 export const slug = "christmas-together";
 export const colors = ["teal", "rose", "blue", "plum", "red", "gold"] as const;
+export const smallGifts = [
+  "bouquet",
+  "chocolates",
+  "teddy",
+  "cocoa",
+  "cake",
+] as const;
+export type SmallGift = (typeof smallGifts)[number];
 const character = z.object({
   hair: z.enum(["waves", "buns", "crop"]),
   tone: z.enum(["peach", "honey", "cocoa"]),
@@ -43,6 +51,7 @@ export const configSchema = z.object({
       z.object({
         title: text(70),
         message: text(700),
+        smallGift: z.enum(smallGifts).optional(),
         wrap: z.enum(colors),
       }),
     )
@@ -58,8 +67,8 @@ export const configSchema = z.object({
 });
 export type Config = z.infer<typeof configSchema>;
 export const defaults: Config = {
-  sender: "Sam",
-  recipient: "Alex",
+  sender: "Alex",
+  recipient: "Sarah",
   title: "A Christmas Together",
   welcome:
     "Hey, [recipientName]! I hid a few surprises in the snow. Take my hand and let’s find them.",
@@ -89,17 +98,20 @@ export const defaults: Config = {
       title: "One slow Sunday",
       message:
         "A coupon for breakfast in bed, your favorite playlist and absolutely no alarms.",
+      smallGift: "cocoa",
       wrap: "rose",
     },
     {
       title: "A tiny confession",
       message: "I still smile at my phone every time your name pops up.",
+      smallGift: "bouquet",
       wrap: "teal",
     },
     {
       title: "My promise",
       message:
         "Even when we’re old and gray, I’ll save the last bite of dessert for you.",
+      smallGift: "cake",
       wrap: "gold",
     },
   ],

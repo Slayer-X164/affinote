@@ -1,19 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Heart, Images, Mail, PenLine } from "lucide-react";
 import PhotoField from "./PhotoField";
 import toast from "react-hot-toast";
 import { uploadImages } from "@/lib/uploadImages";
 import FieldGroup, { inputClasses, labelClasses } from "./FieldGroup";
 import EditorLayout from "./EditorLayout";
 import { groupFields, labelFor, type Template } from "./fields";
-
-function groupIcon(fields: Template["fields"], index: number) {
-  if (fields.some(({ type }) => type === "image")) return Images;
-  if (index === 0) return Heart;
-  return fields.some(({ type }) => type === "textarea") ? Mail : PenLine;
-}
 
 export default function StandardEditor({ template }: { template: Template }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -41,12 +34,7 @@ export default function StandardEditor({ template }: { template: Template }) {
       uploading={Object.values(uploads).some(Boolean)}
     >
       {groupFields(template).map(({ title, fields }, index) => (
-        <FieldGroup
-          key={title}
-          title={title}
-          open={index === 0}
-          icon={groupIcon(fields, index)}
-        >
+        <FieldGroup key={title} title={title} open={index === 0}>
           {fields.map(({ name, type, placeholder }) => {
             const input = {
               className: inputClasses,

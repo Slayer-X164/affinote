@@ -55,6 +55,7 @@ export function readProgress(key: string | null, config: Config): Progress {
     return clean;
   }
 }
+export type SoundEffect = "step" | "open" | "launch" | "firework";
 export type Bridge = {
   config: Config;
   progress: Progress;
@@ -69,6 +70,6 @@ export type Bridge = {
   show: (kind: Panel, index?: number) => void;
   finale: (on: boolean) => void;
   save: () => void;
-  sound: (effect: "step" | "open" | "firework") => void;
+  sound: (effect: SoundEffect) => void;
   error: () => void;
 };

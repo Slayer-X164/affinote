@@ -1,4 +1,4 @@
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 export const inputClasses =
@@ -6,7 +6,6 @@ export const inputClasses =
 export const labelClasses = "block min-w-0 text-[14px] font-[550]";
 
 type Props = {
-  icon: LucideIcon;
   title: string;
   children: ReactNode;
   fields?: string;
@@ -15,7 +14,6 @@ type Props = {
 };
 
 export default function FieldGroup({
-  icon: Icon,
   title,
   children,
   fields,
@@ -29,12 +27,6 @@ export default function FieldGroup({
       className="group min-w-0 rounded-[19px] border border-rose-200 bg-white px-[23px] shadow-rose-600/8 shadow-xl transition-colors   open:bg-white open:pb-[23px] open:shadow-[0_6px_18px_#94244d0a] max-[821px]:px-[17px] [&>label+label]:mt-4"
     >
       <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-2.5 text-[17px] font-semibold tracking-[-.02em] max-[821px]:min-h-[60px] [&::-webkit-details-marker]:hidden">
-        <Icon
-          size={20}
-          strokeWidth={1.8}
-          className="shrink-0 text-[#b63964]"
-          aria-hidden
-        />
         {title}
         {count !== undefined && (
           <span className="rounded-full bg-[#fbe5ed] px-2 py-px text-[13px] text-[#a12f57]">

@@ -1,6 +1,6 @@
 export function HeadingAccent({ children }: { children: string }) {
   return (
-    <em className="relative inline-block text-[#bd3062]">
+    <em className="relative  inline-block text-[#bd3062]">
       {children}
       <svg
         aria-hidden

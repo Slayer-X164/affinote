@@ -52,7 +52,7 @@ export default function LivePreview({
   // tan(atan2(length, 1px)) converts the fitted length into a unitless scale.
   return (
     <aside
-      className="sticky top-0 h-[calc(100dvh-69px)] min-h-[380px] max-[821px]:relative max-[821px]:h-[min(59svh,550px)] max-[821px]:min-h-[330px] data-[expanded=true]:z-[9999]"
+      className="sticky max-[821]:my-10 top-0 h-[calc(100dvh-69px)] min-h-[380px] max-[821px]:relative max-[821px]:h-[min(59svh,550px)] max-[821px]:min-h-[330px] data-[expanded=true]:z-[9999]"
       aria-label="Live preview"
       data-expanded={expanded}
     >
@@ -60,24 +60,34 @@ export default function LivePreview({
         className="flex h-full flex-col items-center justify-center gap-4 py-6 [container-type:size] [--limit:.85px] max-[821px]:pb-0 data-[expanded=true]:fixed data-[expanded=true]:inset-0 data-[expanded=true]:z-1500 data-[expanded=true]:h-dvh data-[expanded=true]:bg-[#fff5f8] data-[expanded=true]:p-5 data-[expanded=true]:[--limit:1px]"
         data-expanded={expanded}
       >
-        <h2 className="shrink-0 text-[14px] font-semibold text-[#684f5b]">
-          Live Preview
+        <h2 className="shrink-0 text-[14px] max-[821]:text-[13px] text-center font-medium text-[#684f5b]/50">
+          Live Preview (reflects yours changes in real-time)
         </h2>
         <div className="relative grid min-h-0 w-full place-items-center p-3.5">
           {!desktop && !expanded && <PreviewDecorations />}
           <div
-            className="relative isolate h-[calc(800*var(--unit))] w-[calc(var(--width)*var(--unit))] overflow-hidden rounded-[19px] bg-white shadow-[0_0_0_4px_#1c1219,0_22px_46px_5px_#8f305537] [--width:390] data-[desktop=true]:[--width:1280] [--unit:min((100cqw-28px)/var(--width),(100cqh-128px)/800,var(--limit))] after:pointer-events-none after:absolute after:inset-0 after:bg-[url('/preview-watermark.svg')]"
+            className="relative isolate h-[calc(800*var(--unit))] w-[calc(var(--width)*var(--unit))] rounded-[14px] shadow-[0_0_0_4px_#1c1219,0_22px_46px_5px_#8f305537] [--width:390] data-[desktop=true]:[--width:1280] [--unit:min((100cqw-28px)/var(--width),(100cqh-128px)/800,var(--limit))]"
             data-desktop={desktop}
           >
-            <iframe
-              key={restart}
-              ref={frame}
-              title="Live template preview"
-              src={`/edit/${id}/preview`}
-              width={desktop ? 1280 : 390}
-              height={800}
-              className="absolute inset-0 block origin-top-left border-0 [transform:scale(tan(atan2(var(--unit),1px)))]"
-            />
+            <div className="relative size-full overflow-hidden rounded-[inherit] bg-white after:pointer-events-none after:absolute after:inset-0 after:bg-[url('/preview-watermark.svg')]">
+              <iframe
+                key={restart}
+                ref={frame}
+                title="Live template preview"
+                src={`/edit/${id}/preview`}
+                width={desktop ? 1280 : 390}
+                height={800}
+                className="absolute inset-0 block origin-top-left border-0 [transform:scale(tan(atan2(var(--unit),1px)))]"
+              />
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute opacity-80 -inset-1 overflow-hidden rounded-[23px] [container-type:size] select-none"
+            >
+              <span className="absolute top-[3.6em] left-[3.6em] w-[12.5em] -translate-1/2 -rotate-45 bg-linear-to-r from-[#ffdc27] via-[#ff8500] to-[#ff1b00] text-center text-[clamp(11px,7.5cqmin,17px)] leading-[1.7] font-medium text-white">
+                Preview
+              </span>
+            </div>
           </div>
         </div>
         <div className="relative flex items-center justify-center gap-3 max-[821px]:gap-1.5 [&_button]:flex [&_button]:h-[38px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-full [&_button]:text-[14px] [&_button]:font-medium [&_button]:text-[#684f5b] [&_button]:transition-colors [&_button:hover]:bg-[#fce6ef] [&_button:hover]:text-[#981638] [&_button[aria-pressed=true]]:bg-[#b74069] [&_button[aria-pressed=true]]:text-white">

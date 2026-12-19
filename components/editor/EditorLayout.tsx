@@ -121,12 +121,12 @@ export default function EditorLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-white font-(family-name:--font-geist-sans) text-[#11121b] selection:bg-[#fac7d9] [&_:is(button,a,summary):focus-visible]:outline-[3px] [&_:is(button,a,summary):focus-visible]:outline-offset-3 [&_:is(button,a,summary):focus-visible]:outline-[#981638]">
+    <div className="min-h-dvh bg-rose-50/50 font-(family-name:--font-geist-sans) text-[#11121b] selection:bg-[#fac7d9] [&_:is(button,a,summary):focus-visible]:outline-[3px] [&_:is(button,a,summary):focus-visible]:outline-offset-3 [&_:is(button,a,summary):focus-visible]:outline-[#981638]">
       <div inert={expanded}>
         <Navbar />
       </div>
       <Toaster />
-      <main className="mx-auto grid w-[94%] max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(395px,1fr)] items-start gap-[4%] pb-16 max-[821px]:block max-[821px]:w-[92%] max-[821px]:max-w-[600px]">
+      <main className="mx-auto grid w-[94%] max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(395px,1fr)] items-start gap-[4%]  pb-16 max-[821px]:block max-[821px]:w-[92%] max-[821px]:max-w-[600px]">
         <LivePreview
           id={template.id}
           draft={draft}
@@ -137,18 +137,18 @@ export default function EditorLayout({
           className="min-w-0 pt-10 max-[821px]:pt-4 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50"
           inert={expanded}
         >
-          <div className="flex items-center justify-between text-sm font-semibold text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-[#fdf2f5]/95 max-[821px]:py-2.5">
-            <span className="flex items-center gap-2 rounded-full border border-[#f3bfd0] bg-[#fbecef] px-3.5 py-1.5 shadow-[inset_0_0_0_2px_#fff6f7] max-[381px]:px-2 max-[381px]:text-xs">
+          <div className="flex items-center justify-between text-sm font-medium text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-[#FEF7F8] max-[821px]:py-2.5">
+            <span className="flex items-center gap-2 rounded-full  py-1.5 max-[381px]:px-2 max-[381px]:text-xs">
               <PencilLine size={15} aria-hidden /> Customize template
             </span>
             <button
-              className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#b74069] px-3 py-2 text-white max-[821px]:flex max-[381px]:text-xs"
+              className="hidden cursor-pointer  items-center gap-1.5 rounded-full bg-[#b74069] px-3 py-2 text-white max-[821px]:flex max-[381px]:text-xs"
               onClick={() => setExpanded(true)}
             >
               <Eye size={16} /> Preview
             </button>
           </div>
-          <h1 className="mt-3 mb-7 pr-[.65em] font-(family-name:--font-playfair-display) text-[clamp(32px,3.5vw,45px)] leading-[1.15] font-[550] tracking-[-.035em] text-balance max-[821px]:mt-1 max-[821px]:mb-5 max-[821px]:text-[clamp(25px,7.65vw,38px)]">
+          <h1 className="mt-3 mb-7  pr-[.65em] font-(family-name:--font-playfair-display) text-[clamp(32px,3.5vw,45px)] leading-[1.15] font-[550] tracking-[-.035em] text-balance max-[821px]:mt-1 max-[821px]:mb-5 max-[821px]:text-[clamp(25px,7.65vw,38px)]">
             {template.title.slice(0, -accent.length)}
             <HeadingAccent>{accent}</HeadingAccent>
           </h1>
@@ -158,10 +158,12 @@ export default function EditorLayout({
             ref={fields}
           >
             {children}
-            <section className="min-w-0 rounded-[19px] border border-[#f1bbcd] bg-[#fce6ef] px-[23px] py-[22px] max-[821px]:px-[17px]">
+            
+          </fieldset>
+          <section className="min-w-0 mt-6 rounded-[19px] border border-[#f1bbcd] bg-[#fce6ef] px-[23px] py-[22px] max-[821px]:px-[17px]">
               <label>
-                <span className="mb-3 flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
-                  <Mail size={19} className="text-[#b63964]" aria-hidden />{" "}
+                <span className="mb-3 flex text-[#b63964] items-center gap-2.5 text-[17px] font-semibold tracking-tight">
+                  <Mail size={19} className="text-[#b63964] mb-0.5" aria-hidden />{" "}
                   Delivery email
                 </span>
                 <input
@@ -193,13 +195,12 @@ export default function EditorLayout({
                   <>
                     {template.isFree
                       ? "Get shareable link"
-                      : "Continue to payment · ₹" + template.price}
+                      : "Continue to payment of ₹" + template.price}
                     <ArrowRight size={18} />
                   </>
                 )}
               </button>
             </section>
-          </fieldset>
         </div>
       </main>
     </div>

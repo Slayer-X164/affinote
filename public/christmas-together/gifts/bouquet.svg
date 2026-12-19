@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <defs>
+    <g id="rose">
+      <path fill="#52243f" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/>
+      <path fill="currentColor" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/>
+      <path fill="#a32b55" d="M3 3h2v1H4v1h2V3h1v3H6v1H2V6H1V4h1v1h1z"/>
+      <path fill="#fff1ce" d="M2 2h2v1H2zM1 3h1v1H1z"/>
+    </g>
+  </defs>
+  <path fill="#35314a" d="M1 3h3v1h3v2h10V4h2V3h4v5h-1v4h-2v2h-2v2h-2v2h-1v2h1v3H8v-3h1v-2H8v-2H6v-2H4v-2H2V8H1z"/>
+  <path fill="#368776" d="M2 4h2v1h2v3h12V6h2V5h2v4h-2v3H4V9H2z"/>
+  <path fill="#a9dc81" d="M2 4h2v1H2zM4 5h1v2H4zM20 5h2v1h-2z"/>
+  <use href="#rose" x="8" y="1" color="#ff5372"/>
+  <use href="#rose" x="2" y="6" color="#ffabb7"/>
+  <use href="#rose" x="14" y="6" color="#ff7e77"/>
+  <use href="#rose" x="8" y="7" color="#ff3869"/>
+  <path fill="#fff2cd" d="M3 11h3v1h2v1h2v1h4v-1h2v-1h2v-1h3v1h-2v2h-2v2h-2v1H9v-1H7v-2H5v-2H3zM10 19h4v2h1v1H9v-1h1z"/>
+  <path fill="#de9e80" d="M7 13h2v1h3v1h2v1h-4v-1H8v-1H7zM12 20h2v1h1v1h-2v-1h-1z"/>
+  <path fill="#772345" d="M6 16h4v1h4v-1h4v4h-4v-1h-4v1H6z"/>
+  <path fill="#ff5276" d="M7 17h2v2H7zM15 17h2v2h-2zM11 17h2v2h-2z"/>
+</svg>

@@ -3,7 +3,7 @@ import ScrollButton from "./ScrollButton";
 
 export default function Hero() {
   return (
-    <section className="relative isolate mx-auto max-w-[1250px] px-3 pt-8 text-center max-[701px]:pt-6">
+    <section className="relative isolate mx-auto max-w-[1250px] px-3 pt-8 text-center max-[701px]:pt-6 my-14">
       <div
         aria-hidden
         className="absolute -z-1 h-[150px] opacity-[.78] bg-[radial-gradient(circle,#f4afc7_.85px,transparent_1.2px)] bg-size-[17.5px_17.5px] max-[701px]:h-20 max-[701px]:w-1/4 max-[701px]:bg-size-[12px_12px] top-[26px] left-[2.2%] w-[18%] [mask-image:linear-gradient(143deg,black_48%,transparent_49%)] max-[701px]:top-3"

@@ -20,6 +20,7 @@ import {
 import { soundtrack } from "./game/audio";
 import type { PreviewPanel } from "./preview";
 import { Controls } from "./Controls";
+import GiftArt from "./GiftArt";
 import { surround, game, loading, pixelText, messageText } from "./gameClasses";
 
 function Photograph({ src, title }: { src: string; title: string }) {
@@ -417,6 +418,12 @@ export default function ChristmasGame({
                 {kind === "letter" && (
                   <i className="mx-auto mb-[1em] block h-[9cqw] w-[13cqw] bg-[url('/christmas-together/mail.png')] bg-contain bg-center bg-no-repeat" />
                 )}
+                {kind === "gift" && gift.smallGift && (
+                  <GiftArt
+                    item={gift.smallGift}
+                    className="mx-auto mb-[.6em] size-[clamp(64px,22cqw,120px)]"
+                  />
+                )}
                 <h2 className="flex items-center gap-[2cqw] text-[1.15em] leading-[1.05] text-[#903755] before:size-[1.15em] before:flex-none before:bg-[url('/christmas-together/heart.png')] before:bg-contain before:bg-center">
                   {title}
                 </h2>
@@ -520,9 +527,24 @@ export default function ChristmasGame({
                 <button
                   type="button"
                   onClick={action}
-                  className="mt-[.6em] ml-auto flex items-center gap-[2cqw] text-[.94em] tracking-[.06em] text-[#73314c] uppercase [&>span]:text-[.65em]"
+                  className="mt-[.6em] ml-auto block text-[.94em] tracking-[.06em] text-[#73314c] uppercase"
                 >
-                  {actionLabel()} <span aria-hidden>▶</span>
+                  <span
+                    className={`flex items-center gap-[2cqw] ${kind === "welcome" ? "motion-safe:animate-bounce motion-safe:[animation-duration:1.5s]" : ""}`}
+                  >
+                    <span
+                      className={
+                        kind === "welcome"
+                          ? "underline decoration-2 underline-offset-4"
+                          : undefined
+                      }
+                    >
+                      {actionLabel()}
+                    </span>
+                    <span aria-hidden className="text-[.65em]">
+                      ▶
+                    </span>
+                  </span>
                 </button>
               </section>
             </div>

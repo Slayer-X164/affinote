@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { configSchema, defaults, personalize } from "./schema.ts";
+import { configSchema, defaults, personalize, smallGifts } from "./schema.ts";
+import { editedPanel } from "./preview.ts";
 import { readProgress } from "./game/bridge.ts";
 
 test("sample configuration and ImageKit memory photos round-trip", () => {
@@ -16,6 +17,21 @@ test("sample configuration and ImageKit memory photos round-trip", () => {
     personalize("To [recipientName], from [senderName]", config),
     "To Alex, from Sam",
   );
+});
+test("small gifts are optional, validated and previewed on the correct present", () => {
+  const draft = structuredClone(defaults);
+  for (const gift of draft.gifts) delete gift.smallGift;
+  const legacy = configSchema.parse(draft);
+  assert.deepEqual(legacy, draft);
+  for (const item of smallGifts) {
+    draft.gifts[1].smallGift = item;
+    const saved = configSchema.parse(JSON.parse(JSON.stringify(draft)));
+    assert.deepEqual(saved, draft);
+    assert.deepEqual(editedPanel(legacy, saved), { kind: "gift", index: 1 });
+    assert.deepEqual(editedPanel(saved, legacy), { kind: "gift", index: 1 });
+  }
+  draft.gifts[1].smallGift = "unknown";
+  assert.equal(configSchema.safeParse(draft).success, false);
 });
 test("legacy gift photos are discarded when loading saved configurations", () => {
   const legacy = structuredClone(defaults);

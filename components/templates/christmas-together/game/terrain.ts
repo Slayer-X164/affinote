@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import type { Region } from "./bridge";
 
 export const tile = 16;
+export const horizon = -34 * tile;
 export const boardX = (index: number) => -12 - index * 8;
 export const giftPoint = (index: number) => ({
   x: (index % 2 ? 1 : -1) * (index % 4 < 2 ? 3.2 : 5.8),
@@ -18,7 +19,6 @@ export function location(x: number, y: number): Region {
 // Tile coordinates are relative to the crossroads. The memory road grows west.
 function material(x: number, y: number) {
   const X = Math.abs(x);
-  if (y < -34) return "sky";
   if (y < -27 && y >= -29) return X < 3 ? "stairs" : "wall";
   if (
     (x >= 9 && x < 11 && y >= -10) ||
@@ -34,14 +34,13 @@ function material(x: number, y: number) {
 }
 export function createGround(scene: Phaser.Scene, count: number) {
   const left = boardX(count - 1) - 16,
-    top = -60;
-  const data = Array.from({ length: 84 }, (_, row) =>
+    top = horizon / tile;
+  const data = Array.from({ length: 24 - top }, (_, row) =>
     Array.from({ length: 40 - left }, (_, col) => {
       const x = left + col,
         y = top + row;
       const kind = material(x, y);
       if (kind === "snow") return Phaser.Math.Between(0, 15) % 8;
-      if (kind === "sky") return 72;
       if (kind === "wall") return 73;
       if (kind === "stairs") return 74;
       const edge = [
@@ -61,6 +60,21 @@ export function createGround(scene: Phaser.Scene, count: number) {
   const sheet = map.addTilesetImage("terrain", "terrain", tile, tile, 0, 0, 0)!;
   const layer = map
     .createLayer(0, sheet, left * tile, top * tile)!
+    .setDepth(-2500);
+  // One continuous sky above the cliff, without repeating tile edges.
+  const sky = scene.textures.createCanvas("nightSky", 1, 320)!;
+  const gradient = sky.context.createLinearGradient(0, 60, 0, sky.height);
+  gradient.addColorStop(0, "#181a35");
+  gradient.addColorStop(0.54, "#11163d");
+  gradient.addColorStop(0.84, "#252457");
+  gradient.addColorStop(1, "#50376c");
+  sky.context.fillStyle = gradient;
+  sky.context.fillRect(0, 0, 1, sky.height);
+  sky.refresh();
+  scene.add
+    .image(layer.x, horizon, sky.key)
+    .setOrigin(0, 1)
+    .setDisplaySize(map.widthInPixels, sky.height)
     .setDepth(-2500);
   layer.setCollisionBetween(40, 73);
   // Leave a four-tile corridor across the water for the bridge.

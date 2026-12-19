@@ -1,15 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Heart,
-  Users,
-  Images,
-  Snowflake,
-  TreePine,
-  MailOpen,
-  Settings,
-} from "lucide-react";
 import FieldGroup, {
   inputClasses,
   labelClasses,
@@ -19,7 +10,8 @@ import { uploadImages } from "@/lib/uploadImages";
 import toast from "react-hot-toast";
 import EditorLayout from "@/components/editor/EditorLayout";
 import type { Template } from "@/components/editor/fields";
-import { colors, defaults, type Config } from "./schema";
+import GiftArt, { giftNames } from "./GiftArt";
+import { colors, defaults, smallGifts, type Config } from "./schema";
 
 const editButton =
   "cursor-pointer rounded-[10px] bg-[#fce6ef] transition-colors hover:bg-[#f9d2e1] px-[13px] py-[9px] text-[14px] font-[550] text-[#981638]";
@@ -122,7 +114,6 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       <FieldGroup
         open
         fields="sender recipient title welcome"
-        icon={Heart}
         title="Welcome screen"
       >
         <div className="mb-4 grid grid-cols-2 gap-3.5">
@@ -153,10 +144,10 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           onChange={(welcome) => patch({ welcome })}
         />
         <p className="mt-2.5 text-[13px] leading-[1.55] text-[#795664] first-of-type:group-has-[summary+p]:mt-0">
-          Use [recipientName] or [senderName] in any message to include a name.
+          Use [recipientName] or [senderName] in any message to include the set names automatically, like [recipientName] will become Sarah.
         </p>
       </FieldGroup>
-      <FieldGroup fields="first second" icon={Users} title="Your characters">
+      <FieldGroup fields="first second" title="Your characters">
         {(["first", "second"] as const).map((who, i) => {
           const person = draft[who];
           function update(change: Partial<typeof person>) {
@@ -194,7 +185,6 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       </FieldGroup>
       <FieldGroup
         fields="memories"
-        icon={Images}
         title="Memory Lane"
         count={memories.length}
       >
@@ -266,7 +256,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           );
         })}
       </FieldGroup>
-      <FieldGroup fields="bench" icon={Snowflake} title="Frozen Pond">
+      <FieldGroup fields="bench" title="Frozen Pond">
         <Field
           label="Message on the bench"
           value={draft.bench}
@@ -274,12 +264,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           onChange={(bench) => patch({ bench })}
         />
       </FieldGroup>
-      <FieldGroup
-        fields="wish gifts"
-        icon={TreePine}
-        title="Wish Tree"
-        count={gifts.length}
-      >
+      <FieldGroup fields="wish gifts" title="Wish Tree" count={gifts.length}>
         <Field
           label="Your Christmas wish"
           value={draft.wish}
@@ -310,6 +295,37 @@ export default function ChristmasEditor({ template }: { template: Template }) {
                 rows={3}
                 onChange={(message) => update({ message })}
               />
+              <fieldset className="mt-4 min-w-0">
+                <legend className="w-full">
+                  <span className="flex flex-wrap items-center justify-between gap-x-2">
+                    <span className={labelClasses}>Small gift (optional)</span>
+                    {item.smallGift && (
+                      <span className="text-[13px] text-[#981638]">
+                        {giftNames[item.smallGift]}
+                      </span>
+                    )}
+                  </span>
+                </legend>
+                <div className="mt-[7px] grid grid-cols-6 gap-1.5 max-[355px]:grid-cols-3">
+                  {[undefined, ...smallGifts].map((choice) => (
+                    <label
+                      key={choice ?? "none"}
+                      title={choice ? giftNames[choice] : "None"}
+                      className="grid h-14 cursor-pointer place-items-center rounded-[11px] border border-[#efb8cb] bg-[#fffafb] text-xs font-medium hover:border-[#da8da9] has-checked:border-[#b8446b] has-checked:bg-[#fce6ef] has-checked:ring-1 has-checked:ring-[#b8446b] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#981638]"
+                    >
+                      <input
+                        type="radio"
+                        name={`small-gift-${i}`}
+                        value={choice ?? ""}
+                        className="sr-only"
+                        checked={item.smallGift === choice}
+                        onChange={() => update({ smallGift: choice })}
+                      />
+                      {choice ? <GiftArt item={choice} className="size-9" /> : "None"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <Choice
                 label="Wrapping color"
                 options={colors}
@@ -345,7 +361,6 @@ export default function ChristmasEditor({ template }: { template: Template }) {
       </FieldGroup>
       <FieldGroup
         fields="letter celebration signature ending"
-        icon={MailOpen}
         title="The letter &amp; finale"
       >
         <Field
@@ -375,32 +390,6 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           max={500}
           onChange={(ending) => patch({ ending })}
         />
-      </FieldGroup>
-      <FieldGroup
-        fields="music snow locked"
-        icon={Settings}
-        title="Game settings"
-      >
-        {(["music", "snow", "locked"] as const).map((field, i) => (
-          <label
-            className="flex items-center gap-2.5 text-[14px] font-[550]"
-            key={field}
-          >
-            <input
-              className="size-[18px] accent-[#b8446b]"
-              type="checkbox"
-              checked={draft[field]}
-              onChange={(e) => patch({ [field]: e.target.checked })}
-            />
-            {
-              [
-                "Play background music after the first tap",
-                "Snowfall",
-                "Find every memory and gift before the finale",
-              ][i]
-            }
-          </label>
-        ))}
       </FieldGroup>
     </EditorLayout>
   );

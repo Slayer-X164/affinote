@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import type { Bridge, Region, Target } from "./bridge";
 import { Couple } from "./Couple";
+import { Fireworks } from "./fireworks";
 import { createGround, location, tile as t } from "./terrain";
 import { dressVillage, type Landmark } from "./villageMap";
 
@@ -13,8 +14,7 @@ export class Village extends Phaser.Scene {
   private sequence: "sit" | "walk" | "fireworks" | "open" | null = null;
   private sky = false;
   private offset = 0;
-  private nextFire = 0;
-  private burstIndex = 0;
+  private fireworks?: Fireworks;
   private nextStep = 0;
   private previews = new Set<number>();
   private disposed = false;
@@ -221,7 +221,7 @@ export class Village extends Phaser.Scene {
     this.bridge.blocked = true;
     this.sequence = "fireworks";
     this.couple.body.stop();
-    this.burstIndex = 0;
+    this.fireworks ??= new Fireworks(this);
     this.couple.animate(0, 0, 1);
     this.prompt(null);
     const duration = this.bridge.reduced ? 0 : 1100;
@@ -249,43 +249,6 @@ export class Village extends Phaser.Scene {
       });
     });
   }
-  private burst(time: number) {
-    if (time < this.nextFire) return;
-    const small = this.bridge.reduced;
-    this.nextFire = time + (small ? 2200 : 650);
-    const { x } = this.couple.feet;
-    const lane = this.burstIndex++ % 3;
-    const fx = x + [-62, 0, 62][lane];
-    const available =
-      this.scale.height * 0.64 - (-this.couple.feet.y - 30 * t) - 54;
-    const fy =
-      -34 * t -
-      Math.max(18, Math.round(available * (lane === 1 ? 0.55 : 0.34)));
-    const color = ["yellow", "pink", "purple"][lane];
-    this.bridge.sound("firework");
-    const radius = Math.max(14, Math.min(27, available * 0.2));
-    for (let i = 0; i < 25; i++) {
-      const angle = (Math.floor(i / 3) * Math.PI) / 4;
-      const dist = i === 24 ? 0 : radius * (1 - (i % 3) * 0.32);
-      const dot = this.add.image(fx, fy, "village", color).setDepth(780);
-      this.tweens.add({
-        targets: dot,
-        x: fx + Math.cos(angle) * dist,
-        y: fy + Math.sin(angle) * dist,
-        duration: small ? 30 : 580,
-        ease: "Cubic.out",
-        onComplete: () =>
-          this.tweens.add({
-            targets: dot,
-            alpha: 0,
-            y: "+=5",
-            delay: 260,
-            duration: 730,
-            onComplete: () => dot.destroy(),
-          }),
-      });
-    }
-  }
   update(time: number) {
     if (!this.couple) return;
     const b = this.bridge,
@@ -301,7 +264,13 @@ export class Village extends Phaser.Scene {
       this.area = region;
       b.visit(region);
     }
-    if (this.sky && this.offset >= 0.135) this.burst(time);
+    if (this.sky && this.offset >= 0.135)
+      this.fireworks?.update(
+        time,
+        this.cameras.main,
+        b.reduced,
+        b.blocked && !this.sequence ? undefined : b.sound,
+      );
     if (this.sequence || b.blocked) {
       body.stop();
       if (!this.sequence) this.couple.animate();
@@ -314,6 +283,7 @@ export class Village extends Phaser.Scene {
     }
     if (this.sky && y > -29) {
       this.sky = false;
+      this.fireworks?.stop();
       b.finale(false);
       this.tweens.add({
         targets: this,
