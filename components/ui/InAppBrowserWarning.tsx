@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+
+// The user agent stays constant for the lifetime of the document.
+const subscribe = () => () => {};
+const getUserAgent = () => navigator.userAgent || navigator.vendor;
 
 export default function InAppBrowserWarning() {
-  const [show, setShow] = useState(false);
+  const pathname = usePathname();
+  const ua = useSyncExternalStore(subscribe, getUserAgent, () => "");
+  const isInstagram = /Instagram/i.test(ua);
+  const isFacebook = /FBAN|FBAV/.test(ua);
 
-  useEffect(() => {
-    const ua = navigator.userAgent || navigator.vendor;
-
-    const isInstagram = ua.includes("Instagram");
-    const isFB = ua.includes("FBAN") || ua.includes("FBAV");
-
-    if (isInstagram || isFB) {
-      setShow(true);
-    }
-  }, []);
-
-  if (!show) return null;
+  if (!isInstagram && !isFacebook) return null;
+  if (isInstagram && (pathname === "/" || pathname.startsWith("/v/"))) {
+    return null;
+  }
 
   const openInBrowser = () => {
     const url = window.location.href;
@@ -37,7 +37,7 @@ export default function InAppBrowserWarning() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 h-[70vh] bg-black text-white p-4 text-center">
       <p className="text-sm mb-3 pt-6">
-        Please open in Chrome/Safari for full experience.
+        Please open in Chrome or other browser for full experience.
       </p>
       <p className="text-xs mt-2 text-neutral-400 text-center"> Instagram opens links inside its own browser which can prevent
   your purchased page from saving correctly and some animations may not load.
