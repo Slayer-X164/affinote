@@ -505,6 +505,7 @@ test("checkout, recovery and payment isolation", async (t) => {
       });
       global.fetch = async (req) => {
         const url = new URL(req.url);
+        assert.equal(req.redirect, "manual");
         assert.equal(
           url.hostname,
           "a".repeat(32) + ".r2.cloudflarestorage.com",
@@ -525,6 +526,7 @@ test("checkout, recovery and payment isolation", async (t) => {
         }
         if (!obj) return new Response(null, { status: 404 });
         return new Response(req.method === "HEAD" ? null : obj.body, {
+          status: obj.status,
           headers: obj.headers,
         });
       };
@@ -566,6 +568,15 @@ test("checkout, recovery and payment isolation", async (t) => {
       const input = structuredClone(seed());
       input.data.memories[0].photo = grant.ref;
       assert.equal((await call(save.POST, input)).status, 400);
+      objects.set(new URL(grant.upload).pathname, {
+        status: 307,
+        headers: { location: "https://other.example.org/" },
+      });
+      for (const submit of [save.POST, create]) {
+        const redirected = await call(submit, input);
+        assert.equal(redirected.status, 503);
+        assert.match((await redirected.json()).error, /photo storage/);
+      }
       stage(grant.upload);
       token = bob;
       assert.equal((await call(save.POST, input)).status, 422);

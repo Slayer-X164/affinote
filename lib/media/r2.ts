@@ -52,7 +52,8 @@ function bucket() {
       const response = await client.fetch(base + key, {
         ...init,
         cache: "no-store",
-        redirect: "error",
+        // Reject redirects below without forwarding the signed request.
+        redirect: "manual",
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok && response.status !== 404 && response.status !== 412) {
