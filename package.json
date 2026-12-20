@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build",
+    "next-build": "next build",
     "start": "next start",
     "lint": "eslint",
     "db:pull": "drizzle-kit pull --config=drizzle.pull.config.ts",
@@ -47,7 +48,8 @@
     "sass": "^1.97.2",
     "server-only": "^0.0.1",
     "uuid": "^13.0.0",
-    "zod": "^4.1.13"
+    "zod": "^4.1.13",
+    "typescript": "^5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -64,7 +66,6 @@
     "eslint-config-next": "16.0.4",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5",
     "wrangler": "^4.70.0"
   }
 }
