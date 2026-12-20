@@ -7,24 +7,6 @@ compatibility_flags = ["nodejs_compat"]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-[observability.logs]
-enabled = true
-invocation_logs = true
-
-
-[vars]
-CHECKOUT_DELIVERY_EMAILS = "true"
-CHECKOUT_PAUSED = "false"
-NEXT_PUBLIC_BASE_URL = "https://affinote.site"
-NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "public_1Ug4jorZcmBKqHpQMxThTnuTk/g="
-NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/Affinote"
-NEXT_PUBLIC_RAZORPAY_KEY_ID = "rzp_live_T5wg2WAsMoWR8e"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z0mnFy5358BLPHB6reCGuQ_32C3ZAGY"
-NEXT_PUBLIC_SUPABASE_URL = "https://xintkxmapmmnljnuhwiw.supabase.co"
-NODE_ENV = "production"
-OIDC_ISSUER_URL = "https://accounts.google.com"
-
-
 # ...
 [observability]
 enabled = false
@@ -45,3 +27,18 @@ persist = true
 [observability.issue_detection]
 enabled = true
 # ...
+
+[vars]
+CHECKOUT_DELIVERY_EMAILS = "true"
+CHECKOUT_PAUSED = "false"
+NEXT_PUBLIC_BASE_URL = "https://affinote.site"
+NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "public_1Ug4jorZcmBKqHpQMxThTnuTk/g="
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/Affinote"
+NEXT_PUBLIC_RAZORPAY_KEY_ID = "rzp_live_T5wg2WAsMoWR8e"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z0mnFy5358BLPHB6reCGuQ_32C3ZAGY"
+NEXT_PUBLIC_SUPABASE_URL = "https://xintkxmapmmnljnuhwiw.supabase.co"
+NODE_ENV = "production"
+OIDC_ISSUER_URL = "https://accounts.google.com"
+
+
+
