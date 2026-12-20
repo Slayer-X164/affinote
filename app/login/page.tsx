@@ -4,12 +4,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
-import { getSessionUser, sessionCookie } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign in",
   robots: { index: false, follow: false },
 };
+
+const sessionCookie = "session_id";
 
 export default async function Login({
   searchParams,
@@ -17,7 +18,16 @@ export default async function Login({
   searchParams: Promise<{ error?: string }>;
 }) {
   const token = (await cookies()).get(sessionCookie)?.value;
-  if (await getSessionUser(token)) redirect("/dashboard");
+  if (token && /^[\w-]{43}$/.test(token)) {
+    try {
+      const { getSessionUser } = await import("@/lib/auth/session");
+      if (await getSessionUser(token)) redirect("/dashboard");
+    } catch (error) {
+      // Keep the sign-in page available if a stale session or a temporary
+      // database outage prevents the existing session from being checked.
+      console.error("login_session_check_failed", error);
+    }
+  }
 
   const { error } = await searchParams;
 
