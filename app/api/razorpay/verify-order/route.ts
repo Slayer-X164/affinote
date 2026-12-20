@@ -1,53 +1,45 @@
-export const runtime = "nodejs";
+import { z } from "zod";
+import {
+  api,
+  buyer,
+  ownedGift,
+  RequestError,
+  uuid,
+} from "@/lib/checkout/access";
+import {
+  orderId,
+  paymentId,
+  validSignature,
+  razorpay,
+  parseProvider,
+  payment,
+} from "@/lib/checkout/provider";
+import { confirmCapture } from "@/lib/checkout/payments";
 
-import { sendTemplateEmail } from "@/lib/sendLinkViaEmail";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { createHmac } from "node:crypto";
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-const supabaseAdmin = getSupabaseAdmin();
-    const {
-      instanceID,
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-    } = body;
-
-    const data = razorpay_order_id + "|" + razorpay_payment_id;
-
-    const expectedSignature = createHmac(
-      "sha256",
-      process.env.RAZORPAY_KEY_SECRET!
+export const POST = api(async (req) => {
+  const user = await buyer();
+  const body = z
+    .object({
+      instanceID: uuid,
+      razorpay_order_id: orderId,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: z.string(),
+    })
+    .parse(await req.json());
+  const gift = await ownedGift(user.id, body.instanceID);
+  const id = body.razorpay_payment_id;
+  if (
+    !gift.orderId ||
+    gift.orderId !== body.razorpay_order_id ||
+    !validSignature(
+      gift.orderId + "|" + id,
+      body.razorpay_signature,
+      process.env.RAZORPAY_KEY_SECRET,
     )
-      .update(data)
-      .digest("hex");
-
-    if (expectedSignature !== razorpay_signature) {
-      console.log("Signature mismatch");
-      throw new Error("missing email or instanceID");
-
-    }
-
-    const {data: updatedData, error } = await supabaseAdmin
-      .from("template_instance")
-      .update({ paid: true,payment_id: razorpay_payment_id})
-      .eq("id", instanceID)
-      .eq("paid",false)
-      .select("id,email")
-      .single();
-
-    if (error) {
-      console.log("Supabase update error:", error);
-      return Response.json({ success: false }, { status: 500 });
-    }
-
-    console.log("Payment verified & Supabase updated!");
-
-    return Response.json({ success: true });
-  } catch (error) {
-    console.log("Verify Error:", error);
-    return Response.json({ success: false }, { status: 500 });
-  }
-}
+  )
+    throw new RequestError(400, "Invalid payment confirmation.");
+  const p = parseProvider(payment, await razorpay("payments/" + id));
+  if (p.id !== id || p.order_id !== gift.orderId)
+    throw new RequestError(409, "Payment does not match this order.");
+  return confirmCapture(p, "checkout:" + id, gift.id);
+});

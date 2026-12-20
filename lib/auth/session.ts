@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { withDb } from "@/db";
 import { authIdentities, sessions, users } from "@/db/schema";
+import { linkGooglePurchases } from "@/lib/account-gifts";
 
 export const sessionCookie = "session_id";
 const sessionLifetimeMs = 30 * 24 * 60 * 60 * 1000;
@@ -12,6 +13,7 @@ type LoginProfile = {
   provider: string;
   providerUserId: string;
   email: string;
+  hostedDomain?: string;
   name?: string;
   avatar?: string;
 };
@@ -26,7 +28,12 @@ export async function getSessionUser(token?: string) {
 
   return withDb(async (db) => {
     const [user] = await db
-      .select({ id: users.id, name: users.name, email: users.email })
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        avatar: users.avatar,
+      })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))
       .where(
@@ -42,11 +49,13 @@ export async function getSessionUser(token?: string) {
 
 export async function revokeSession(token?: string) {
   if (!token) return;
-  await withDb((db) => db.delete(sessions).where(eq(sessions.id, sessionId(token))));
+  await withDb((db) =>
+    db.delete(sessions).where(eq(sessions.id, sessionId(token))),
+  );
 }
 
 export async function createLoginSession(
-  { provider, providerUserId, ...profile }: LoginProfile,
+  { provider, providerUserId, hostedDomain, ...profile }: LoginProfile,
   previousToken?: string,
 ) {
   const token = randomBytes(32).toString("base64url");
@@ -60,9 +69,16 @@ export async function createLoginSession(
         sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`,
       );
 
+      // Keep the exact Google-authoritative address for late captures and
+      // retries. Clear it when the provider no longer asserts authority.
+      const recoveryEmail =
+        provider === "google" &&
+        (profile.email.endsWith("@gmail.com") || hostedDomain)
+          ? profile.email.trim().toLowerCase()
+          : null;
       const [identity] = await tx
         .update(authIdentities)
-        .set({ lastLoginAt: sql`now()` })
+        .set({ lastLoginAt: sql`now()`, recoveryEmail })
         .where(
           and(
             eq(authIdentities.provider, provider),
@@ -91,12 +107,26 @@ export async function createLoginSession(
           provider,
           providerUserId,
           userId,
+          recoveryEmail,
           lastLoginAt: sql`now()`,
         });
       }
 
+      if (provider === "google") {
+        // A recovery error must not prevent authentication. The nested
+        // transaction rolls back only the claim, leaving it eligible for retry.
+        try {
+          await tx.transaction((savepoint) =>
+            linkGooglePurchases(savepoint, userId, profile.email),
+          );
+        } catch {
+          console.error("purchase_recovery_deferred");
+        }
+      }
       if (previousToken) {
-        await tx.delete(sessions).where(eq(sessions.id, sessionId(previousToken)));
+        await tx
+          .delete(sessions)
+          .where(eq(sessions.id, sessionId(previousToken)));
       }
       await tx.insert(sessions).values({
         id: sessionId(token),

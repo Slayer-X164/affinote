@@ -1,56 +1,95 @@
-import { configSchema, slug } from "@/components/templates/christmas-together/schema";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { Templates } from "@/data/template";
-import { createInstanceLimiter } from "@/lib/ratelimit";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { withDb } from "@/db";
+import { giftDrafts, templateInstance as gifts } from "@/db/schema";
+import {
+  api,
+  buyer,
+  optionalBuyer,
+  uuid,
+  RequestError,
+  requireCheckout,
+} from "@/lib/checkout/access";
+import { giftData, templateFor } from "@/lib/checkout/gift-data";
+import { allowCheckout, createInstanceLimiter } from "@/lib/ratelimit";
 
-
-export const POST = async (req: Request) => {
-
-  // rate limit
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown"
-  console.log("ip:",ip);
-
-  const { success: rateLimitSucces } = await createInstanceLimiter.limit(ip)
-
-  if (!rateLimitSucces) {
-    return Response.json({
-      error: "Too many requests! , try again in a minute"
-    }, {
-      status: 429
+export const POST = api(async (req) => {
+  const body = z
+    .object({
+      template_id: z.string(),
+      data: z.unknown(),
+      checkoutKey: uuid,
+      draftId: uuid.optional(),
     })
-  }
-
-  const body = await req.json();
-  const { template_id, data, visitor_id, email } = body;
-  const supabaseAdmin = getSupabaseAdmin();
-  const currentTemplate = Templates.find((t) => t.id === template_id);
-  if (!currentTemplate) {
-    return Response.json({ error: "Template not found" }, { status: 404 });
-  }
-  let instanceData = data;
-  if (template_id === slug) {
-    const result = configSchema.safeParse(data);
-    if (!result.success || !z.email().safeParse(email).success) {
-      return Response.json({ error: "Check your gift details and email." }, { status: 400 });
-    }
-    instanceData = result.data;
-  }
-  const { data: inserted, error } = await supabaseAdmin
-    .from("template_instance")
-    .insert({
-      template_id: template_id,
-      data: instanceData,
-      paid: currentTemplate.isFree ? true : false,
-      visitor_id,
-      email
-    })
-    .select("id, template_id")
-    .single();
-
-  if (error) {
-    return Response.json({ error }, { status: 500 });
-  }
-
-  return Response.json({ id: inserted.id, template_id: inserted.template_id });
-};
+    .parse(await req.json());
+  const template = templateFor(body.template_id);
+  const account = template.isFree ? await optionalBuyer() : await buyer();
+  const user = template.isFree ? null : account;
+  if (user) requireCheckout();
+  if (!(await allowCheckout(req, createInstanceLimiter, user?.id)))
+    throw new RequestError(429, "Please wait a minute and try again.");
+  // Free gifts are complete immediately. Paid gifts stay in R2 staging until
+  // the payment capture is accepted by the server.
+  const data = await giftData(
+    template,
+    body.data,
+    account?.id,
+    false,
+    template.isFree,
+  );
+  return withDb((db) =>
+    db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(gifts)
+        .values({
+          // Delivery during rollout uses only the authenticated address.
+          email:
+            process.env.CHECKOUT_DELIVERY_EMAILS === "false"
+              ? null
+              : (user?.email ?? null),
+          templateId: template.id,
+          data,
+          userId: user?.id ?? null,
+          paid: template.isFree,
+          checkoutKey: body.checkoutKey,
+        })
+        .onConflictDoNothing({ target: [gifts.userId, gifts.checkoutKey] })
+        .returning({ id: gifts.id });
+      if (!created) {
+        if (!user) throw new RequestError(409, "Please try again.");
+        const [previous] = await tx
+          .select({ id: gifts.id })
+          .from(gifts)
+          .where(
+            and(
+              eq(gifts.userId, user.id),
+              eq(gifts.checkoutKey, body.checkoutKey),
+              eq(gifts.templateId, template.id),
+              eq(gifts.data, data),
+            ),
+          );
+        if (!previous)
+          throw new RequestError(
+            409,
+            "This checkout has changed. Return to My Gifts.",
+          );
+        return { id: previous.id, template_id: template.id };
+      }
+      if (body.draftId && user) {
+        const [removed] = await tx
+          .delete(giftDrafts)
+          .where(
+            and(
+              eq(giftDrafts.id, body.draftId),
+              eq(giftDrafts.userId, user.id),
+              eq(giftDrafts.templateId, template.id),
+            ),
+          )
+          .returning({ id: giftDrafts.id });
+        if (!removed)
+          throw new RequestError(404, "Draft unavailable. Check My Gifts.");
+      }
+      return { id: created.id, template_id: template.id };
+    }),
+  );
+});

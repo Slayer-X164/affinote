@@ -13,7 +13,6 @@ invocation_logs = true
 
 [vars]
 NEXT_PUBLIC_BASE_URL = "https://affinote.site"
-NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "public_1Ug4jorZcmBKqHpQMxThTnuTk/g="
 NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/Affinote"
 NEXT_PUBLIC_RAZORPAY_KEY_ID = "rzp_live_T5wg2WAsMoWR8e"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z0mnFy5358BLPHB6reCGuQ_32C3ZAGY"

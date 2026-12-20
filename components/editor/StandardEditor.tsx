@@ -3,12 +3,13 @@
 import { useState } from "react";
 import PhotoField from "./PhotoField";
 import toast from "react-hot-toast";
-import { uploadImages } from "@/lib/uploadImages";
+import { useLocalPhotos } from "@/lib/uploadImages";
 import FieldGroup, { inputClasses, labelClasses } from "./FieldGroup";
 import EditorLayout from "./EditorLayout";
 import { groupFields, labelFor, type Template } from "./fields";
 
 export default function StandardEditor({ template }: { template: Template }) {
+  const { prepare } = useLocalPhotos();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [uploads, setUploads] = useState<Record<string, boolean>>({});
 
@@ -19,9 +20,9 @@ export default function StandardEditor({ template }: { template: Template }) {
   async function upload(name: string, file: File) {
     setUploads((last) => ({ ...last, [name]: true }));
     try {
-      update(name, await uploadImages(file, "temp", name, 0));
+      update(name, await prepare(file));
     } catch {
-      toast.error("Couldn’t upload this photo. Please try again.");
+      toast.error("Couldn’t prepare this photo. Try a smaller image.");
     } finally {
       setUploads((last) => ({ ...last, [name]: false }));
     }
@@ -29,6 +30,7 @@ export default function StandardEditor({ template }: { template: Template }) {
 
   return (
     <EditorLayout
+      restoreDraft={(data) => setDraft(data as Record<string, string>)}
       template={template}
       draft={draft}
       uploading={Object.values(uploads).some(Boolean)}

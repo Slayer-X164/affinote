@@ -2,7 +2,7 @@
 
 Play the sample at `/christmas-together`. Create a gift at `/edit/christmas-together`. The existing checkout stores the configuration in `template_instance.data` and serves paid gifts at `/v/[id]`. Each Supabase environment needs a matching paid `templates` row for `christmas-together` with a price of ₹99.
 
-The editor accepts 1–16 memories and 1–8 presents. Their order determines the board and box locations. The three sample postcards are original pixel artwork. The game loads ImageKit thumbnails into separate canvas textures and loads the saved photo URL in the viewer. No photo is written back during play.
+The editor accepts 1–16 memories and 1–8 presents. Their order determines the board and box locations. The three sample postcards are original pixel artwork. The game loads R2 thumbnails for new uploads and ImageKit transformations for legacy photos into separate canvas textures, then loads the saved photo URL in the viewer. No photo is written back during play.
 
 ## Controls and progress
 

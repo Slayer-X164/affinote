@@ -26,9 +26,31 @@
 
 # cloudflare local files
 .wrangler
+.dev.vars
+.dev.vars.*
+
+# local tool state and credentials
+/.agents/
+/.codex/
+/.aws/
 
 # production
 /build
+
+# environment files and local overrides
+.env
+.env.*
+!.env.example
+
+# local database exports and scratch SQL
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+!db/sql/
+!db/sql/*.sql
 
 # misc
 .DS_Store
@@ -39,8 +61,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-.env
 
 # vercel
 .vercel

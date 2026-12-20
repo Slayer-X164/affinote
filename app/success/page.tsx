@@ -1,16 +1,6 @@
-"use client";
-
-
-import { Suspense } from "react";
+import { checkoutPage, type CheckoutPageProps } from "@/lib/checkout/page";
 import Success from "./component/Success";
-import ButtonLoder from "@/components/ui/ButtonLoder";
-
-export default function SuccessPage() {
-
-
-  return (
-   <Suspense fallback={<div className="w-screen min-h-screen flex items-center justify-center"><ButtonLoder/></div>}>
-    <Success/>
-   </Suspense>
-  );
+export default async function SuccessPage(props: CheckoutPageProps) {
+  const gift = await checkoutPage(props, "success");
+  return <Success key={gift.id} instance={gift.id} initiallyPaid={gift.paid} />;
 }

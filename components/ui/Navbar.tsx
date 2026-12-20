@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getVisitorId } from "@/lib/visitor";
 import Brand from "./Brand";
 import AccountButton from "./AccountButton";
 
-type SavedLink = { id: string; template_id: string };
-
-export default function Navbar({ showAccount = false }: { showAccount?: boolean }) {
-  const [menu, setMenu] = useState<"contact" | "links" | null>(null);
+export default function Navbar({
+  showAccount = false,
+  children,
+}: {
+  showAccount?: boolean;
+  children?: ReactNode;
+}) {
+  const [menu, setMenu] = useState<"contact" | null>(null);
   const nav = useRef<HTMLDivElement>(null);
-  const [links, setLinks] = useState<SavedLink[]>([]);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [visitor, setVisitor] = useState<string | null>(null);
-
   useEffect(() => {
     function outside(event: PointerEvent) {
       if (!nav.current?.contains(event.target as Node)) setMenu(null);
@@ -31,32 +30,16 @@ export default function Navbar({ showAccount = false }: { showAccount?: boolean 
     };
   }, []);
 
-  async function toggleLinks() {
-    if (menu === "links") return setMenu(null);
-    setMenu("links");
-    if (links.length || status === "loading") return;
-    setStatus("loading");
-    try {
-      const id = getVisitorId();
-      setVisitor(id);
-      const res = await fetch(`/api/history?visitor_id=${id}`);
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      if (!Array.isArray(data)) throw new Error();
-      setLinks(data);
-      setStatus("idle");
-    } catch {
-      setStatus("error");
-    }
-  }
-
   return (
     <header className="relative z-5 border-b border-[#f5ccd7] px-[3%] font-(family-name:--font-geist-sans) max-[701px]:px-[4%]">
       <div
         ref={nav}
-        className="relative mx-auto flex h-[67px] max-w-[1200px] items-center justify-between max-[701px]:h-[60px]"
+        className="relative mx-auto flex max-w-[1200px] flex-wrap items-center justify-between"
       >
-        <Brand />
+        <div className="flex h-[67px] items-center max-[701px]:h-[60px]">
+          <Brand />
+        </div>
+        {children}
         <div className="flex items-center gap-3 max-[701px]:gap-[7px]">
           {showAccount && <AccountButton />}
           <button
@@ -67,34 +50,6 @@ export default function Navbar({ showAccount = false }: { showAccount?: boolean 
             Contact
           </button>
         </div>
-        {menu === "links" && (
-          <div
-            className="absolute top-[calc(100%-4px)] right-0 max-h-[55dvh] max-w-[min(340px,100%)] overflow-auto rounded-2xl border border-[#f5ccd7] bg-white p-2.5 text-[14px] wrap-anywhere shadow-[0_10px_35px_#7625421a] [&_small]:block [&_small]:text-[#684f5b] [&_small]:normal-case [&>*]:p-2.5 [&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:rounded-[9px] [&_a]:font-[550] [&_a]:capitalize [&_a:hover]:bg-[#fff7f8]"
-            aria-live="polite"
-          >
-            {visitor && <small>Visitor ID · {visitor}</small>}
-            {status === "loading" && <p>Loading links…</p>}
-            {status === "error" && (
-              <p>Couldn’t load your links. Please try again.</p>
-            )}
-            {status === "idle" && !links.length && (
-              <p>No purchases on this device yet.</p>
-            )}
-            {links.map((item) => (
-              <a
-                key={item.id}
-                href={`/v/${item.id}`}
-                target="_blank"
-                rel="noopener"
-              >
-                <span>
-                  {item.template_id.replaceAll("-", " ")}
-                  <small>https://affinote.site/v/{item.id}</small>
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
         {menu === "contact" && (
           <div className="absolute top-[calc(100%-4px)] right-0 max-h-[55dvh] max-w-[min(340px,100%)] overflow-auto rounded-2xl border border-[#f5ccd7] bg-white p-2.5 text-[14px] wrap-anywhere shadow-[0_10px_35px_#7625421a] [&_small]:block [&_small]:text-[#684f5b] [&_small]:normal-case [&>*]:p-2.5 [&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:rounded-[9px] [&_a]:font-[550] [&_a]:capitalize [&_a:hover]:bg-[#fff7f8]">
             <a

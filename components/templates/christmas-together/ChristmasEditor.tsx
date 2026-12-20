@@ -6,7 +6,7 @@ import FieldGroup, {
   labelClasses,
 } from "@/components/editor/FieldGroup";
 import PhotoField from "@/components/editor/PhotoField";
-import { uploadImages } from "@/lib/uploadImages";
+import { useLocalPhotos } from "@/lib/uploadImages";
 import toast from "react-hot-toast";
 import EditorLayout from "@/components/editor/EditorLayout";
 import type { Template } from "@/components/editor/fields";
@@ -69,6 +69,7 @@ function Choice<T extends string>({
   );
 }
 export default function ChristmasEditor({ template }: { template: Template }) {
+  const { prepare } = useLocalPhotos();
   const [draft, setDraft] = useState<Config>(defaults);
   const [uploading, setUploading] = useState("");
   function patch(update: Partial<Config>) {
@@ -77,7 +78,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
   async function upload(i: number, file: File) {
     setUploading("memories" + i);
     try {
-      const photo = await uploadImages(file, "temp", "christmas-memories", i);
+      const photo = await prepare(file);
       setDraft((prev) => ({
         ...prev,
         memories: prev.memories.map((entry, j) =>
@@ -85,9 +86,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
         ),
       }));
     } catch {
-      toast.error(
-        "Upload failed. Try a smaller image or wait a minute before uploading again.",
-      );
+      toast.error("Couldn’t prepare this photo. Try a smaller image.");
     } finally {
       setUploading("");
     }
@@ -110,7 +109,12 @@ export default function ChristmasEditor({ template }: { template: Template }) {
     patch({ memories: next });
   }
   return (
-    <EditorLayout template={template} draft={draft} uploading={!!uploading}>
+    <EditorLayout
+      restoreDraft={(data) => setDraft(data as Config)}
+      template={template}
+      draft={draft}
+      uploading={!!uploading}
+    >
       <FieldGroup
         open
         fields="sender recipient title welcome"
@@ -144,7 +148,8 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           onChange={(welcome) => patch({ welcome })}
         />
         <p className="mt-2.5 text-[13px] leading-[1.55] text-[#795664] first-of-type:group-has-[summary+p]:mt-0">
-          Use [recipientName] or [senderName] in any message to include the set names automatically, like [recipientName] will become Sarah.
+          Use [recipientName] or [senderName] in any message to include the set
+          names automatically, like [recipientName] will become Sarah.
         </p>
       </FieldGroup>
       <FieldGroup fields="first second" title="Your characters">
@@ -183,11 +188,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           );
         })}
       </FieldGroup>
-      <FieldGroup
-        fields="memories"
-        title="Memory Lane"
-        count={memories.length}
-      >
+      <FieldGroup fields="memories" title="Memory Lane" count={memories.length}>
         <p className="mt-2.5 text-[13px] leading-[1.55] text-[#795664] first-of-type:group-has-[summary+p]:mt-0">
           Replace the illustrated postcards with your own photos.
         </p>
@@ -321,7 +322,11 @@ export default function ChristmasEditor({ template }: { template: Template }) {
                         checked={item.smallGift === choice}
                         onChange={() => update({ smallGift: choice })}
                       />
-                      {choice ? <GiftArt item={choice} className="size-9" /> : "None"}
+                      {choice ? (
+                        <GiftArt item={choice} className="size-9" />
+                      ) : (
+                        "None"
+                      )}
                     </label>
                   ))}
                 </div>
@@ -349,10 +354,7 @@ export default function ChristmasEditor({ template }: { template: Template }) {
           disabled={gifts.length >= 8}
           onClick={() =>
             patch({
-              gifts: [
-                ...gifts,
-                { title: "", message: "", wrap: "red" },
-              ],
+              gifts: [...gifts, { title: "", message: "", wrap: "red" }],
             })
           }
         >

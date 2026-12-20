@@ -1,12 +1,17 @@
-import { Suspense } from "react";
-import PaymentWrapper from "./components/Payment";
-import ButtonLoder from "@/components/ui/ButtonLoder";
+import { redirect } from "next/navigation";
+import { checkoutPage, type CheckoutPageProps } from "@/lib/checkout/page";
+import Payment from "./components/Payment";
 
-export default function Page() {
-  
+export default async function Page(props: CheckoutPageProps) {
+  const gift = await checkoutPage(props, "payment");
+  if (gift.paid) redirect(`/success?instance=${gift.id}`);
+  if (!gift.price || gift.price <= 0)
+    return <p>This gift is currently unavailable for purchase.</p>;
   return (
-    <Suspense fallback={<div className="w-screen min-h-screen flex items-center justify-center"><ButtonLoder/></div>}>
-      <PaymentWrapper />
-    </Suspense>
+    <Payment
+      instanceID={gift.id}
+      templateId={gift.templateId}
+      amount={gift.price}
+    />
   );
 }

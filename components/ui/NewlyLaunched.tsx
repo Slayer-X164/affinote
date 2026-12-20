@@ -24,7 +24,7 @@ export default function NewlyLaunched() {
           href="/#explore"
           className="flex items-center gap-[.44em] text-[clamp(14px,1.85cqw,23px)] font-semibold tracking-tight text-[#b63964] hover:underline max-[701px]:text-[clamp(11px,3.4cqw,15px)]"
         >
-          Explore templates <ArrowRight aria-hidden className="size-[1.25em]" />
+          Explore Gifts <ArrowRight aria-hidden className="size-[1.25em]" />
         </Link>
       </div>
       <div className="grid grid-cols-[57.5%_1fr] bg-white overflow-hidden rounded-[clamp(16px,1.9cqw,24px)] border border-[#efb7c8] max-[701px]:grid-cols-1">

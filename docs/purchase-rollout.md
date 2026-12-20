@@ -1,6 +1,8 @@
 # Affinote purchase and delivery rollout
 
-**Status** — Proposed implementation plan, 20 December 2026. No production changes or capacity claims.
+**Status as of 20 December 2026** — Checkout and payment reliability are implemented locally. The [release checklist](../db/README.md#checkout-cutover) covers the SQL, server settings, webhook and scheduled Worker. The owner and checkout schema migrations have been applied to the configured Supabase database. Do not reapply `checkout.sql`. The current recipient page still needs anonymous access to published gift content. After deploying the server-side reader and draining old writers, run [finalize-checkout.sql](../db/sql/finalize-checkout.sql) before starting the scheduled Worker. Real-provider staging checks and application deployment remain pending.
+
+Guests edit locally, then sign in to save or pay. New delivery jobs use the verified Google address while delivery remains enabled. Set `CHECKOUT_DELIVERY_EMAILS=false` after the recovery and sharing checks pass. Existing jobs and contact mail continue independently. New uploads use private R2 after [bucket configuration](../cloudflare/photos/README.md). Existing ImageKit addresses remain unchanged. WhatsApp and QR sharing, the public cache rollout and load tests are deferred.
 
 Start with Google sign-in and server-side sessions. Use the authenticated account to secure checkout, drafts and purchase history before changing payment processing. Then migrate uploads, add sharing, optimize database access and test the complete flow.
 
@@ -34,9 +36,9 @@ Start with Google sign-in and server-side sessions. Use the authenticated accoun
 
 ### 1b. Bind purchases to accounts and enforce access
 
-- Inspect and import the existing `template_instance` definition before generating the owner migration. Extend the Drizzle table filter and split schema. Add a nullable `owner_id` referencing `users.id` and explicitly identify pre-login guest orders at cutover. Preserve existing links and in-flight orders.
+- Inspect and import the existing `template_instance` definition before generating the owner migration. Extend the Drizzle table filter and split schema. Add a nullable `user_id` referencing `users.id` and explicitly identify pre-login guest orders at cutover. Preserve existing links and in-flight orders.
 - Preserve anonymous drafts and image blobs in IndexedDB across the redirect. Handle unavailable storage before redirecting. Save signed-in drafts separately from immutable purchased snapshots. Offer resume and discard. Keep typing local and sync changed drafts on explicit save or checkout.
-- Move paid-template photo selection to local previews before enforcing upload authentication. Continue using ImageKit for authorized uploads until phase 3. Make **Continue to payment** resume the saved draft after Google sign-in and handle cancellation without creating an order.
+- Move paid-template photo selection to local previews before enforcing upload authentication. Use the R2 grant endpoint for new uploads. Make **Continue to payment** resume the saved draft after Google sign-in and handle cancellation without creating an order.
 - Enforce [authorization on every request](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) in [route handlers and the data access layer](https://nextjs.org/docs/app/guides/authentication). Scope private reads and writes by the session's user ID, including privileged database calls. Review RLS and direct database API grants. Never trust an owner ID, email or visitor ID supplied by the browser.
 
 | Route or action | Server access rule |
@@ -47,7 +49,7 @@ Start with Google sign-in and server-side sessions. Use the authenticated accoun
 | `/api/razorpay/create-order`, `/api/razorpay/verify-order`, `/api/payment-status` | Require the session owner of the specific instance. Validate the order association during verification. |
 | `/api/razorpay-webhook` | Verify Razorpay's signature on the raw body, independently of browser sessions. Continue processing orders opened before login was required. |
 | `/api/history`, private drafts and My Gifts | Return only the current user's records. Replace the visitor ID lookup with paginated owner history. |
-| `/api/imagekit/upload`, `/api/imagekit-auth` and future R2 upload grants | Disable unused signing routes. Scope uploads to an authenticated owner or a restricted free-template guest grant. Validate files and limit requests. |
+| `/api/imagekit/upload`, `/api/imagekit-auth` and `/api/photos` | Disable unused signing routes. Scope uploads to an authenticated owner or a restricted free-template guest grant. Validate files and limit requests. |
 | `/v/[id]` and published media | Allow signed-out recipients with a valid published link. Expose only the gift content, keeping account, draft and payment details private. |
 | `/api/get-price`, `/api/paid-users`, `/api/contact` | Keep public with input validation and rate limits. Return public pricing or aggregate data only. |
 
@@ -82,9 +84,11 @@ Keep the phase 1 ownership checks in place. Update the Razorpay routes, payment 
 
 ## 3. Move new customer photos to private R2
 
+**Implemented locally.** Configure the private bucket, server credentials, CORS and staging lifecycle before release. Only the staged copies expire automatically. Permanent files remain in place until their references have been reconciled. The upload and signing endpoints for ImageKit return HTTP 410. No database migration is needed for this phase.
+
 - Switch the shared upload helper and both editors. Reuse the local previews from phase 1b, WebP compression and the existing two-photo Christmas limit. Upload on checkout or explicit cloud save. Preserve guest free-template uploads with narrowly scoped guest authorization.
 - Issue short-lived, single-object [presigned PUT URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) for random staging keys. Restrict [CORS](https://developers.cloudflare.com/r2/buckets/cors/) to required origins and methods. Rate-limit grants and verify ownership, actual file type, size and dimensions before accepting an upload.
-- Promote verified files to immutable keys before checkout. Persist object references. Serve photos and thumbnails through an authorized media endpoint for owners or valid published gifts. Keep expiring credentials out of stored templates and QR codes.
+- Promote verified files to immutable keys when a draft is explicitly saved. For paid checkout, validate the staged upload and promote it only after the server accepts the payment capture. Persist object references. Serve photos and thumbnails through an authorized media endpoint for owners or valid published gifts. Keep expiring credentials out of stored templates and QR codes.
 - Update the Christmas schema, village thumbnails, photo viewer and standard template renderers. Apply ImageKit transformations only to legacy ImageKit sources. Generate R2 thumbnails locally. Leave existing ImageKit URLs and static catalog assets intact.
 - Expire abandoned staging uploads. Reconcile references before deleting unclaimed files. Protect saved drafts, pending orders and published gifts. Disable obsolete upload and signing endpoints after older clients have drained.
 

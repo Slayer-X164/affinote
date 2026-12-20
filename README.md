@@ -2,6 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+See [private R2 photo storage](cloudflare/photos/README.md) for upload settings and [checkout setup](db/README.md) for database requirements.
+
 First, run the development server:
 
 ```bash

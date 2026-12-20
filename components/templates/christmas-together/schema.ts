@@ -15,56 +15,66 @@ const character = z.object({
   tone: z.enum(["peach", "honey", "cocoa"]),
   coat: z.enum(colors),
 });
-const text = (max: number) => z.string().trim().min(1).max(max);
+
+// Permanent, same-origin references only. Recipient parameters are added
+// after validation and are never persisted in the gift.
+export const mediaRef = z.templateLiteral(["/api/media/", z.uuidv4()]);
+
 const image = z
   .string()
   .max(2048)
   .refine(
     (value) =>
+      mediaRef.safeParse(value).success ||
       /^https:\/\/ik\.imagekit\.io\/[^\s]+$/i.test(value) ||
       /^\/christmas-together\/postcard[1-3]\.png$/.test(value),
     "Choose a photo",
   );
-export const configSchema = z.object({
-  sender: text(32),
-  recipient: text(32),
-  title: text(55),
-  welcome: text(450),
-  first: character,
-  second: character,
-  memories: z
-    .array(
-      z.object({
-        photo: image,
-        title: text(70),
-        description: text(700),
-        date: z.union([z.iso.date(), z.literal("")]),
-      }),
-    )
-    .min(1)
-    .max(16)
-    .transform((memories) => memories.slice(0, 2)),
-  bench: text(700),
-  wish: text(700),
-  gifts: z
-    .array(
-      z.object({
-        title: text(70),
-        message: text(700),
-        smallGift: z.enum(smallGifts).optional(),
-        wrap: z.enum(colors),
-      }),
-    )
-    .min(1)
-    .max(8),
-  letter: text(5000),
-  celebration: text(150),
-  signature: z.string().max(80),
-  ending: text(500),
-  music: z.boolean(),
-  snow: z.boolean(),
-  locked: z.boolean(),
-});
+function configuration(minLength: number) {
+  const text = (max: number) => z.string().trim().min(minLength).max(max);
+  return z.object({
+    sender: text(32),
+    recipient: text(32),
+    title: text(55),
+    welcome: text(450),
+    first: character,
+    second: character,
+    memories: z
+      .array(
+        z.object({
+          photo: image,
+          title: text(70),
+          description: text(700),
+          date: z.union([z.iso.date(), z.literal("")]),
+        }),
+      )
+      .min(1)
+      .max(16)
+      .transform((memories) => memories.slice(0, 2)),
+    bench: text(700),
+    wish: text(700),
+    gifts: z
+      .array(
+        z.object({
+          title: text(70),
+          message: text(700),
+          smallGift: z.enum(smallGifts).optional(),
+          wrap: z.enum(colors),
+        }),
+      )
+      .min(1)
+      .max(8),
+    letter: text(5000),
+    celebration: text(150),
+    signature: z.string().max(80),
+    ending: text(500),
+    music: z.boolean(),
+    snow: z.boolean(),
+    locked: z.boolean(),
+  });
+}
+export const draftSchema = configuration(0);
+export const configSchema = configuration(1);
 export type Config = z.infer<typeof configSchema>;
 export const defaults: Config = {
   sender: "Alex",

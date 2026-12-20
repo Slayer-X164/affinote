@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+  <defs>
+    <linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#ffe8ee"/><stop offset="1" stop-color="#ffb8b6"/></linearGradient>
+    <linearGradient id="rose" x2=".1" y2="1"><stop stop-color="#ff9099"/><stop offset="1" stop-color="#ffbec1"/></linearGradient>
+    <path id="heart" d="M0 0C-8-15-27 0 0 16 25-1 9-14 0 0" fill="url(#rose)"/>
+  </defs>
+  <path d="M0 0h160v100H0z" fill="url(#sky)"/>
+  <path d="M0 55q19-5 25 9 24-6 34 18 11-18 28-11 4-23 29-14 27-29 44-8v51H0" fill="#ffe4cc" opacity=".6"/>
+  <path d="M0 82q15-11 22 6 17-16 25 7l56-3q6-19 24-9 9-28 33-20v37H0" fill="#ff9caa" opacity=".8"/>
+  <path d="M55 100q12-15 20-6-3-13-15-21 10-1 18 9V48h3v39q9-19 18-17l-4 17q26-6 25 10 17-24 19-4 22-36 21 7" fill="#b2bc74" opacity=".7"/>
+  <use href="#heart" transform="translate(80 37) scale(1.35)"/>
+  <use href="#heart" transform="translate(33 21) rotate(-20) scale(.85)"/>
+  <use href="#heart" transform="translate(125 44) rotate(10) scale(.75)"/>
+  <use href="#heart" transform="translate(42 54) rotate(-9) scale(.55)"/>
+  <use href="#heart" transform="translate(117 24) rotate(12) scale(.35)"/>
+</svg>

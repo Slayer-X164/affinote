@@ -1,3 +1,4 @@
+import { returnPath, failedPath } from "@/lib/auth/return-path";
 import { getOidcConfig, googleCallbackUrl } from "@/lib/auth/oidc";
 import { createLoginSession, sessionCookie } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,12 +9,14 @@ const googleProfile = z.object({
   sub: z.string().min(1).max(255),
   email: z.email().max(255).toLowerCase(),
   email_verified: z.union([z.literal(true), z.literal("true")]),
+  hd: z.string().min(1).optional(),
   name: z.string().max(255).optional(),
   picture: z.url({ protocol: /^https$/ }).optional(),
 });
 
 export async function GET(request: NextRequest) {
   const cookie = request.cookies;
+  const target = returnPath(cookie.get("oidc_return")?.value);
   const storedVerifier = cookie.get("oidc_code_verifier");
   const storedState = cookie.get("oidc_state");
   const storedNonce = cookie.get("oidc_nonce");
@@ -39,13 +42,14 @@ export async function GET(request: NextRequest) {
         provider: "google",
         providerUserId: claims.sub,
         email: claims.email,
+        hostedDomain: claims.hd,
         name: claims.name,
         avatar: claims.picture,
       },
       cookie.get(sessionCookie)?.value,
     );
 
-    response = NextResponse.redirect(new URL("/", callback), 303);
+    response = NextResponse.redirect(new URL(target, callback), 303);
     response.cookies.set(sessionCookie, session.token, {
       httpOnly: true,
       secure: callback.protocol === "https:",
@@ -54,9 +58,13 @@ export async function GET(request: NextRequest) {
       expires: session.expires,
     });
   } catch {
-    response = NextResponse.redirect(new URL("/login?error=auth_failed", callback), 303);
+    response = NextResponse.redirect(
+      new URL(failedPath(target), callback),
+      303,
+    );
   }
 
+  response.cookies.delete("oidc_return");
   response.cookies.delete("oidc_code_verifier");
   response.cookies.delete("oidc_state");
   response.cookies.delete("oidc_nonce");

@@ -7,7 +7,16 @@ export default defineConfig({
   schema: "./db/schema/index.ts",
   out: "./db/migrations",
   schemaFilter: ["public"],
-  tablesFilter: ["users", "auth_identities", "sessions"],
+  tablesFilter: [
+    "users",
+    "auth_identities",
+    "sessions",
+    "template_instance",
+    "gift_drafts",
+    "payment_attempts",
+    "capture_events",
+    "delivery_jobs",
+  ],
   dbCredentials: process.env.DATABASE_URL ? { url: databaseUrl() } : undefined,
   strict: true,
 });

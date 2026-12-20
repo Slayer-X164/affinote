@@ -1,59 +1,33 @@
 import { Resend } from "resend";
-import { NextResponse } from "next/server";
-import { contactLimiter } from "@/lib/ratelimit";
+import { z } from "zod";
+import { api, RequestError } from "@/lib/checkout/access";
+import { clientIp, contactLimiter } from "@/lib/ratelimit";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export async function POST(req: Request) {
-
-  try {
-    // rate limit
-    const ip = req.headers.get("x-forwarded-for") ?? "unknown"
-    console.log("ip:", ip);
-
-    const { success: rateLimitSucces } = await contactLimiter.limit(ip)
-
-    if (!rateLimitSucces) {
-      return Response.json({
-        error: "Too many requests! , try again in a minute"
-      }, {
-        status: 429
-      })
-    }
-
-    const { name, email, message } = await req.json();
-
-
-    if (!email || !message) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
-
-    const result = await resend.emails.send({
-      from: "Affinote <contact@affinote.site>",
-      to: process.env.CONTACT_TO_EMAIL!,
-      replyTo: email,
-      subject: `To Team Affinote - Message from ${name || "Affinote visitor"}`,
-      html: `
-        <div>
-          <h2>New Contact Message</h2>
-          <p><strong>Name:</strong> ${name || "-"}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Message:</strong></p>
-          <p>${message}</p>
-        </div>
-      `,
-    });
-
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("🔥 Resend error:", error);
-    return NextResponse.json(
-      { error: "Failed to send message" },
-      { status: 500 }
+export const POST = api(async (req) => {
+  if (!(await contactLimiter.limit(clientIp(req))).success)
+    throw new RequestError(
+      429,
+      "Please wait a minute before sending another message.",
     );
-  }
-}
+  const { name, email, message } = z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .max(100)
+        .regex(/^[^\r\n]*$/)
+        .optional(),
+      email: z.email().max(255),
+      message: z.string().trim().min(1).max(5000),
+    })
+    .parse(await req.json());
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from: "Affinote <contact@affinote.site>",
+    to: process.env.CONTACT_TO_EMAIL!,
+    replyTo: email,
+    subject: "New Contact Message from " + (name || "Affinote visitor"),
+    text: `Name: ${name || "-"}\nEmail: ${email}\n\n${message}`,
+  });
+  if (error) throw new RequestError(503, "Unable to send the message.");
+  return { success: true };
+});

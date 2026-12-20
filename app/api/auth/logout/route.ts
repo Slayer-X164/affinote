@@ -9,6 +9,7 @@ export async function POST(request: NextRequest) {
 
   await revokeSession(request.cookies.get(sessionCookie)?.value);
   const response = new NextResponse(null, { status: 204 });
+  response.headers.set("Cache-Control", "private, no-store");
   response.cookies.delete(sessionCookie);
   return response;
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
-import Brand from "@/components/ui/Brand";
 import { getSessionUser, sessionCookie } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -16,14 +17,20 @@ export default async function Login({
   searchParams: Promise<{ error?: string }>;
 }) {
   const token = (await cookies()).get(sessionCookie)?.value;
-  if (await getSessionUser(token)) redirect("/");
+  if (await getSessionUser(token)) redirect("/dashboard");
 
   const { error } = await searchParams;
 
   return (
     <main className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-[#fff7f8] px-5 py-24 font-(family-name:--font-geist-sans) text-[#11121b]">
-      <header className="absolute inset-x-[4%] top-0 mx-auto flex h-[68px] max-w-[1200px]">
-        <Brand />
+      <header className="absolute inset-x-[4%] top-0 mx-auto flex h-[76px] max-w-[1200px] items-center">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#f3bfd0] bg-white px-4 text-sm font-semibold text-[#9c2950] shadow-sm transition-colors hover:bg-[#fff0f5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b8446b]"
+        >
+          <ArrowLeft size={17} aria-hidden />
+          Back to home
+        </Link>
       </header>
       <div
         aria-hidden

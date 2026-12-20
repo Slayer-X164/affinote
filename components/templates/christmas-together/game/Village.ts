@@ -135,9 +135,10 @@ export class Village extends Phaser.Scene {
           .image(board.x, board.y - 28, "village", "heart")
           .setDepth(board.y + 0.1);
     };
-    image.src = source.startsWith("https:")
-      ? source + (source.includes("?") ? "&" : "?") + "tr=w-126,h-81"
-      : source;
+    const separator = source.includes("?") ? "&" : "?";
+    if (source.startsWith("/api/media/")) image.src = source + separator + "thumb=1";
+    else if (/^https:\/\/ik\.imagekit\.io\//i.test(source)) image.src = source + separator + "tr=w-126,h-81";
+    else image.src = source;
     this.events.once("shutdown", () => {
       image.onload = image.onerror = null;
     });

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 474 204" stroke="#930f0a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="box" x2=".95" y2="1"><stop stop-color="#ffd0d6"/><stop offset=".48" stop-color="#ffe5e7"/><stop offset="1" stop-color="#ffd3d8"/></linearGradient>
+    <linearGradient id="ribbon" x2=".85" y2="1"><stop stop-color="#ffa9b7"/><stop offset="1" stop-color="#ffcad2"/></linearGradient>
+    <linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fffcfa"/><stop offset=".8" stop-color="#fff0f0"/><stop offset="1" stop-color="#fff8f3"/></linearGradient>
+    <linearGradient id="photo" x2=".35" y2="1"><stop stop-color="#ffcfdc"/><stop offset="1" stop-color="#ffe3e9"/></linearGradient>
+    <path id="heart" d="M0 11C-5-8-28 1-16 17L0 32C33 13 12-9 0 11Z"/>
+  </defs>
+  <g fill="none" stroke="#ffb43e" stroke-width="2.8">
+    <path d="m71 37 18 19m-18 7 10 5m13-49 8 32m17-13-4 14M12 146l18-5m414 1 3-7m-2 23 21-18m-17 32 22 4"/>
+  </g>
+  <g fill="url(#paper)" stroke="#ff4b5b" stroke-width="2.7">
+    <use href="#heart" transform="translate(20 80) rotate(-21)"/>
+    <use href="#heart" transform="translate(420 6) rotate(22)"/>
+  </g>
+  <g fill="url(#ribbon)">
+    <path d="M235 57C212 5 177 7 176 32Q175 54 235 60C315 48 298 14 276 14Q256 14 235 57Z"/>
+    <rect x="225" y="45" width="21" height="18" rx="9"/>
+    <rect x="164" y="87" width="151" height="100" rx="10" fill="url(#box)"/>
+    <path d="M165 101h149v9H165z" fill="#ffb5c4" stroke="none" opacity=".42"/>
+    <rect x="158" y="59" width="162" height="42" rx="10" fill="url(#box)"/>
+    <path d="M224 60h26v127h-26zM224 101h26"/>
+    <use href="#heart" transform="translate(281 131) scale(.76)" stroke="none" fill="#ffa5b3"/>
+  </g>
+  <g transform="rotate(-6 128 144)">
+    <rect x="61" y="98" width="134" height="89" rx="9" fill="url(#paper)"/>
+    <path d="M62 103Q104 150 131 143Q165 137 194 104" fill="url(#paper)"/>
+    <use href="#heart" transform="translate(131 130) scale(.83)" fill="url(#ribbon)"/>
+  </g>
+  <g transform="rotate(18 372 128)">
+    <rect x="319" y="67" width="106" height="122" rx="8" fill="white"/>
+    <rect x="331" y="84" width="82" height="87" rx="4" fill="url(#photo)" stroke="none"/>
+    <circle cx="382" cy="115" r="10" fill="#ffdfae" stroke="none"/>
+    <path d="M331 153l17-20q3-4 6 0l19 21 16-14q3-3 6 1l18 13v13q0 4-4 4h-74q-4 0-4-4Z" stroke="none" fill="#dcbefe"/>
+    <path d="m332 152 16-19q3-4 6 0l19 21 16-14q3-3 6 1l17 13" fill="none" stroke="#b98bef" stroke-width="3"/>
+  </g>
+</svg>

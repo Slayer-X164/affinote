@@ -60,7 +60,7 @@ export default function ScrollButton() {
           <path stroke="#b04b62" d="M74 10 73 3m17 13 4-7m2 12 7-4m-4 11 8 1" />
         </g>
       </svg>
-      Explore Templates
+      Explore Gifts
     </button>
   );
 }

@@ -22,7 +22,8 @@ export default function AccountButton() {
         setUser((await res.json()).user);
         setError("");
       } catch {
-        if (!controller.signal.aborted) setError("Couldn’t check your sign-in. Refresh to retry.");
+        if (!controller.signal.aborted)
+          setError("Couldn’t check your sign-in. Refresh to retry.");
       }
     }
 
@@ -52,16 +53,29 @@ export default function AccountButton() {
     }
   }
 
-  const style = "cursor-pointer px-2 py-2 text-sm font-semibold text-[#9c2950] hover:underline max-[701px]:text-[13px]";
+  const style =
+    "cursor-pointer px-2 py-2 text-sm font-semibold text-[#9c2950] hover:underline max-[701px]:text-[13px]";
 
   return (
     <>
       {user ? (
         <>
-          <span className="hidden max-w-40 truncate text-sm sm:block" title={user.email}>
-            {user.name || user.email}
-          </span>
-          <button className={style} onClick={logout} disabled={pending} title={user.email}>
+          <Link href="/dashboard" prefetch={false} className={style}>
+            Dashboard
+          </Link>
+          <Link
+            href="/dashboard/gifts"
+            prefetch={false}
+            className={`${style} hidden sm:block`}
+          >
+            My Gifts
+          </Link>
+          <button
+            className={`${style} hidden sm:block`}
+            onClick={logout}
+            disabled={pending}
+            title={user.email}
+          >
             {pending ? "Signing out…" : "Sign out"}
           </button>
         </>
@@ -71,7 +85,10 @@ export default function AccountButton() {
         </Link>
       )}
       {error && (
-        <p role="alert" className="absolute top-full right-0 rounded-xl border border-[#f5ccd7] bg-white p-3 text-sm text-[#981638]">
+        <p
+          role="alert"
+          className="absolute top-full right-0 rounded-xl border border-[#f5ccd7] bg-white p-3 text-sm text-[#981638]"
+        >
           {error}
         </p>
       )}

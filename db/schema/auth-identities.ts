@@ -16,6 +16,7 @@ export const authIdentities = pgTable(
     userId: uuid("user_id").notNull(),
     provider: varchar({ length: 50 }).notNull(),
     providerUserId: varchar("provider_user_id", { length: 255 }).notNull(),
+    recoveryEmail: varchar("recovery_email", { length: 255 }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),

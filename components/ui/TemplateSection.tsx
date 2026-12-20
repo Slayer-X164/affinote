@@ -21,7 +21,7 @@ export default function TemplateSection() {
         className="mt-[55px] scroll-mt-6 max-[701px]:mt-[22px]"
       >
         <h2 className="text-[31px] leading-10 font-[530] tracking-[-.045em] max-[701px]:text-2xl max-[701px]:leading-[31px]">
-          Explore all templates
+          Explore Gifts
         </h2>
         <div
           role="group"

@@ -1,17 +1,12 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function sendTemplateEmail(email: string, instanceId: string) {
-  const link = `https://affinote.site/v/${instanceId}`;
-  if (!email || !instanceId) {
-    return Response.json(
-      { error: "Missing required fields" },
-      { status: 400 }
-    );
-  }
-  try {
-    const { error } = await resend.emails.send({
+  const link = new URL(`/v/${instanceId}`, process.env.NEXT_PUBLIC_BASE_URL)
+    .href;
+  if (!email || !instanceId) throw new Error("Missing delivery details");
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const { error } = await resend.emails.send(
+    {
       from: "Affinote <contact@affinote.site>",
       to: email,
       subject: "Your Affinote page is ready 💌",
@@ -114,12 +109,9 @@ export async function sendTemplateEmail(email: string, instanceId: string) {
       </table>
       </body>
   
-      `
-    });
-    if (error) {
-      console.error("Email send error:", error)
-    }
-  } catch (err) {
-    console.error("Caught exception while sending email:", err);
-  }
+      `,
+    },
+    { idempotencyKey: `gift/${instanceId}` },
+  );
+  if (error) throw new Error("Delivery failed");
 }

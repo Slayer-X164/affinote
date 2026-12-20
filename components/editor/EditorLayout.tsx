@@ -1,10 +1,23 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, LoaderCircle, Mail, PencilLine } from "lucide-react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  ChevronRight,
+  Eye,
+  LoaderCircle,
+  LockKeyhole,
+  PencilLine,
+} from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
-import { z } from "zod";
 import {
   configSchema,
   slug,
@@ -12,9 +25,20 @@ import {
 } from "@/components/templates/christmas-together/schema";
 import Navbar from "@/components/ui/Navbar";
 import { HeadingAccent } from "@/components/ui/LandingHeading";
-import { getVisitorId } from "@/lib/visitor";
+import { useLocalPhotos } from "@/lib/uploadImages";
+import { mapPhotos } from "@/lib/media/references";
+import {
+  UploadExpired,
+  request,
+  uploadPhotos,
+  preserve,
+  restore,
+  forget,
+  SignInRequired,
+  type Intent,
+  type Snapshot,
+} from "./checkout";
 import { labelFor, type Template } from "./fields";
-import { inputClasses } from "./FieldGroup";
 import LivePreview from "./LivePreview";
 
 export type Draft = Record<string, string> | Config;
@@ -23,6 +47,7 @@ type Props = {
   template: Template;
   draft: Draft;
   uploading: boolean;
+  restoreDraft: (data: Draft) => void;
   children: ReactNode;
 };
 
@@ -30,13 +55,37 @@ export default function EditorLayout({
   template,
   draft,
   uploading,
+  restoreDraft,
   children,
 }: Props) {
   const router = useRouter();
+  const params = useSearchParams();
+  const fromDashboard = params.get("from") === "dashboard";
+  const resume = params.get("resume");
+  const saved = params.get("draft");
+  const { preview } = useLocalPhotos();
+  const [draftId, setDraftId] = useState<string | undefined>(
+    saved ?? undefined,
+  );
+  const [saving, setSaving] = useState(false);
+  const checkoutKey = useRef<string | null>(null);
+  const checkoutDraft = useRef<Draft | null>(null);
+  const uploads = useRef(new Map<string, string>());
+  const owner = useRef<string | undefined>(undefined);
+  const [restoring, setRestoring] = useState(!!(resume || saved));
+  const breadcrumbs = [
+    fromDashboard
+      ? { label: "Dashboard", href: "/dashboard" }
+      : { label: "Home", href: "/" },
+    {
+      label: "Explore Gifts",
+      href: fromDashboard ? "/dashboard/explore" : "/#explore",
+    },
+  ];
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const fields = useRef<HTMLFieldSetElement>(null);
-  const email = useRef<HTMLInputElement>(null);
+  const initialDraft = useRef(draft);
   const accent =
     template.title.match(/(?:Love You|\S+(?: \d+\.\d+)?)$/)?.[0] ??
     template.title;
@@ -57,73 +106,234 @@ export default function EditorLayout({
     toast.error(message);
   }
 
-  async function submit() {
-    if (busy || uploading) return;
-    let data = draft;
+  function editPath(dashboard: boolean, id?: string) {
+    const query = new URLSearchParams();
+    if (dashboard) query.set("from", "dashboard");
+    if (id) query.set("draft", id);
+    return "/edit/" + template.id + (query.size ? "?" + query : "");
+  }
+
+  function validate(value: Draft) {
     if (template.id === slug) {
-      const parsed = configSchema.safeParse(draft);
+      // Validate text and game options before uploading local photos.
+      const parsed = configSchema.safeParse(
+        mapPhotos(template, value, (src) =>
+          src.startsWith("blob:") ? "/christmas-together/postcard1.png" : src,
+        ),
+      );
       if (!parsed.success) {
         const issue = parsed.error.issues[0];
         const path = issue.path
           .map((s) => (typeof s === "number" ? s + 1 : s))
           .join(" · ");
         invalid(String(issue.path[0]), "Check " + path + " — " + issue.message);
-        return;
+        return false;
       }
-      data = parsed.data;
     } else {
       const missing = template.fields.find(
-        ({ name }) => !(draft as Record<string, string>)[name]?.trim(),
+        ({ name }) => !(value as Record<string, string>)[name]?.trim(),
       );
       if (missing) {
         invalid(missing.name, labelFor(missing.name) + " is required.");
-        return;
+        return false;
       }
     }
+    return true;
+  }
 
-    const address = email.current?.value.trim();
-    if (!z.email().safeParse(address).success) {
-      email.current?.focus();
-      toast.error("Enter a valid delivery email.");
-      return;
+  async function submit(intent: Intent, restored?: Snapshot) {
+    if (busy || uploading) return;
+    const value = restored?.draft ?? draft;
+    if (intent === "checkout" && !validate(value)) return;
+    if (checkoutDraft.current !== value) {
+      checkoutDraft.current = value;
+      checkoutKey.current = restored?.checkoutKey ?? crypto.randomUUID();
     }
+    const snapshot: Snapshot = {
+      templateId: template.id,
+      draft: value,
+      intent,
+      checkoutKey: checkoutKey.current!,
+      draftId: restored?.draftId ?? draftId,
+      dashboard: restored?.dashboard ?? fromDashboard,
+      owner: restored?.owner ?? owner.current,
+    };
     setBusy(true);
+    setSaving(intent === "save");
     try {
-      const response = await fetch("/api/create-instance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          template_id: template.id,
-          data,
-          email: address,
-          visitor_id: getVisitorId(),
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.id) {
-        throw new Error(
-          typeof result.error === "string"
-            ? result.error
-            : "Couldn’t create your gift.",
+      if (!template.isFree || intent === "save") {
+        const { user } = await request<{ user: { id: string } | null }>(
+          "/api/auth/session",
+        );
+        if (!user) throw new SignInRequired();
+        if (snapshot.owner && snapshot.owner !== user.id)
+          throw new Error("Sign back into the original account to continue.");
+        snapshot.owner = user.id;
+        owner.current = user.id;
+      }
+      const data = await uploadPhotos(template, value, uploads.current);
+      const result = await request<{ id: string }>(
+        intent === "save" ? "/api/drafts" : "/api/create-instance",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            template_id: template.id,
+            data,
+            checkoutKey: snapshot.checkoutKey,
+            ...(intent === "save"
+              ? { id: snapshot.draftId }
+              : { draftId: snapshot.draftId }),
+          }),
+        },
+      );
+      if (intent === "save") {
+        setDraftId(result.id);
+        initialDraft.current = value;
+        window.history.replaceState(
+          null,
+          "",
+          editPath(snapshot.dashboard, result.id),
+        );
+        toast.success("Saved to Drafts.");
+      } else {
+        router.push(
+          template.isFree
+            ? `/free-affinote?instance=${result.id}`
+            : `/payment?instance=${result.id}`,
         );
       }
-      router.push(
-        template.isFree
-          ? `/free-affinote?instance=${result.id}`
-          : `/payment?instance=${result.id}&template_id=${template.id}`,
-      );
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Couldn’t create your gift.",
-      );
+    } catch (e) {
+      if (e instanceof UploadExpired) uploads.current.clear();
+      if (e instanceof SignInRequired) {
+        if (restored) {
+          toast.error("Sign in again to continue. Your edits are still here.");
+          return;
+        }
+        try {
+          const key = await preserve(template, snapshot);
+          const target = "/edit/" + template.id + "?resume=" + key;
+          window.location.assign(
+            "/api/auth/google?returnTo=" + encodeURIComponent(target),
+          );
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Couldn’t preserve this draft.",
+          );
+        }
+      } else
+        toast.error(
+          e instanceof Error ? e.message : "Unable to save your gift.",
+        );
+    } finally {
       setBusy(false);
+      setSaving(false);
     }
   }
+
+  const resumeEditor = useEffectEvent(async (cancelled: () => boolean) => {
+    try {
+      if (resume) {
+        const record = await restore(template, resume, preview);
+        if (cancelled()) return;
+        owner.current = record.owner;
+        restoreDraft(record.draft);
+        setDraftId(record.draftId);
+        window.history.replaceState(
+          null,
+          "",
+          editPath(record.dashboard, record.draftId),
+        );
+        if (params.has("cancelled"))
+          toast("Sign-in cancelled. Your edits are here.");
+        else await submit(record.intent, record);
+        await forget(resume);
+      } else if (saved) {
+        const row = await request<{
+          templateId: string;
+          data: Draft;
+          userId: string;
+        }>("/api/drafts?id=" + encodeURIComponent(saved));
+        if (cancelled()) return;
+        if (row.templateId !== template.id)
+          throw new Error("Template does not match this draft.");
+        owner.current = row.userId;
+        initialDraft.current = row.data;
+        restoreDraft(row.data);
+      }
+    } catch (e) {
+      if (cancelled()) return;
+      if (e instanceof SignInRequired) {
+        router.replace("/login");
+        return;
+      }
+      setDraftId(undefined);
+      toast.error(
+        e instanceof Error ? e.message : "Unable to reopen the draft.",
+      );
+    } finally {
+      if (!cancelled()) setRestoring(false);
+    }
+  });
+  useEffect(() => {
+    if (!restoring) return;
+    let cancelled = false;
+    void resumeEditor(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [restoring]);
 
   return (
     <div className="min-h-dvh bg-rose-50/50 font-(family-name:--font-geist-sans) text-[#11121b] selection:bg-[#fac7d9] [&_:is(button,a,summary):focus-visible]:outline-[3px] [&_:is(button,a,summary):focus-visible]:outline-offset-3 [&_:is(button,a,summary):focus-visible]:outline-[#981638]">
       <div inert={expanded}>
-        <Navbar />
+        <Navbar>
+          <nav
+            aria-label="Breadcrumb"
+            className="mx-6 min-w-0 flex-1 border-l border-[#f3bfd0] pl-6 text-sm max-[701px]:order-last max-[701px]:mx-0 max-[701px]:basis-full max-[701px]:border-0 max-[701px]:px-0 max-[701px]:pb-1 max-[701px]:text-[13px] max-[359px]:text-xs"
+          >
+            <ol className="flex items-center gap-2 max-[480px]:gap-1">
+              {breadcrumbs.map(({ label, href }) => (
+                <li
+                  key={href}
+                  className="flex shrink-0 items-center gap-2 max-[480px]:gap-1"
+                >
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    onNavigate={(event) => {
+                      if (
+                        (uploading || draft !== initialDraft.current) &&
+                        !window.confirm(
+                          "Leave the editor? Your unsaved changes will be lost.",
+                        )
+                      ) {
+                        event.preventDefault();
+                      }
+                    }}
+                    className="rounded py-3 font-medium text-[#9c2950] hover:underline underline-offset-4"
+                  >
+                    {label}
+                  </Link>
+                  <ChevronRight
+                    size={14}
+                    className="text-[#b78999]"
+                    aria-hidden
+                  />
+                </li>
+              ))}
+              <li
+                aria-current="page"
+                title={template.title}
+                className="truncate font-semibold"
+              >
+                {template.title}
+              </li>
+            </ol>
+          </nav>
+        </Navbar>
       </div>
       <Toaster />
       <main className="mx-auto grid w-[94%] max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(395px,1fr)] items-start gap-[4%]  pb-16 max-[821px]:block max-[821px]:w-[92%] max-[821px]:max-w-[600px]">
@@ -139,8 +349,17 @@ export default function EditorLayout({
         >
           <div className="flex items-center justify-between text-sm font-medium text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-[#FEF7F8] max-[821px]:py-2.5">
             <span className="flex items-center gap-2 rounded-full  py-1.5 max-[381px]:px-2 max-[381px]:text-xs">
-              <PencilLine size={15} aria-hidden /> Customize template
+              <PencilLine size={15} aria-hidden /> Customize
+              <span className="hidden sm:inline">template</span>
             </span>
+            <button
+              type="button"
+              disabled={busy || uploading || restoring}
+              onClick={() => void submit("save")}
+              className="ml-auto cursor-pointer px-2 py-2 text-[13px] font-semibold hover:underline max-[381px]:text-xs"
+            >
+              Save draft
+            </button>
             <button
               className="hidden cursor-pointer  items-center gap-1.5 rounded-full bg-[#b74069] px-3 py-2 text-white max-[821px]:flex max-[381px]:text-xs"
               onClick={() => setExpanded(true)}
@@ -153,54 +372,57 @@ export default function EditorLayout({
             <HeadingAccent>{accent}</HeadingAccent>
           </h1>
           <fieldset
-            className="grid min-w-0 gap-3.5"
-            disabled={busy}
+            className="grid min-w-0 gap-3.5 [&_:focus]:scroll-mb-24"
+            disabled={busy || restoring}
             ref={fields}
           >
             {children}
-            
           </fieldset>
-          <section className="min-w-0 mt-6 rounded-[19px] border border-[#f1bbcd] bg-[#fce6ef] px-[23px] py-[22px] max-[821px]:px-[17px]">
-              <label>
-                <span className="mb-3 flex text-[#b63964] items-center gap-2.5 text-[17px] font-semibold tracking-tight">
-                  <Mail size={19} className="text-[#b63964] mb-0.5" aria-hidden />{" "}
-                  Delivery email
-                </span>
-                <input
-                  className={inputClasses}
-                  type="email"
-                  ref={email}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-              <p className="mt-2.5 text-[13px] leading-[1.55] text-[#684f5b]">
-                We’ll send your shareable link to this email
-                {!template.isFree && " after payment"}.
-              </p>
-              <button
-                className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] px-3 py-3.5 font-semibold text-white shadow-[0_5px_12px_#94244d16] transition hover:brightness-93 max-[381px]:text-sm"
-                type="button"
-                onClick={submit}
-                disabled={uploading || busy}
-                aria-busy={busy || uploading}
-              >
-                {busy || uploading ? (
-                  <>
-                    <LoaderCircle size={19} className="animate-spin" />
-                    {busy ? "Creating gift…" : "Uploading…"}
-                  </>
-                ) : (
-                  <>
-                    {template.isFree
-                      ? "Get shareable link"
-                      : "Continue to payment of ₹" + template.price}
-                    <ArrowRight size={18} />
-                  </>
-                )}
-              </button>
-            </section>
+          <div className="sticky bottom-0 z-5 bg-linear-to-t from-[#fef7f8]/90  to-transparent flex item-center justify-center pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:480px)]:static">
+            <button
+              className="group flex min-h-[60px] w-[80%] cursor-pointer items-center justify-center gap-3 rounded-2xl border border-[#ad174f] bg-linear-to-br from-[#cf2863] to-[#a80f4b] px-4 py-3 text-[17px] font-semibold tracking-tight text-white shadow-[inset_0_1px_0_#ffffff38,0_7px_18px_#ac124535] transition enabled:hover:brightness-105 enabled:active:scale-[.99] motion-reduce:transition-none max-[420px]:gap-2 max-[420px]:px-3 max-[420px]:text-base max-[359px]:text-sm"
+              type="button"
+              onClick={() => void submit("checkout")}
+              disabled={uploading || busy || restoring}
+              aria-busy={busy || uploading || restoring}
+            >
+              {busy || uploading || restoring ? (
+                <>
+                  <LoaderCircle
+                    size={19}
+                    className="motion-safe:animate-spin"
+                    aria-hidden
+                  />
+                  {saving
+                    ? "Saving draft…"
+                    : busy
+                      ? "Creating gift…"
+                      : restoring
+                        ? "Restoring…"
+                        : "Preparing photo…"}
+                </>
+              ) : (
+                <>
+                  {template.isFree ? (
+                    "Get shareable link"
+                  ) : (
+                    <>
+                      <LockKeyhole size={18} aria-hidden className="shrink-0" />
+                      Continue to payment
+                      <span className="rounded-lg bg-white/15 px-2.5 py-1 font-bold tabular-nums max-[359px]:px-2">
+                        ₹{template.price}
+                      </span>
+                    </>
+                  )}
+                  <ArrowRight
+                    size={20}
+                    aria-hidden
+                    className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                  />
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </main>
     </div>

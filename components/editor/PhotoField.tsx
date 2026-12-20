@@ -35,7 +35,7 @@ export default function PhotoField({
         ) : (
           <ImagePlus size={22} />
         )}
-        {uploading ? "Uploading…" : src ? "Replace photo" : "Choose photo"}
+        {uploading ? "Preparing…" : src ? "Replace photo" : "Choose photo"}
         <input
           className="absolute inset-0 size-full cursor-pointer opacity-0"
           name={name}

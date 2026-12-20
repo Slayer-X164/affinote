@@ -1,21 +1,20 @@
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin"
+import { sql } from "drizzle-orm";
+import { withDb } from "@/db";
+import { api, RequestError } from "@/lib/checkout/access";
+import { templateFor } from "@/lib/checkout/gift-data";
+import { clientIp, publicLimiter } from "@/lib/ratelimit";
 
-export async function POST(req: Request) {
-  const body = await req.json()
-  const { template_id } = body
-const supabaseAdmin = getSupabaseAdmin();
-  if (!template_id) {
-    return Response.json({ error: "template_id required" }, { status: 400 })
-  }
-  const { data, error } = await supabaseAdmin
-  .from("templates")
-  .select("price")
-  .eq("template_id", template_id)
-  .single()
-
-  if(error){
-    console.error("supabse error",error)
-    return Response.json({error},{status:500})
-  }
-  return Response.json(data)
-}
+export const POST = api(async (req) => {
+  if (!(await publicLimiter.limit(clientIp(req))).success)
+    throw new RequestError(429, "Too many requests.");
+  const template = templateFor((await req.json())?.template_id);
+  const {
+    rows: [row],
+  } = await withDb((db) =>
+    db.execute<{ price: number }>(
+      sql`select price::float8 as price from public.templates where template_id=${template.id}`,
+    ),
+  );
+  if (!row) throw new RequestError(404, "Price unavailable.");
+  return row;
+}, false);

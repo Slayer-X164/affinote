@@ -1,7 +1,8 @@
 
 export const revalidate = 3600; // cache 1 hour
 
-import { supabase } from "@/lib/supabase";
+import { recipientPhotos } from "@/lib/media/references";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { configSchema, slug } from "@/components/templates/christmas-together/schema";
 
 import { componentMap, type TemplateKey } from "@/components/templates/catalog";
@@ -22,10 +23,11 @@ export default async function ViewPage({ params }: { params: Promise<{ id: strin
 
 
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseAdmin()
     .from("template_instance")
-    .select("template_id, paid, data")
+    .select("template_id, data")
     .eq("id", id)
+    .eq("paid", true)
     .single();
 
   if (!data || error) {
@@ -34,17 +36,6 @@ export default async function ViewPage({ params }: { params: Promise<{ id: strin
         <h1 className="text-2xl text-red-600">
           ❌ Invalid link. Page not found.
         </h1>
-      </div>
-    );
-  }
-
-  if (!data.paid) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
-        <h1 className="text-2xl text-red-600 font-bold">🚫 Payment Pending</h1>
-        <p className="text-gray-600 mt-2">
-          This page is not unlocked yet. Complete payment to access it.
-        </p>
       </div>
     );
   }
@@ -76,12 +67,12 @@ export default async function ViewPage({ params }: { params: Promise<{ id: strin
   if (data.template_id === slug) {
     const gift = configSchema.safeParse(data.data);
     if (!gift.success) return <p>This Christmas gift could not be loaded.</p>;
-    return <GameLoader key={id} config={gift.data} instanceId={id} />;
+    return <GameLoader key={id} config={recipientPhotos(slug,gift.data,id)} instanceId={id} />;
   }
   return (
     <div className="min-h-screen w-full flex flex-col items-center ">
       <div className="w-full">
-        <TemplateComponent {...data.data} />
+        <TemplateComponent {...recipientPhotos(data.template_id,data.data,id)} />
       </div>
       {/* <p className="text-neutral-400 absolute bottom-0 text-xs py-2 flex items-center gap-1">
         Created using <FaHeart className="text-red-400" />

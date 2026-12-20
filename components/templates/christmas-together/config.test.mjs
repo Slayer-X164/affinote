@@ -6,6 +6,8 @@ import { readProgress } from "./game/bridge.ts";
 
 test("sample configuration and ImageKit memory photos round-trip", () => {
   const payload = structuredClone(defaults);
+  payload.sender = "Taylor";
+  payload.recipient = "Jamie";
   payload.memories[0].photo = "https://ik.imagekit.io/example/photo.webp";
   const config = configSchema.parse({
     ...JSON.parse(JSON.stringify(payload)),
@@ -15,7 +17,7 @@ test("sample configuration and ImageKit memory photos round-trip", () => {
   assert.deepEqual(config, payload);
   assert.equal(
     personalize("To [recipientName], from [senderName]", config),
-    "To Alex, from Sam",
+    `To ${payload.recipient}, from ${payload.sender}`,
   );
 });
 test("small gifts are optional, validated and previewed on the correct present", () => {
