@@ -42,7 +42,19 @@ export function api(
           { error: "Check your request." },
           { status: 400, headers },
         );
-      console.error("checkout_request_failed", new URL(req.url).pathname);
+      const message =
+        e instanceof Error
+          ? e.message.replace(/postgres(?:ql)?:\/\/\S+/gi, "postgres://[redacted]")
+          : String(e);
+      console.error("checkout_request_failed", {
+        path: new URL(req.url).pathname,
+        name: e instanceof Error ? e.name : "UnknownError",
+        code:
+          e && typeof e === "object" && "code" in e
+            ? String((e as { code?: unknown }).code)
+            : undefined,
+        message: message.slice(0, 500),
+      });
       return Response.json(
         { error: "Unable to confirm this request. Please retry." },
         { status: 503, headers },

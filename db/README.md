@@ -1,6 +1,10 @@
 # Drizzle and Supabase
 
-Set the server-only `DATABASE_URL` in `.env` to the PostgreSQL connection string. Run the commands from the project root. Local connections to the Supabase pooler use [Supabase's public CA](https://supabase.com/docs/guides/platform/ssl-enforcement) in `db/supabase-ca.crt` for certificate and hostname verification.
+Production Worker requests use the `HYPERDRIVE` binding in `wrangler.toml`. The deployed Worker gets its connection string from Cloudflare at runtime.
+
+Keep `DATABASE_URL` in `.env` for local Node development, Drizzle commands and tests. Run `npm run build` and then `npm run preview` to test the Worker. The preview script passes `DATABASE_URL` to Wrangler before OpenNext starts. To use a separate preview database, set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in your shell, `.env.local` or `.env`. **Preview reads and writes go to the selected database.** Use a development database when testing changes.
+
+Local Supabase connections use [Supabase's public CA](https://supabase.com/docs/guides/platform/ssl-enforcement) in `db/supabase-ca.crt`. In preview, Wrangler's local proxy handles TLS. For deployment, OpenNext initializes the same proxy to inspect bindings, using an unused loopback URL so the build does not need database credentials.
 
 Import `withDb` from `@/db` in server code. It opens a connection for the callback and closes it afterward. Use `db.transaction` inside the callback for atomic updates.
 

@@ -6,6 +6,10 @@ compatibility_flags = [
   "nodejs_compat_populate_process_env",
 ]
 
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "e296189a395a46a886360dd86ce0956d"
+
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
