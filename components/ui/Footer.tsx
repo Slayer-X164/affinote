@@ -39,6 +39,12 @@ export default function Footer() {
             <Link href="/#contact" className="hover:underline">
               Contact
             </Link>
+            <Link href="/privacy" className="hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:underline">
+              Terms
+            </Link>
           </nav>
           <div className="self-center">
             <LoveLetter compact />

@@ -100,6 +100,24 @@ export default async function Login({
           </button>
         </form>
 
+        <p className="mt-4 text-xs leading-5 text-neutral-900/50">
+          By continuing, you agree to our{" "}
+          <Link
+            href="/terms"
+            className="font-semibold text-[#9c2950] underline underline-offset-2 hover:text-[#b8446b]"
+          >
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="font-semibold text-[#9c2950] underline underline-offset-2 hover:text-[#b8446b]"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+
         <p className="pt-4 text-sm font-normal text-neutral-900/50">
           Keep your templates secure and accessible, so they’re always easy to find.
         </p>
