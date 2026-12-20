@@ -197,11 +197,7 @@ export default function EditorLayout({
         );
         toast.success("Saved to Drafts.");
       } else {
-        router.push(
-          template.isFree
-            ? `/free-affinote?instance=${result.id}`
-            : `/payment?instance=${result.id}`,
-        );
+        router.push(`/payment?instance=${result.id}`);
       }
     } catch (e) {
       if (e instanceof UploadExpired) uploads.current.clear();

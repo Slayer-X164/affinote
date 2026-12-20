@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { checkoutPage, type CheckoutPageProps } from "@/lib/checkout/page";
 import Payment from "./components/Payment";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function Page(props: CheckoutPageProps) {
   const gift = await checkoutPage(props, "payment");
   if (gift.paid) redirect(`/success?instance=${gift.id}`);
