@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { getVisitorId } from "@/lib/visitor";
 import Brand from "./Brand";
+import AccountButton from "./AccountButton";
 
 type SavedLink = { id: string; template_id: string };
 
-export default function Navbar() {
+export default function Navbar({ showAccount = false }: { showAccount?: boolean }) {
   const [menu, setMenu] = useState<"contact" | "links" | null>(null);
   const nav = useRef<HTMLDivElement>(null);
   const [links, setLinks] = useState<SavedLink[]>([]);
@@ -57,7 +58,7 @@ export default function Navbar() {
       >
         <Brand />
         <div className="flex items-center gap-3 max-[701px]:gap-[7px]">
-          
+          {showAccount && <AccountButton />}
           <button
             className="h-[38px] cursor-pointer rounded-[10px] border px-4 text-[14px] hover:border-[#b8446b] max-[701px]:h-[34px] max-[701px]:px-3 max-[701px]:text-[13px] max-[381px]:px-[9px] max-[381px]:text-[12px] bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white border-transparent font-[650]"
             aria-expanded={menu === "contact"}
