@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronDown, Search } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
+import Skeleton, { LoadingStatus } from "@/components/ui/Skeleton";
 import type { GiftRecord } from "../records";
 
 const dots = {
@@ -23,75 +24,41 @@ type Item = {
     }
 );
 
-interface BrowserProps {
-  kind: "gifts" | "drafts" | "templates";
-  gridClassName?: string;
-  items: Item[];
-  children?: ReactNode;
-}
+type Kind = "gifts" | "drafts" | "templates";
+type Filters = {
+  kind: Kind;
+  query: string;
+  filter: string;
+  sort: string;
+  clear: () => void;
+};
+
+const FiltersContext = createContext<Filters | null>(null);
 
 const field =
   "flex min-h-[max(42px,2.6em)] items-center gap-[.55em] rounded-[.75em] border border-(--edge) bg-(--div-bg)";
 
 export default function CollectionBrowser({
   kind,
-  items,
+  categories = [],
   children,
-  gridClassName = "",
-}: BrowserProps) {
+}: {
+  kind: Kind;
+  categories?: string[];
+  children: ReactNode;
+}) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const explore = kind === "templates";
   const [sort, setSort] = useState(explore ? "featured" : "latest");
-  const filters = explore
-    ? [
-        ...new Set(
-          items.flatMap((item) => ("category" in item ? item.category : [])),
-        ),
-      ]
-    : Object.keys(dots);
-  const term = query.trim().toLowerCase();
-  const results = items
-    .filter((item) => {
-      const tags = "category" in item ? item.category : [item.status];
-      const description = "description" in item ? item.description : "";
-      return (
-        (filter === "All" || tags.includes(filter)) &&
-        `${item.title} ${item.id} ${description} ${tags.join(" ")}`
-          .toLowerCase()
-          .includes(term)
-      );
-    })
-    .sort((a, b) => {
-      if (sort === "title") return a.title.localeCompare(b.title);
-      if ("date" in a && "date" in b) {
-        return sort === "oldest"
-          ? a.date.localeCompare(b.date)
-          : b.date.localeCompare(a.date);
-      }
-      if ("price" in a && "price" in b && sort !== "featured") {
-        return sort === "lowest" ? a.price - b.price : b.price - a.price;
-      }
-      return 0;
-    });
-
+  const filters = explore ? categories : Object.keys(dots);
+  const clear = () => {
+    setQuery("");
+    setFilter("All");
+  };
   const placeholder = explore
     ? "Search templates..."
     : `Search your ${kind}...`;
-
-  if (!items.length) {
-    return (
-      <div className="rounded-2xl border border-(--edge) bg-white px-4 py-12 text-center">
-        <p>You don’t have any {kind} yet.</p>
-        <Link
-          href="/dashboard/explore"
-          className="mt-3 inline-block font-semibold text-(--accent) underline"
-        >
-          Explore Gifts
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <div className="@container/list text-[clamp(14px,1.08vw,21px)]">
@@ -165,13 +132,104 @@ export default function CollectionBrowser({
           />
         </label>
       </div>
+      <FiltersContext.Provider value={{ kind, query, filter, sort, clear }}>
+        {children}
+      </FiltersContext.Provider>
+    </div>
+  );
+}
+
+export function CollectionResults({
+  items: data,
+  children,
+  gridClassName = "",
+}: {
+  items?: Item[];
+  children?: ReactNode;
+  gridClassName?: string;
+}) {
+  const controls = useContext(FiltersContext);
+  if (!controls)
+    throw new Error("CollectionResults requires CollectionBrowser");
+  const { kind, query, filter, sort, clear } = controls;
+  const explore = kind === "templates";
+  const loading = data === undefined;
+  const items = data ?? [];
+  const term = query.trim().toLowerCase();
+  const results = items
+    .filter((item) => {
+      const tags = "category" in item ? item.category : [item.status];
+      const description = "description" in item ? item.description : "";
+      return (
+        (filter === "All" || tags.includes(filter)) &&
+        `${item.title} ${item.id} ${description} ${tags.join(" ")}`
+          .toLowerCase()
+          .includes(term)
+      );
+    })
+    .sort((a, b) => {
+      if (sort === "title") return a.title.localeCompare(b.title);
+      if ("date" in a && "date" in b) {
+        return sort === "oldest"
+          ? a.date.localeCompare(b.date)
+          : b.date.localeCompare(a.date);
+      }
+      if ("price" in a && "price" in b && sort !== "featured") {
+        return sort === "lowest" ? a.price - b.price : b.price - a.price;
+      }
+      return 0;
+    });
+
+  if (!loading && !items.length) {
+    return (
+      <div className="rounded-2xl border border-(--edge) bg-white px-4 py-12 text-center">
+        <p>You don’t have any {kind} yet.</p>
+        <Link
+          href="/dashboard/explore"
+          className="mt-3 inline-block font-semibold text-(--accent) underline"
+        >
+          Explore Gifts
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {loading && <LoadingStatus>{`Loading your ${kind}`}</LoadingStatus>}
       <ul
+        aria-busy={loading}
         className={
           explore
             ? `${gridClassName} grid grid-cols-2 gap-3 xl:grid-cols-3 sm:gap-[1.18em] [&_dialog]:overscroll-contain`
             : "grid gap-[1.2em] @min-[640px]/list:grid-cols-2 @min-[1010px]/list:grid-cols-3"
         }
       >
+        {loading &&
+          [0, 1, 2].map((id) => (
+            <li
+              key={id}
+              aria-hidden
+              className="rounded-[1.1em] border border-(--edge) bg-white p-[.9em]"
+            >
+              <Skeleton
+                className={
+                  explore
+                    ? "aspect-[337/210] rounded-[.9em] max-sm:aspect-square"
+                    : "aspect-[2.1] rounded-[.9em]"
+                }
+              />
+              <Skeleton className="mt-[.8em] h-[1.25em] w-3/4 rounded-md" />
+              <Skeleton className="mt-[.65em] h-[.95em] w-1/2 rounded-md" />
+              {explore && (
+                <Skeleton className="mt-3 h-[4em] w-full rounded-md" />
+              )}
+              <div className="mt-[1em] flex gap-2">
+                <Skeleton className="h-[max(40px,2.8em)] flex-1 rounded-[.72em]" />
+                <Skeleton className="h-[max(40px,2.8em)] flex-1 rounded-[.72em]" />
+              </div>
+            </li>
+          ))}
         {results.map((item) => (
           <li
             key={item.id}
@@ -184,16 +242,13 @@ export default function CollectionBrowser({
             {item.content}
           </li>
         ))}
-        {!results.length && (
+        {!loading && !results.length && (
           <li className="col-span-full rounded-2xl border border-(--edge) bg-(--div-bg) p-8 text-center">
             <p role="status">No matching {kind}.</p>
             <button
               type="button"
               className="mt-3 cursor-pointer font-semibold text-(--accent) underline"
-              onClick={() => {
-                setQuery("");
-                setFilter("All");
-              }}
+              onClick={clear}
             >
               Clear filters
             </button>
@@ -201,6 +256,6 @@ export default function CollectionBrowser({
         )}
         {!term && filter === "All" && children && <li>{children}</li>}
       </ul>
-    </div>
+    </>
   );
 }

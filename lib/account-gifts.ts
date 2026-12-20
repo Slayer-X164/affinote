@@ -1,6 +1,6 @@
 import "server-only";
 
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { withDb, type Database } from "@/db";
 import { giftDrafts, templateInstance as instances } from "@/db/schema";
 
@@ -36,9 +36,14 @@ export async function linkGooglePurchases(
   `);
 }
 
-export async function getAccountGifts(user: { id: string; email: string }) {
+export type GiftView = "all" | "gifts" | "drafts" | "orders";
+
+export async function getAccountGifts(
+  user: { id: string; email: string },
+  view: GiftView = "all",
+) {
   return withDb(async (db) => {
-    await linkGooglePurchases(db, user.id, user.email);
+    if (view !== "drafts") await linkGooglePurchases(db, user.id, user.email);
     const instancesForUser = await db
       .select({
         id: instances.id,
@@ -57,8 +62,17 @@ export async function getAccountGifts(user: { id: string; email: string }) {
         ), 64)`,
       })
       .from(instances)
-      .where(eq(instances.userId, user.id))
+      .where(
+        and(
+          eq(instances.userId, user.id),
+          view === "orders" ? eq(instances.paid, true) : undefined,
+          view === "drafts" ? sql`${instances.paid} is not true` : undefined,
+        ),
+      )
       .orderBy(sql`${instances.createdAt} desc nulls last`, desc(instances.id));
+    const gifts = instancesForUser.map((row) => ({ ...row, editable: false }));
+    if (view === "gifts" || view === "orders") return gifts;
+
     const saved = await db
       .select({
         id: giftDrafts.id,
@@ -72,7 +86,7 @@ export async function getAccountGifts(user: { id: string; email: string }) {
       .where(eq(giftDrafts.userId, user.id))
       .orderBy(desc(giftDrafts.updatedAt));
     return [
-      ...instancesForUser.map((row) => ({ ...row, editable: false })),
+      ...gifts,
       ...saved.map((row) => ({
         ...row,
         editable: true,

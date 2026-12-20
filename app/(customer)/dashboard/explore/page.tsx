@@ -2,29 +2,11 @@ import { Nunito } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { Preview } from "../_components/Preview";
-import { Templates } from "@/data/template";
-import CollectionBrowser from "../_components/CollectionBrowser";
+import { catalogue } from "./catalogue";
+import { CollectionResults } from "../_components/CollectionBrowser";
 import GiftOffer from "../_components/GiftOffer";
-import PageHeading from "../_components/PageHeading";
 
 export const metadata = { title: "Explore Gifts" };
-const catalogue = Templates.map(
-  ({ id, title, category, description, price, st_price, previewImg }) => ({
-    id,
-    title,
-    category,
-    description,
-    price,
-    originalPrice: st_price,
-    image:
-      id === "christmas-together" ? previewImg : `/landing/gifts/${id}.webp`,
-  }),
-).sort(
-  (a, b) =>
-    Number(a.id === "christmas-together") -
-    Number(b.id === "christmas-together"),
-);
-
 type Gift = (typeof catalogue)[number];
 
 const nunito = Nunito({ subsets: ["latin"] });
@@ -85,23 +67,16 @@ function ExploreGiftCard({ gift, eager }: { gift: Gift; eager: boolean }) {
 
 export default function ExploreGiftsPage() {
   return (
-    <>
-      <PageHeading
-        title="Explore Gifts"
-        subtitle="Choose a template to make your own."
-      />
-      <CollectionBrowser
-        kind="templates"
-        gridClassName={nunito.className}
-        items={catalogue.map((gift, index) => ({
-          id: gift.id,
-          title: gift.title,
-          category: gift.category,
-          description: gift.description,
-          price: gift.price,
-          content: <ExploreGiftCard gift={gift} eager={index < 2} />,
-        }))}
-      />
-    </>
+    <CollectionResults
+      gridClassName={nunito.className}
+      items={catalogue.map((gift, index) => ({
+        id: gift.id,
+        title: gift.title,
+        category: gift.category,
+        description: gift.description,
+        price: gift.price,
+        content: <ExploreGiftCard gift={gift} eager={index < 2} />,
+      }))}
+    />
   );
 }

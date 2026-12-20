@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Templates } from "@/data/template";
-import { getAccountGifts } from "@/lib/account-gifts";
+import { getAccountGifts, type GiftView } from "@/lib/account-gifts";
 import { getCustomer } from "./customer";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -11,9 +11,9 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export async function getDashboardRecords() {
+export async function getDashboardRecords(view: GiftView = "all") {
   const user = await getCustomer();
-  const rows = await getAccountGifts(user);
+  const rows = await getAccountGifts(user, view);
   const gifts = rows.map(
     ({
       id,

@@ -4,11 +4,12 @@ import { ArrowRight } from "lucide-react";
 import ShareGift from "./ShareGift";
 import type { GiftRecord } from "../records";
 import { StatusBadge } from "./StatusBadge";
+import LoadingRows from "./LoadingRows";
 
 const actionStyle =
   "grid size-[2.4em] min-h-8 min-w-8 place-items-center rounded-[.7em] border border-(--edge)";
 
-export default function GiftList({ gifts }: { gifts: GiftRecord[] }) {
+export default function GiftList({ gifts }: { gifts?: GiftRecord[] }) {
   return (
     <section
       aria-label="Recent Gifts"
@@ -25,13 +26,14 @@ export default function GiftList({ gifts }: { gifts: GiftRecord[] }) {
           View All <ArrowRight className="size-[1.1em]" aria-hidden />
         </Link>
       </div>
-      {!gifts.length && (
+      {gifts?.length === 0 && (
         <p className="my-6 text-(--muted)">
           Your published gifts will appear here.
         </p>
       )}
       <ul className="divide-y divide-[#f7e3e9] border-t border-[#f7e3e9]">
-        {gifts.map(({ id, title, image, displayDate, status, href }) => (
+        {!gifts && <LoadingRows recent />}
+        {gifts?.map(({ id, title, image, displayDate, status, href }) => (
           <li
             key={id}
             className="flex min-h-[3.94em] items-center gap-[.6em] py-[.36em]

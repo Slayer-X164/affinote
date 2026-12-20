@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Skeleton, { LoadingStatus } from "./Skeleton";
 
 type User = { name: string | null; email: string };
 
 export default function AccountButton() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,11 +20,13 @@ export default function AccountButton() {
           signal: controller.signal,
         });
         if (!res.ok) throw new Error();
-        setUser((await res.json()).user);
+        setUser((await res.json()).user ?? null);
         setError("");
       } catch {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
+          setUser(null);
           setError("Couldn’t check your sign-in. Refresh to retry.");
+        }
       }
     }
 
@@ -56,18 +59,22 @@ export default function AccountButton() {
   const style =
     "cursor-pointer px-2 py-2 text-sm font-semibold text-[#9c2950] hover:underline max-[701px]:text-[13px]";
 
+  if (user === undefined)
+    return (
+      <>
+        <LoadingStatus>Checking sign-in</LoadingStatus>
+        <Skeleton className="h-6 w-16 rounded-lg" />
+      </>
+    );
+
   return (
     <>
       {user ? (
         <>
-          <Link href="/dashboard" prefetch={false} className={style}>
+          <Link href="/dashboard" className={style}>
             Dashboard
           </Link>
-          <Link
-            href="/dashboard/gifts"
-            prefetch={false}
-            className={`${style} hidden sm:block`}
-          >
+          <Link href="/dashboard/gifts" className={`${style} hidden sm:block`}>
             My Gifts
           </Link>
           <button
@@ -80,7 +87,7 @@ export default function AccountButton() {
           </button>
         </>
       ) : (
-        <Link href="/login" prefetch={false} className={style}>
+        <Link href="/login" className={style}>
           Sign in
         </Link>
       )}

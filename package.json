@@ -14,7 +14,8 @@
     "wrangbuild": "opennextjs-cloudflare build",
     "preview": "node scripts/open-next.mjs preview",
     "deploy": "node scripts/open-next.mjs deploy",
-    "test:checkout": "node --conditions=react-server --require tsx/cjs tests/checkout.test.cjs"
+    "test:checkout": "node --conditions=react-server --require tsx/cjs tests/checkout.test.cjs",
+    "test:load": "node --conditions=react-server --import tsx tests/load/run.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

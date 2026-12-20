@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Check, ChevronDown, UserRound } from "lucide-react";
+import { Bell, Check, ChevronDown, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Avatar from "./Avatar";
@@ -73,14 +73,18 @@ export default function HeaderActions({ name, email, avatar }: Props) {
         <div className="text-[15px]">
           <Link
             href="/dashboard/account"
+            aria-current={segment === "account" ? "page" : undefined}
             onClick={(event) =>
               event.currentTarget
                 .closest<HTMLElement>("[popover]")
                 ?.hidePopover()
             }
-            className="flex min-h-10 items-center gap-3 rounded-xl px-3 font-semibold hover:bg-[#fff5f8]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold hover:bg-[#fff5f8] max-lg:aria-[current=page]:bg-[#fde4ee] max-lg:aria-[current=page]:text-(--accent) lg:min-h-10"
           >
-            <UserRound size={18} aria-hidden /> My account
+            <Settings size={18} aria-hidden className="lg:hidden" />
+            <span className="lg:hidden">Settings</span>
+            <UserRound size={18} aria-hidden className="hidden lg:block" />
+            <span className="hidden lg:inline">My account</span>
           </Link>
           <SignOut compact />
         </div>

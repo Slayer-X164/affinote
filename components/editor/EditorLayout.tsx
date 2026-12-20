@@ -40,6 +40,7 @@ import {
 } from "./checkout";
 import { labelFor, type Template } from "./fields";
 import LivePreview from "./LivePreview";
+import { FieldsSkeleton, PreviewSkeleton } from "./EditorSkeleton";
 
 export type Draft = Record<string, string> | Config;
 
@@ -298,7 +299,7 @@ export default function EditorLayout({
                 >
                   <Link
                     href={href}
-                    prefetch={false}
+                    prefetch={fromDashboard ? null : false}
                     onNavigate={(event) => {
                       if (
                         (uploading || draft !== initialDraft.current) &&
@@ -333,12 +334,16 @@ export default function EditorLayout({
       </div>
       <Toaster />
       <main className="mx-auto grid w-[94%] max-w-[1200px] grid-cols-[minmax(0,1.08fr)_minmax(395px,1fr)] items-start gap-[4%]  pb-16 max-[821px]:block max-[821px]:w-[92%] max-[821px]:max-w-[600px]">
-        <LivePreview
-          id={template.id}
-          draft={draft}
-          expanded={expanded}
-          setExpanded={setExpanded}
-        />
+        {restoring ? (
+          <PreviewSkeleton />
+        ) : (
+          <LivePreview
+            id={template.id}
+            draft={draft}
+            expanded={expanded}
+            setExpanded={setExpanded}
+          />
+        )}
         <div
           className="min-w-0 pt-10 max-[821px]:pt-4 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50"
           inert={expanded}
@@ -359,6 +364,7 @@ export default function EditorLayout({
             <button
               className="hidden cursor-pointer  items-center gap-1.5 rounded-full bg-[#b74069] px-3 py-2 text-white max-[821px]:flex max-[381px]:text-xs"
               onClick={() => setExpanded(true)}
+              disabled={restoring}
             >
               <Eye size={16} /> Preview
             </button>
@@ -372,7 +378,7 @@ export default function EditorLayout({
             disabled={busy || restoring}
             ref={fields}
           >
-            {children}
+            {restoring ? <FieldsSkeleton /> : children}
           </fieldset>
           <div className="sticky bottom-0 z-5 bg-linear-to-t from-[#fef7f8]/90  to-transparent flex item-center justify-center pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:480px)]:static">
             <button
