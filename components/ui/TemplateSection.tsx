@@ -2,21 +2,33 @@
 
 import { useState } from "react";
 import type { Templates as Catalog } from "@/data/template";
-import TemplateCard from "./TemplateCard";
+import ExploreGiftCard from "./ExploreGiftCard";
 import MostUsed from "./MostUsed";
 
-export default function TemplateSection({templates:Templates,featured}:{templates:typeof Catalog;featured:string[]}) {
-const categories = ["all", ...new Set(Templates.flatMap((t) => t.category))];
+type LandingTemplate = (typeof Catalog)[number] & {
+  id: string;
+  image?: string;
+};
 
+export default function TemplateSection({
+  templates,
+  featured,
+}: {
+  templates: LandingTemplate[];
+  featured: string[];
+}) {
+  const categories = ["all", ...new Set(templates.flatMap((t) => t.category))];
 
   const [category, setCategory] = useState("all");
-  const filtered = Templates.filter(
+  const filtered = templates.filter(
     (t) => category === "all" || t.category.includes(category),
   );
 
   return (
     <div className="mx-[max(3%,(100%-1200px)/2)] max-[701px]:mx-[4%] mt-[37px] max-[701px]:mt-7">
-      <MostUsed items={featured.flatMap(id=>Templates.filter(t=>t.id===id))} />
+      <MostUsed
+        items={featured.flatMap((id) => templates.filter((t) => t.id === id))}
+      />
       <section
         id="explore"
         className="mt-[55px] scroll-mt-6 max-[701px]:mt-[22px]"
@@ -41,8 +53,20 @@ const categories = ["all", ...new Set(Templates.flatMap((t) => t.category))];
           ))}
         </div>
         <div className="grid grid-cols-4 gap-x-[15px] gap-y-6 max-[951px]:grid-cols-3 max-[701px]:grid-cols-2 max-[701px]:gap-x-2.5 max-[701px]:gap-y-3.5">
-          {filtered.map((t) => (
-            <TemplateCard key={t.id} {...t} />
+          {filtered.map((t, index) => (
+            <div className="@container" key={t.id}>
+              <ExploreGiftCard
+                gift={{
+                  id: t.id,
+                  title: t.title,
+                  description: t.description,
+                  image: t.image ?? t.previewImg,
+                  price: t.price,
+                  originalPrice: t.st_price,
+                }}
+                eager={index < 2}
+              />
+            </div>
           ))}
         </div>
       </section>
