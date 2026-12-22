@@ -3,6 +3,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -91,6 +92,10 @@ export default function EditorLayout({
   const accent =
     template.title.match(/(?:Love You|\S+(?: \d+\.\d+)?)$/)?.[0] ??
     template.title;
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [template.id]);
 
   function invalid(name: string, message: string) {
     const input = fields.current?.querySelector<HTMLElement>(
@@ -349,7 +354,7 @@ export default function EditorLayout({
           className="min-w-0 pt-10 max-[821px]:pt-4 [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50"
           inert={expanded}
         >
-          <div className="flex items-center justify-between text-sm font-medium text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-[#FEF7F8] max-[821px]:py-2.5">
+          <div className="flex items-center justify-between text-sm font-medium text-[#981638] max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-1 max-[821px]:bg-[#FEF7F8] max-[821px]:py-2.5">
             <span className="flex items-center gap-2 rounded-full  py-1.5 max-[381px]:px-2 max-[381px]:text-xs">
               <PencilLine size={15} aria-hidden /> Customize
               <span className="hidden sm:inline">template</span>
@@ -370,7 +375,7 @@ export default function EditorLayout({
               <Eye size={16} /> Preview
             </button>
           </div>
-          <h1 className="mt-3 mb-7  pr-[.65em] font-(family-name:--font-playfair-display) text-[clamp(32px,3.5vw,45px)] leading-[1.15] font-[550] tracking-[-.035em] text-balance max-[821px]:mt-1 max-[821px]:mb-5 max-[821px]:text-[clamp(25px,7.65vw,38px)]">
+          <h1 className="mt-2 mb-3  pr-[.65em] font-sans text-[clamp(32px,3.5vw,45px)] leading-[1.15] font-[650] tracking-[-.035em] text-balance max-[821px]:mt-4 max-[821px]:mb-3 max-[821px]:text-[clamp(25px,7.65vw,38px)]">
             {template.title.slice(0, -accent.length)}
             <HeadingAccent>{accent}</HeadingAccent>
           </h1>
@@ -381,9 +386,9 @@ export default function EditorLayout({
           >
             {restoring ? <FieldsSkeleton /> : children}
           </fieldset>
-          <div className="sticky bottom-0 z-5 bg-linear-to-t from-[#fef7f8]/90  to-transparent flex item-center justify-center pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:480px)]:static">
+          <div className="sticky bottom-0 z-5 bg-linear-to-t from-[#fef7f8]/50  to-transparent flex item-center justify-center pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:480px)]:static">
             <button
-              className="group flex min-h-[60px] w-[80%] cursor-pointer items-center justify-center gap-3 rounded-2xl border border-[#ad174f] bg-linear-to-br from-[#cf2863] to-[#a80f4b] px-4 py-3 text-[17px] font-semibold tracking-tight text-white shadow-[inset_0_1px_0_#ffffff38,0_7px_18px_#ac124535] transition enabled:hover:brightness-105 enabled:active:scale-[.99] motion-reduce:transition-none max-[420px]:gap-2 max-[420px]:px-3 max-[420px]:text-base max-[359px]:text-sm"
+              className="group flex min-h-[60px] w-[80%] cursor-pointer items-center justify-center gap-3 rounded-2xl border border-[#ad174f] bg-linear-to-br from-[#cf2863] to-[#a80f4b] px-4 py-3 text-[15px] font-semibold tracking-tight text-white shadow-[inset_0_1px_0_#ffffff38,0_7px_18px_#ac124535] transition enabled:hover:brightness-105 enabled:active:scale-[.99] motion-reduce:transition-none max-[420px]:gap-2 max-[420px]:px-3 max-[420px]:text-base max-[359px]:text-sm"
               type="button"
               onClick={() => void submit("checkout")}
               disabled={uploading || busy || restoring}

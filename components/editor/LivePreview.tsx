@@ -52,7 +52,7 @@ export default function LivePreview({
   // tan(atan2(length, 1px)) converts the fitted length into a unitless scale.
   return (
     <aside
-      className="sticky max-[821]:my-10 top-0 h-[calc(100dvh-69px)] min-h-[380px] max-[821px]:relative max-[821px]:h-[min(59svh,550px)] max-[821px]:min-h-[330px] data-[expanded=true]:z-[9999]"
+      className="sticky max-[821]:my-5 top-0 h-[calc(100dvh-69px)] min-h-[380px] max-[821px]:relative max-[821px]:h-[min(59svh,550px)] max-[821px]:min-h-[330px] data-[expanded=true]:z-[9999]"
       aria-label="Live preview"
       data-expanded={expanded}
     >
