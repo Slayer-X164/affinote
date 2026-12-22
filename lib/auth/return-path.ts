@@ -8,6 +8,11 @@ const route = new RegExp(
 export function returnPath(value?: string | null) {
   return value && route.test(value) ? value : "/dashboard";
 }
+
+export function signInDestination(role: string, value?: string | null) {
+  const target = returnPath(value);
+  return target === "/dashboard" && role === "ADMIN" ? "/admin" : target;
+}
 export function failedPath(value?: string | null) {
   const target = returnPath(value);
   return target.startsWith("/edit/")

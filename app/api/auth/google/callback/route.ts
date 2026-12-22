@@ -1,4 +1,4 @@
-import { returnPath, failedPath } from "@/lib/auth/return-path";
+import { signInDestination, failedPath } from "@/lib/auth/return-path";
 import { getOidcConfig, googleCallbackUrl } from "@/lib/auth/oidc";
 import { createLoginSession, sessionCookie } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
@@ -16,7 +16,7 @@ const googleProfile = z.object({
 
 export async function GET(request: NextRequest) {
   const cookie = request.cookies;
-  const target = returnPath(cookie.get("oidc_return")?.value);
+  const target = cookie.get("oidc_return")?.value;
   const storedVerifier = cookie.get("oidc_code_verifier");
   const storedState = cookie.get("oidc_state");
   const storedNonce = cookie.get("oidc_nonce");
@@ -49,7 +49,8 @@ export async function GET(request: NextRequest) {
       cookie.get(sessionCookie)?.value,
     );
 
-    response = NextResponse.redirect(new URL(target, callback), 303);
+    const destination = signInDestination(session.role, target);
+    response = NextResponse.redirect(new URL(destination, callback), 303);
     response.cookies.set(sessionCookie, session.token, {
       httpOnly: true,
       secure: callback.protocol === "https:",

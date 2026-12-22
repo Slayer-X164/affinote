@@ -76,6 +76,7 @@ export async function ownedGift(userId: string, id: string) {
       .select({
         id: instance.id,
         templateId: instance.templateId,
+        title:sql<string|null>`(select value->>'title' from store_config where key='template:'||template_instance.template_id)`,
         paid: instance.paid,
         orderId: instance.razorpayOrderId,
         price: sql<number>`coalesce(

@@ -8,7 +8,7 @@ export default defineConfig({
   out: "./db/migrations",
   schemaFilter: ["public"],
   tablesFilter: [
-    "users",
+    "users", "store_config", "store_visits", "admin_activity",
     "auth_identities",
     "sessions",
     "template_instance",

@@ -7,12 +7,12 @@ import { componentMap, type TemplateKey } from "@/components/templates/catalog";
 import GameLoader from "@/components/templates/christmas-together/GameLoader";
 
 export function Preview({
-  gift,
+  gift,published=true,
   editHref,
   children,
   className,
 }: {
-  gift: { id: string; title: string };
+  published?:boolean;gift: { id: string; title: string };
   editHref: string;
   children?: ReactNode;
   className: string;
@@ -22,7 +22,7 @@ export function Preview({
   const Template =
     gift.id === "christmas-together"
       ? GameLoader
-      : componentMap[gift.id as TemplateKey];
+      : componentMap[gift.id.split("--")[0] as TemplateKey];
 
   return (
     <>
@@ -50,13 +50,13 @@ export function Preview({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white px-4 py-3">
           <strong className="mr-auto">{gift.title}</strong>
-          <Link
+          {published&&<Link
             href={editHref}
             prefetch={false}
             className="rounded-xl bg-[#b84e6c] px-3 py-2 font-semibold text-white"
           >
             Customize
-          </Link>
+          </Link>}
           <button
             className="cursor-pointer p-2"
             aria-label="Close preview"

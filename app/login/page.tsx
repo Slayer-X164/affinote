@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
+import { signInDestination } from "@/lib/auth/return-path";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -17,16 +18,16 @@ export default async function Login({
 }) {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (token && /^[\w-]{43}$/.test(token)) {
-    let signedIn = false;
+    let user;
     try {
       const { getSessionUser } = await import("@/lib/auth/session");
-      signedIn = !!(await getSessionUser(token));
+      user = await getSessionUser(token);
     } catch (error) {
       // Keep the sign-in page available if a stale session or a temporary
       // database outage prevents the existing session from being checked.
       console.error("login_session_check_failed", error);
     }
-    if (signedIn) redirect("/dashboard");
+    if (user) redirect(signInDestination(user.role));
   }
 
   const { error } = await searchParams;

@@ -7,7 +7,7 @@ import { CollectionResults } from "../_components/CollectionBrowser";
 import GiftOffer from "../_components/GiftOffer";
 
 export const metadata = { title: "Explore Gifts" };
-type Gift = (typeof catalogue)[number];
+type Gift = Awaited<ReturnType<typeof catalogue>>[number];
 
 const nunito = Nunito({ subsets: ["latin"] });
 
@@ -65,11 +65,11 @@ function ExploreGiftCard({ gift, eager }: { gift: Gift; eager: boolean }) {
   );
 }
 
-export default function ExploreGiftsPage() {
+export default async function ExploreGiftsPage() {
   return (
     <CollectionResults
       gridClassName={nunito.className}
-      items={catalogue.map((gift, index) => ({
+      items={(await catalogue()).map((gift, index) => ({
         id: gift.id,
         title: gift.title,
         category: gift.category,

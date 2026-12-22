@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { checkoutPolicy } from "@/lib/admin/store";
 import { withDb } from "@/db";
 import { giftDrafts, templateInstance as gifts } from "@/db/schema";
 import {
@@ -20,6 +21,7 @@ export const POST = api(async (req) => {
       data: z.unknown(),
       checkoutKey: uuid,
       draftId: uuid.optional(),
+      visit: uuid.optional().catch(undefined),
     })
     .parse(await req.json());
   const template = templateFor(body.template_id);
@@ -39,17 +41,21 @@ export const POST = api(async (req) => {
   );
   return withDb((db) =>
     db.transaction(async (tx) => {
+      const policy = await checkoutPolicy(tx, template.id);
+      if (!policy)
+        throw new RequestError(409, "This gift is temporarily unavailable.");
       const [created] = await tx
         .insert(gifts)
         .values({
           // Delivery during rollout uses only the authenticated address.
           email:
-            process.env.CHECKOUT_DELIVERY_EMAILS === "false"
+            !policy.delivery || process.env.CHECKOUT_DELIVERY_EMAILS === "false"
               ? null
               : (user?.email ?? null),
           templateId: template.id,
           data,
           userId: user?.id ?? null,
+          visitorId: body.visit ?? null,
           paid: template.isFree,
           checkoutKey: body.checkoutKey,
         })

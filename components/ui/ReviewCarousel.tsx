@@ -52,7 +52,7 @@ const reviews = [
   },
 ];
 
-export default function ReviewCarousel() {
+export default function ReviewCarousel({heading="What people are saying"}:{heading?:string}) {
   const [first, setFirst] = useState(0);
   const touchStart = useRef(0);
 
@@ -66,7 +66,7 @@ export default function ReviewCarousel() {
       aria-roledescription="carousel"
       className="mx-auto my-[clamp(64px,9vw,116px)] w-[92%] max-w-[1120px] text-center @container"
     >
-      <LandingHeading title="What people are" accent="saying" />
+      <LandingHeading title={heading.split(" ").slice(0,-1).join(" ")} accent={heading.split(" ").at(-1)!} />
       <svg
         aria-hidden
         viewBox="0 0 110 18"

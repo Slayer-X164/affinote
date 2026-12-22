@@ -6,6 +6,7 @@ import {
   paymentAttempts as attempts,
   templateInstance as gifts,
 } from "@/db/schema";
+import {checkoutPolicy} from "@/lib/admin/store";
 import { RequestError } from "./access";
 import { promoteGiftPhotos } from "@/lib/media/promote";
 import {
@@ -29,6 +30,7 @@ export async function startOrder(
     db.transaction(async (tx) => {
       const [gift] = await tx
         .select({
+          templateId:gifts.templateId,
           paid: gifts.paid,
           order: gifts.razorpayOrderId,
           price: sql<number>`(select round(price::numeric*100)::int from public.templates where template_id=template_instance.template_id)`,
@@ -38,6 +40,7 @@ export async function startOrder(
         .for("update");
       if (!gift) throw new RequestError(404, "Gift not found.");
       if (gift.paid) return { paid: true };
+      if(!(await checkoutPolicy(tx,gift.templateId))) throw new RequestError(409,"This gift is temporarily unavailable.");
       const [active] = await tx
         .select()
         .from(attempts)

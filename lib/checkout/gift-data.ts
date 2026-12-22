@@ -13,9 +13,10 @@ import { ensurePhoto, photoOwner, validatePhoto } from "@/lib/media/r2";
 import { RequestError } from "./access";
 
 export function templateFor(id: unknown) {
-  const template = Templates.find((t) => t.id === id);
+  if(typeof id !== 'string' || !/^[a-z0-9_]+(?:-[a-z0-9_]+)*(?:--[a-f0-9]{16})?$/.test(id)) throw new RequestError(404,"Template not found.");
+  const template = Templates.find((t) => t.id === id.split('--')[0] && (id===t.id||(!t.isFree&&t.id!==slug)));
   if (!template) throw new RequestError(404, "Template not found.");
-  return template;
+  return {...template,id};
 }
 function uploadFolder(template: Template, owner?: string) {
   const key = owner

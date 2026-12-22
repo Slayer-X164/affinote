@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Templates } from "@/data/template";
+import type { Templates } from "@/data/template";
 
-export default function NewlyLaunched() {
-  const template = Templates.find((item) => item.id === "christmas-together");
+export default function NewlyLaunched({template}:{template?:(typeof Templates)[number]}) {
   if (!template) return null;
 
   return (
@@ -46,8 +45,7 @@ export default function NewlyLaunched() {
             {template.title}
           </h3>
           <p className="mt-[1.25cqw] text-[clamp(15px,1.79cqw,23px)] leading-[1.34] tracking-[-.012em] max-[701px]:mt-2">
-            Walk hand in hand through a snowy village filled with your photos,
-            little gifts and a Christmas letter.
+            {template.description}
           </p>
           
           <Link

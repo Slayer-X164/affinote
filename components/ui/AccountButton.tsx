@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Skeleton, { LoadingStatus } from "./Skeleton";
+import { signInDestination } from "@/lib/auth/return-path";
 
-type User = { name: string | null; email: string };
+type User = { name: string | null; email: string; role: string };
 
 export default function AccountButton() {
   const [user, setUser] = useState<User | null>();
@@ -71,8 +72,8 @@ export default function AccountButton() {
     <>
       {user ? (
         <>
-          <Link href="/dashboard" className={style}>
-            Dashboard
+          <Link href={signInDestination(user.role)} className={style}>
+            {user.role === "ADMIN" ? "Admin panel" : "Dashboard"}
           </Link>
           <Link href="/dashboard/gifts" className={`${style} hidden sm:block`}>
             My Gifts

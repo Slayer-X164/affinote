@@ -14,7 +14,7 @@ async function initialise(pool, visits, legacyBuyers) {
     CREATE INDEX auth_user ON auth_identities(user_id);
     CREATE TABLE sessions(id text PRIMARY KEY,user_id uuid REFERENCES users,created_at timestamptz,expires_at timestamptz);
     CREATE INDEX session_expiry ON sessions(expires_at);
-    CREATE TABLE templates (template_id text PRIMARY KEY,price numeric);
+    CREATE TABLE templates (template_id text PRIMARY KEY,price numeric,st_price integer,is_free boolean);
     INSERT INTO templates VALUES('christmas-together',129);
     CREATE TABLE template_instance(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),template_id text NOT NULL,data jsonb,paid boolean NOT NULL DEFAULT false,
       created_at timestamp DEFAULT now(),visitor_id text,payment_id text,razorpay_order_id text,email text);
@@ -27,7 +27,7 @@ async function initialise(pool, visits, legacyBuyers) {
       [legacyBuyers],
     );
   }
-  for (const name of ["template-instance-owner", "checkout", "finalize-checkout"]) {
+  for (const name of ["template-instance-owner", "checkout", "finalize-checkout", "admin"]) {
     await pool.query(readFileSync("db/sql/" + name + ".sql", "utf8"));
   }
   if (visits) {

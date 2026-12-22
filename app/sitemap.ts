@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
-import { Templates } from "@/data/template";
+import {storefront} from "@/lib/admin/store";
+export const dynamic="force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+ const {items:Templates}=await storefront();
   const baseUrl = "https://affinote.site";
 
   const staticRoutes = ["", "/privacy", "/terms", ...Templates.map(({ id }) => `/edit/${id}`)];

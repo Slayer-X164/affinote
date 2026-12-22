@@ -3,7 +3,7 @@ import CollectionBrowser from "../_components/CollectionBrowser";
 import PageHeading from "../_components/PageHeading";
 import type { ReactNode } from "react";
 
-export default function Layout({ children }: { children: ReactNode }) {
+export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <PageHeading
@@ -12,7 +12,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       />
       <CollectionBrowser
         kind="templates"
-        categories={[...new Set(catalogue.flatMap((gift) => gift.category))]}
+        categories={[...new Set((await catalogue()).flatMap((gift) => gift.category))]}
       >
         {children}
       </CollectionBrowser>

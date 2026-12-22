@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 
 const storageKey = "affinote:paid-users";
-const maxAge = 5 * 60 * 1000;
 const formatter = new Intl.NumberFormat("en-IN");
 type Total = { count: number; savedAt: number };
 let lastTotal: Total | undefined;
@@ -51,12 +50,10 @@ export default function PaidCustomer() {
     let disposed = false;
     let frame = 0;
     const saved = readTotal();
-    const fresh = saved && Date.now() - saved.savedAt < maxAge;
-    const request = fresh
-      ? Promise.resolve(saved)
-      : (pending ??= fetchTotal().finally(() => {
-          pending = undefined;
-        }));
+    // Recheck the shared server count on mount. Keep the local copy for outages.
+    const request = (pending ??= fetchTotal().finally(() => {
+      pending = undefined;
+    }));
 
     request
       .catch(() => saved)

@@ -35,7 +35,7 @@ export function recipientPhotos<T extends Draft>(
   data: T,
   giftId: string,
 ): T {
-  const template = Templates.find((t) => t.id === templateId);
+  const template = Templates.find((t) => t.id === templateId.split("--")[0]);
   if (!template || !data) return data;
   return mapPhotos(template, data, (source) =>
     mediaRef.safeParse(source).success ? source + "?gift=" + giftId : source,
@@ -49,7 +49,7 @@ export function includesPhoto(
   data: unknown,
   source: string,
 ) {
-  const template = Templates.find((t) => t.id === templateId);
+  const template = Templates.find((t) => t.id === templateId.split("--")[0]);
   if (!template || !data || typeof data !== "object") return false;
   if (templateId === slug) {
     const memories = (data as Config).memories;
@@ -66,7 +66,7 @@ export function includesPhoto(
 }
 
 export function photoRefs(templateId: string, data: unknown) {
-  const template = Templates.find((t) => t.id === templateId);
+  const template = Templates.find((t) => t.id === templateId.split("--")[0]);
   if (!template || !data || typeof data !== "object") return [];
   const values: unknown[] =
     templateId === slug

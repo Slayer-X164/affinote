@@ -47,6 +47,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <h3>Information created automatically</h3>
+      <p>Store analytics use a random daily tab identifier in session storage, the gift design viewed and a broad referral category. We link that identifier to checkouts to measure how many visits lead to a purchase. We skip this measurement when your browser sends Do Not Track.</p>
       <ul>
         <li>
           Authentication cookies and session identifiers that keep you signed

@@ -33,6 +33,7 @@ export async function getSessionUser(token?: string) {
         name: users.name,
         email: users.email,
         avatar: users.avatar,
+        role: users.role,
       })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))
@@ -61,7 +62,7 @@ export async function createLoginSession(
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + sessionLifetimeMs);
 
-  await withDb((db) =>
+  const role = await withDb((db) =>
     db.transaction(async (tx) => {
       // Serialize first logins for this identity across concurrent callbacks.
       const key = provider + ":" + providerUserId;
@@ -88,21 +89,24 @@ export async function createLoginSession(
         .returning({ userId: authIdentities.userId });
 
       let userId: string;
+      let userRole: typeof users.$inferSelect.role;
       if (identity) {
         userId = identity.userId;
         const [updated] = await tx
           .update(users)
           .set({ ...profile, updatedAt: sql`now()` })
           .where(and(eq(users.id, userId), isNull(users.deletedAt)))
-          .returning({ id: users.id });
+          .returning({ role: users.role });
         if (!updated) throw new Error("Account unavailable");
+        userRole = updated.role;
       } else {
         // A duplicate email must roll back, never link a different identity.
         const [user] = await tx
           .insert(users)
           .values(profile)
-          .returning({ id: users.id });
+          .returning({ id: users.id, role: users.role });
         userId = user.id;
+        userRole = user.role;
         await tx.insert(authIdentities).values({
           provider,
           providerUserId,
@@ -133,8 +137,9 @@ export async function createLoginSession(
         userId,
         expiresAt: expires.toISOString(),
       });
+      return userRole;
     }),
   );
 
-  return { token, expires };
+  return { token, expires, role };
 }

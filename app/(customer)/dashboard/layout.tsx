@@ -24,7 +24,7 @@ export const revalidate = 0;
 async function CustomerHeader() {
   const user = await getCustomer();
   return (
-    <HeaderActions name={user.name} email={user.email} avatar={user.avatar} />
+    <HeaderActions admin={user.role==="ADMIN"} name={user.name} email={user.email} avatar={user.avatar} />
   );
 }
 

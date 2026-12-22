@@ -24,6 +24,7 @@ import {
   type Config,
 } from "@/components/templates/christmas-together/schema";
 import Navbar from "@/components/ui/Navbar";
+import { currentVisit } from "@/components/ui/StoreVisit";
 import { HeadingAccent } from "@/components/ui/LandingHeading";
 import { useLocalPhotos } from "@/lib/uploadImages";
 import { mapPhotos } from "@/lib/media/references";
@@ -184,7 +185,7 @@ export default function EditorLayout({
             checkoutKey: snapshot.checkoutKey,
             ...(intent === "save"
               ? { id: snapshot.draftId }
-              : { draftId: snapshot.draftId }),
+              : { draftId: snapshot.draftId, visit: currentVisit() }),
           }),
         },
       );

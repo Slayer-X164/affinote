@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/v/",        
           "/payment",
-          "/api/",
+          "/api/", "/admin",
         ],
       },
     ],

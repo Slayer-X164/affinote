@@ -1,7 +1,8 @@
-import { MostUsedTemplates } from "@/data/mostUsed";
+import type {Templates} from "@/data/template";
 import MostUsedTemplateCard from "./MostUsedTemplateCard";
 
-export default function MostUsed() {
+export default function MostUsed({items:MostUsedTemplates}:{items:typeof Templates}) {
+ if(!MostUsedTemplates.length)return null;
   return (
     <section>
       <h2 className="font-[530] tracking-[-.045em] text-[29px] leading-9 max-[701px]:text-2xl max-[701px]:leading-[31px]">

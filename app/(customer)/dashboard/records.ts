@@ -1,6 +1,7 @@
 import "server-only";
 
-import { Templates } from "@/data/template";
+import {products} from "@/lib/admin/store";
+import {withDb} from "@/db";
 import { getAccountGifts, type GiftView } from "@/lib/account-gifts";
 import { getCustomer } from "./customer";
 
@@ -13,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 export async function getDashboardRecords(view: GiftView = "all") {
   const user = await getCustomer();
-  const rows = await getAccountGifts(user, view);
+  const [rows,Templates]=await Promise.all([getAccountGifts(user,view),withDb(products)]);
   const gifts = rows.map(
     ({
       id,
@@ -43,7 +44,7 @@ export async function getDashboardRecords(view: GiftView = "all") {
           ? "/dashboard/gift.svg"
           : templateId === "christmas-together"
             ? template.previewImg
-            : `/landing/gifts/${templateId}.webp`,
+            : template.image,
         date: date?.toISOString() ?? "",
         displayDate: date ? dateFormat.format(date) : "Date unavailable",
         status,

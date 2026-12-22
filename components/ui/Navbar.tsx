@@ -7,10 +7,10 @@ import Brand from "./Brand";
 import AccountButton from "./AccountButton";
 
 export default function Navbar({
-  showAccount = false,
+  showAccount = false,brand,logo,
   children,
 }: {
-  showAccount?: boolean;
+  showAccount?: boolean;brand?:string;logo?:string;
   children?: ReactNode;
 }) {
   const [menu, setMenu] = useState<"contact" | null>(null);
@@ -37,7 +37,7 @@ export default function Navbar({
         className="relative mx-auto flex max-w-[1200px] flex-wrap items-center justify-between"
       >
         <div className="flex h-[67px] items-center max-[701px]:h-[60px]">
-          <Brand />
+          <Brand brand={brand} logo={logo}/>
         </div>
         {children}
         <div className="flex items-center gap-3 max-[701px]:gap-[7px]">

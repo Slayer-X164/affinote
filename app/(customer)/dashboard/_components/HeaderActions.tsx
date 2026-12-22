@@ -11,9 +11,9 @@ const control =
 const panel =
   "absolute bottom-auto left-auto top-[calc(max(1em,env(safe-area-inset-top))+max(44px,2.9em)+14px)] max-[480px]:top-[calc(max(.5em,env(safe-area-inset-top))+58px)] right-[5.8vw] lg:right-[clamp(28px,3vw,64px)] lg:top-[calc(2.1em+max(44px,2.9em)+10px)] m-0 w-[min(88vw,304px)] rounded-[20px] border border-[#eee4e8] bg-white text-inherit shadow-[0_12px_44px_#3506111a]";
 
-type Props = { name: string | null; email: string; avatar: string | null };
+type Props = { admin:boolean; name: string | null; email: string; avatar: string | null };
 
-export default function HeaderActions({ name, email, avatar }: Props) {
+export default function HeaderActions({ admin,name, email, avatar }: Props) {
   const segment = useSelectedLayoutSegment();
   const displayName = name?.trim() || email.split("@")[0];
 
@@ -70,7 +70,7 @@ export default function HeaderActions({ name, email, avatar }: Props) {
           <h2 className="text-base font-semibold">{displayName}</h2>
           <p className="mt-0.5 text-sm text-(--muted)">{email}</p>
         </div>
-        <div className="text-[15px]">
+        <div className="text-[15px]">{admin && <Link href="/admin" className="block p-3 font-semibold text-rose-700">Admin panel</Link>}
           <Link
             href="/dashboard/account"
             aria-current={segment === "account" ? "page" : undefined}

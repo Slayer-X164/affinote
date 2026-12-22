@@ -1,11 +1,11 @@
 "use client";
 
-export default function ScrollButton() {
+export default function ScrollButton({label,target}:{label:string;target:string}) {
   return (
     <button
-      className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white motion-safe:transition motion-safe:duration-180 motion-safe:hover:-translate-y-[3px] motion-safe:hover:shadow-[0_10px_26px_#94244d16] relative mt-[68px] h-[52px] w-[268px] max-w-full cursor-pointer rounded-[15px] text-[21px] font-bold tracking-[-.014em] hover:brightness-93 max-[701px]:mt-[58px] max-[701px]:h-[46px] max-[701px]:w-[220px] max-[701px]:text-[18px]"
+      className="bg-[linear-gradient(112deg,#b74970,#be3e67_50%,#b34c71)] text-white motion-safe:transition motion-safe:duration-180 motion-safe:hover:-translate-y-[3px] motion-safe:hover:shadow-[0_10px_26px_#94244d16] relative mt-[68px] min-h-[52px] w-[268px] wrap-anywhere px-3 py-2 max-w-full cursor-pointer rounded-[15px] text-[21px] font-bold tracking-[-.014em] hover:brightness-93 max-[701px]:mt-[58px] max-[701px]:min-h-[46px] max-[701px]:w-[220px] max-[701px]:text-[18px]"
       onClick={() =>
-        document.getElementById("explore")?.scrollIntoView({
+        document.getElementById(target.slice(1))?.scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
             .matches
             ? "instant"
@@ -60,7 +60,7 @@ export default function ScrollButton() {
           <path stroke="#b04b62" d="M74 10 73 3m17 13 4-7m2 12 7-4m-4 11 8 1" />
         </g>
       </svg>
-      Explore Gifts
+      {label}
     </button>
   );
 }

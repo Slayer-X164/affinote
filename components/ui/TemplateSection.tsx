@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Templates } from "@/data/template";
+import type { Templates as Catalog } from "@/data/template";
 import TemplateCard from "./TemplateCard";
 import MostUsed from "./MostUsed";
 
+export default function TemplateSection({templates:Templates,featured}:{templates:typeof Catalog;featured:string[]}) {
 const categories = ["all", ...new Set(Templates.flatMap((t) => t.category))];
 
-export default function TemplateSection() {
+
   const [category, setCategory] = useState("all");
   const filtered = Templates.filter(
     (t) => category === "all" || t.category.includes(category),
@@ -15,7 +16,7 @@ export default function TemplateSection() {
 
   return (
     <div className="mx-[max(3%,(100%-1200px)/2)] max-[701px]:mx-[4%] mt-[37px] max-[701px]:mt-7">
-      <MostUsed />
+      <MostUsed items={featured.flatMap(id=>Templates.filter(t=>t.id===id))} />
       <section
         id="explore"
         className="mt-[55px] scroll-mt-6 max-[701px]:mt-[22px]"

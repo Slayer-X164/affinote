@@ -60,7 +60,7 @@ const sections: Record<string, Record<string, string>> = {
 export function groupFields(template: Template) {
   const groups: { title: string; fields: Field[] }[] = [];
   for (const field of template.fields) {
-    const title = sections[template.id]?.[field.name];
+    const title = sections[template.id.split("--")[0]]?.[field.name];
     if (!groups.length || title)
       groups.push({ title: title || "Your message", fields: [] });
     groups[groups.length - 1].fields.push(field);

@@ -41,11 +41,11 @@ declare global {
 
 export default function PaymentPage({
   instanceID,
-  templateId,
+  templateId,title,
   amount,
 }: {
   instanceID: string;
-  templateId: string;
+  templateId: string; title:string|null;
   amount: number;
 }) {
   const router = useRouter();
@@ -64,7 +64,7 @@ export default function PaymentPage({
     (template) => template.id === templateId,
   );
   const templateName =
-    selectedTemplate?.title ??
+    title??selectedTemplate?.title ??
     templateId?.replaceAll("-", " ") ??
     "Selected template";
 

@@ -1,7 +1,8 @@
 import PaidCustomer from "./PaidCustomer";
 import ScrollButton from "./ScrollButton";
 
-export default function Hero() {
+export default function Hero({content}:{content:import("@/lib/admin/model").Content}) {
+ const title=content.headline.split(" ");
   return (
     <section className="relative isolate mx-auto max-w-[1250px] px-3 pt-8 text-center max-[701px]:pt-6 my-14">
       <div
@@ -15,13 +16,11 @@ export default function Hero() {
       <PaidCustomer />
       <h1 className="mt-3 mb-1 text-[clamp(44px,6.28vw,78px)] leading-[1.095] font-[530] tracking-[-.052em] max-[701px]:mt-4 max-[701px]:mb-2.5 max-[701px]:text-[7.9vw] max-[701px]:leading-[1.18]">
         <em className="font-(family-name:--font-playfair-display) text-[1.2em] leading-[1.04] font-semibold tracking-[-.068em] text-[#b8446b] [word-spacing:.07em] max-[701px]:block max-[701px]:text-[1.55em] max-[701px]:leading-[1.18] max-[701px]:tracking-[-.06em]">
-          Create Memories
-        </em>{" "}
-        that
-        <br className="max-[701px]:hidden" /> live on Web Forever
+          {title.slice(0,2).join(" ")}
+        </em>{" "}{title[2]} <br className="max-[701px]:hidden" />{title.slice(3).join(" ")}
       </h1>
       <p className="text-[clamp(16px,1.85vw,21px)] leading-7 text-[#1f1b25] max-[951px]:text-[1.9vw] max-[701px]:mx-auto max-[701px]:max-w-[82%] max-[701px]:text-[15px] max-[701px]:leading-[1.45] max-[701px]:text-balance max-[381px]:text-[14px]">
-        No coding needed. Customize live and get your personal shareable link.
+        {content.subtitle}
       </p>
       <svg
         className="absolute -z-1 w-[min(7.7vw,90px)] fill-none stroke-[#c74758] stroke-[1.65] [stroke-linecap:round] [stroke-linejoin:round] max-[701px]:w-[10vw] max-[701px]:bottom-[117px] top-[173px] left-[7.8%] max-[951px]:left-[5%] max-[951px]:top-[148px] max-[701px]:top-auto max-[701px]:left-[4%]"
@@ -43,7 +42,7 @@ export default function Hero() {
         <circle cx="30" cy="20" r="2.2" />
         <path d="M17 42c-1-6-4-14 1-13q4 0 4 6c7-5 11 2 6 4Z" />
       </svg>
-      <ScrollButton />
+      <ScrollButton label={content.button} target={content.link}/>
       <div className="flex items-center justify-center [&>span+span]:before:content-['•'] [&>span+span]:before:mx-[.72em] [&>span+span]:before:text-[.75em] [&>span+span]:before:align-[.12em] mt-[17px] text-[#684f5b] leading-6 max-[701px]:text-[min(3.52vw,14px)] max-[701px]:mt-3 max-[701px]:[&>span+span]:before:mx-[.55em]">
         <span>No Login Required</span>
         <span>Pay Once</span>

@@ -8,3 +8,6 @@ export * from "./gift-drafts";
 export * from "./payment-attempts";
 export * from "./capture-events";
 export * from "./delivery-jobs";
+export * from "./store-config";
+export * from "./store-visits";
+export * from "./admin-activity";

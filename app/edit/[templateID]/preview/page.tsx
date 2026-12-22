@@ -74,7 +74,7 @@ export default function PreviewPage() {
       </div>
     );
   }
-  const Template = componentMap[templateID as TemplateKey];
+  const Template = componentMap[templateID.split("--")[0] as TemplateKey];
   return Template ? (
     <div data-embedded className="min-h-dvh">
       <Template {...(draft as Record<string, string>)} />

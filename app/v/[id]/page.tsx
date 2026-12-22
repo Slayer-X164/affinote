@@ -40,7 +40,7 @@ export default async function ViewPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const TemplateComponent = componentMap[data.template_id as TemplateKey];
+  const TemplateComponent = componentMap[data.template_id.split("--")[0] as TemplateKey];
 
   if (data.template_id !== slug && !TemplateComponent) {
     return (

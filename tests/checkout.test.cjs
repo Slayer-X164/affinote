@@ -35,6 +35,14 @@ function mock(path, exports) {
   const filename = require.resolve(path);
   require.cache[filename] = { filename, id: filename, loaded: true, exports };
 }
+mock("next/navigation", {
+  redirect: (path) => {
+    throw new Error("redirect " + path);
+  },
+  notFound: () => {
+    throw new Error("not found");
+  },
+});
 mock("next/headers", {
   cookies: async () => ({
     get: (key) => ({ value: key === "gift_upload" ? guest : token }),
@@ -44,7 +52,12 @@ mock("next/headers", {
     },
   }),
 });
-mock("../lib/ratelimit.ts", { allowCheckout: async () => true });
+mock("../lib/ratelimit.ts", {
+  allowCheckout: async () => true,
+  redis: { get: async () => null, set: async () => "OK" },
+  publicLimiter: { limit: async () => ({ success: true }) },
+  clientIp: () => "127.0.0.1",
+});
 mock("../lib/sendLinkViaEmail.ts", {
   sendTemplateEmail: async (email, id) => {
     if (deliveryError) throw new Error("offline");
@@ -165,10 +178,10 @@ test("checkout, recovery and payment isolation", async (t) => {
   const run = async (sql) => (await db.query(sql)).rows;
   await db.exec(`
  CREATE ROLE anon; CREATE ROLE authenticated;
- CREATE TABLE users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),email text unique,name text,avatar text,created_at timestamptz,role text,updated_at timestamptz,deleted_at timestamptz);
+ CREATE TABLE users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),email text unique,name text,avatar text,created_at timestamptz default now(),role text not null default 'CUSTOMER',updated_at timestamptz,deleted_at timestamptz);
  CREATE TABLE auth_identities(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,provider text,provider_user_id text,created_at timestamptz,last_login_at timestamptz,unique(provider,provider_user_id));
  CREATE TABLE sessions(id text PRIMARY KEY,user_id uuid,created_at timestamptz,expires_at timestamptz);
- CREATE TABLE templates (template_id text PRIMARY KEY,price numeric);
+ CREATE TABLE templates (template_id text PRIMARY KEY,price numeric,st_price integer,is_free boolean);
  INSERT INTO templates VALUES('christmas-together',129),('other',69);
  CREATE TABLE template_instance(id uuid primary key default gen_random_uuid(),template_id text not null,data jsonb,paid boolean not null default false,
  created_at timestamp default now(),visitor_id text,payment_id text,razorpay_order_id text,email text);
@@ -182,7 +195,7 @@ test("checkout, recovery and payment isolation", async (t) => {
  ('christmas-together','buyer@gmail.com',true,null,null),
  ('christmas-together','buyer@gmail.com',false,null,'order_legacy');
  `);
-  for (const file of ["template-instance-owner", "checkout"])
+  for (const file of ["template-instance-owner", "checkout", "admin"])
     await db.exec(readFileSync("db/sql/" + file + ".sql", "utf8"));
   await db.exec("set role anon");
   const published = await run(
@@ -231,6 +244,296 @@ test("checkout, recovery and payment isolation", async (t) => {
     /permission denied/,
   );
   await db.exec("reset role");
+  await t.test(
+    "Google callback uses the database role and preserves checkout",
+    async () => {
+      const email = "sign-in@example.org";
+      mock("openid-client", {
+        authorizationCodeGrant: async () => ({
+          claims: () => ({ sub: email, email, email_verified: true }),
+        }),
+      });
+      mock("../lib/auth/oidc.ts", {
+        googleCallbackUrl: () => new URL("/api/auth/google/callback", base),
+        getOidcConfig: async () => ({}),
+      });
+      const { GET } = require("../app/api/auth/google/callback/route.ts");
+      const { requireAdmin } = require("../lib/admin/access.ts");
+      const callback = async (target, destination) => {
+        const request = new NextRequest(base + "/api/auth/google/callback");
+        for (const key of ["oidc_state", "oidc_nonce", "oidc_code_verifier"])
+          request.cookies.set(key, "test");
+        if (target) request.cookies.set("oidc_return", target);
+        if (token) request.cookies.set("session_id", token);
+        const response = await GET(request);
+        assert.equal(response.status, 303);
+        assert.equal(response.headers.get("location"), base + destination);
+        token = response.cookies.get("session_id").value;
+      };
+      await assert.rejects(requireAdmin(), /redirect \/login/);
+      await callback(undefined, "/dashboard");
+      await callback("/admin", "/dashboard");
+      await assert.rejects(requireAdmin(), /not found/);
+      await db.exec(
+        "update users set role='ADMIN' where email='sign-in@example.org'",
+      );
+      await callback("/dashboard", "/admin");
+      assert.equal((await requireAdmin()).email, email);
+      await callback("https://example.org/", "/admin");
+      for (const path of [
+        "/edit/birthday?resume=",
+        "/payment?instance=",
+        "/success?instance=",
+      ]) {
+        const target = path + randomUUID();
+        await callback(target, target);
+      }
+      await db.exec(
+        "update users set role='CUSTOMER' where email='sign-in@example.org'",
+      );
+      await callback("/dashboard", "/dashboard");
+      token = undefined;
+    },
+  );
+  await t.test("admin API, store visibility and role revocation", async (t) => {
+    const admin = require("../app/(admin)/api/admin/[section]/route.ts");
+    const { defaults, initial, sections } = require("../lib/admin/model.ts");
+    const { storefront } = require("../lib/admin/store.ts");
+    const query = (section, body, origin = base) =>
+      (body ? admin.POST : admin.GET)(
+        new NextRequest(base + "/api/admin/" + section, {
+          method: body ? "POST" : "GET",
+          headers: { origin, "content-type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined,
+        }),
+        { params: Promise.resolve({ section: section.split("?")[0] }) },
+      );
+    const get = async (path) => {
+      const response = await query(path);
+      assert.equal(response.status, 200, path);
+      return response.json();
+    };
+    token = undefined;
+    assert.equal((await query("orders")).status, 401);
+    token = await login("admin@example.org");
+    for (const page of sections) {
+      assert.equal((await query(page)).status, 403);
+      assert.equal((await query(page, {})).status, 403);
+    }
+    await db.exec(
+      "update users set role='ADMIN' where email='admin@example.org'",
+    );
+    const matches = await get("orders?q=order_during&filter=Paid");
+    assert.deepEqual(
+      matches.rows.map((r) => r.ref),
+      ["order_during"],
+    );
+    assert.equal((await get("logs?q=order_during")).total, 1);
+    assert.equal((await get("orders?q=%25")).total, 0);
+    // The attempt was imported today. Report the guest sale on its original IST date.
+    await db.exec(
+      "update template_instance set created_at='2020-01-01 20:00:00' where razorpay_order_id='order_during'",
+    );
+    const legacy = await get("analytics?day=2020-01-02&days=1");
+    assert.equal(legacy.series.at(-1).revenue, 69);
+    assert.equal(legacy.series.at(-1).converted, 0);
+    const initialReport = await get("dashboard");
+    assert.equal(initialReport.totals.revenue, 3 * 129 + 69);
+    assert.equal(initialReport.estimates, 4);
+    assert.equal(initialReport.series.at(-1).paid, 3);
+    await db.exec(`update template_instance set user_id=(select id from users where email='sign-in@example.org')
+       where razorpay_order_id='order_during'`);
+    const buyers = await get("customers?q=sign-in&filter=buyers");
+    assert.equal(buyers.total, 1);
+    assert.equal(buyers.rows[0].recent[0].ref, "order_during");
+    const customerOrders = await get("orders?customer=" + buyers.rows[0].id);
+    assert.deepEqual(
+      customerOrders.rows.map((r) => r.ref),
+      ["order_during"],
+    );
+    assert.equal(
+      (await query("settings", defaults, "https://wrong.test")).status,
+      403,
+    );
+    assert.equal(
+      (await query("settings", { ...defaults, role: "ADMIN" })).status,
+      400,
+    );
+    for (const patch of [{ orders: false }, { maintenance: true }]) {
+      assert.equal(
+        (await query("settings", { ...defaults, ...patch })).status,
+        200,
+      );
+      assert.equal((await call(create, seed())).status, 409);
+    }
+    assert.equal(
+      (
+        await query("settings", {
+          ...defaults,
+          delivery: false,
+          name: "Gift shop",
+        })
+      ).status,
+      200,
+    );
+    const item = {
+      base: "flower-surprise",
+      published: false,
+      price: 89,
+      description: "A new gift",
+      title: "Celebration",
+      category: ["general"],
+    };
+    const newItem = await query("templates", item);
+    assert.equal(newItem.status, 200);
+    const { id } = await newItem.json();
+    const price = require("../app/api/get-price/route.ts").POST;
+    const gift = {
+      template_id: id,
+      visit: randomUUID(),
+      data: { start_message: "Hello", end_message: "Surprise!" },
+      checkoutKey: randomUUID(),
+    };
+    assert.ok(!(await storefront()).items.some((t) => t.id === id));
+    assert.equal((await call(price, gift)).status, 404);
+    assert.equal((await call(create, gift)).status, 409);
+    assert.equal(
+      (await query("templates", { ...item, id, published: true })).status,
+      200,
+    );
+    assert.equal((await storefront()).items.find((t) => t.id === id).price, 89);
+    assert.deepEqual(await (await call(price, gift)).json(), { price: 89 });
+    const snapshot = await (await call(create, gift)).json();
+    assert.equal(snapshot.template_id, id);
+    const {
+      rows: [created],
+    } = await db.query("select email from template_instance where id=$1", [
+      snapshot.id,
+    ]);
+    assert.equal(created.email, null);
+    const visit = require("../app/api/store-visit/route.ts").POST;
+    const tracking = { visit: gift.visit, source: "Direct", template: id };
+    for (const template of ["", id, id])
+      assert.equal((await call(visit, { ...tracking, template })).status, 200);
+    const report = await get("analytics?days=7&template=" + id);
+    assert.equal(report.series.length, 14);
+    assert.equal(report.series.at(-1).viewed, 1);
+    assert.equal(report.series.at(-1).started, 1);
+    assert.equal(report.series.at(-1).converted, 0);
+    assert.deepEqual(report.sources, [{ source: "Direct", count: 1 }]);
+    const content = { ...initial, featured: [id], headline: "New headline" };
+    assert.equal(
+      (
+        await query("content-editor", {
+          publish: true,
+          content: { ...content, featured: [id, id] },
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (await query("content-editor", { publish: false, content })).status,
+      200,
+    );
+    assert.equal((await storefront()).content.headline, initial.headline);
+    assert.equal(
+      (await query("content-editor", { publish: true, content })).status,
+      200,
+    );
+    assert.equal((await storefront()).content.headline, content.headline);
+    const editor = await get("content-editor");
+    assert.equal((await storefront()).prefs.name, "Gift shop");
+    assert.ok(!("brand" in editor));
+    assert.equal(editor.history[0].action, "Homepage published");
+    assert.equal(editor.history[1].action, "Homepage draft saved");
+    assert.equal((await query("templates", { ...item, id })).status, 200);
+    assert.equal(
+      (await call(order, { instanceID: snapshot.id, amount: 8900 })).status,
+      409,
+    );
+    await t.test(
+      "guest estimates, recorded prices and distinct converting visits",
+      async () => {
+        // Two captured orders in one visit, plus an untracked guest purchase.
+        await db.query(
+          `update template_instance set paid=true, payment_id='pay_first',
+        razorpay_order_id='order_first' where id=$1`,
+          [snapshot.id],
+        );
+        await db.query(
+          `insert into template_instance
+        (template_id,paid,visitor_id,checkout_key,payment_id,razorpay_order_id) values
+        ($1,true,$2,gen_random_uuid(),'pay_second','order_second'),
+        ($1,true,null,null,'pay_guest','order_guest'),
+        ($1,true,null,null,'  ','order_incomplete'),
+        ($1,true,null,null,'pay_missing_order',null),
+        ($1,false,null,null,'pay_pending','order_pending')`,
+          [id, gift.visit],
+        );
+        await db.query(
+          `insert into payment_attempts(instance_id,order_id,amount,state,legacy)
+        select id,razorpay_order_id,case when checkout_key is not null then 4525 end,
+          case when paid then 'captured' else 'pending' end,checkout_key is null
+        from template_instance where template_id=$1 and razorpay_order_id is not null
+          and razorpay_order_id<>'order_guest'`,
+          [id],
+        );
+        await call(visit, { ...tracking, visit: randomUUID(), template: "" });
+        const daily = (await get("analytics?template=" + id)).series.at(-1);
+        assert.equal(daily.paid, 4);
+        assert.equal(daily.visits, 1);
+        assert.equal(daily.converted, 1);
+        assert.equal(daily.estimates, 2);
+        assert.equal(daily.revenue, 2 * 45.25 + 2 * 89);
+        const paymentOnly = (await get("orders?q=pay_missing_order")).rows[0];
+        assert.equal(paymentOnly.amount, 89);
+        assert.equal(paymentOnly.estimated, true);
+        const dashboard = await get("dashboard");
+        assert.equal(dashboard.unknown, 0);
+        const hero = require("../app/api/paid-users/route.ts").GET;
+        const { count } = await (await call(hero)).json();
+        // Include the payment without an order ID, excluding blank IDs and pending attempts.
+        assert.equal(count, 8);
+        assert.equal(dashboard.totals.orders, count);
+        assert.equal((await get("orders?filter=Paid")).total, count);
+        assert.equal(dashboard.series.at(-1).visits, 2);
+        assert.equal(dashboard.series.at(-1).converted, 1);
+        assert.equal(
+          dashboard.totals.revenue,
+          initialReport.totals.revenue + daily.revenue,
+        );
+        assert.equal(
+          (await query("templates", { ...item, id, price: 99 })).status,
+          200,
+        );
+        assert.equal(
+          (await get("dashboard")).totals.revenue,
+          dashboard.totals.revenue,
+        );
+        assert.equal(
+          (await get("orders?q=order_guest")).rows[0].estimated,
+          true,
+        );
+        assert.equal(
+          (await get("orders?q=order_incomplete")).rows[0].status,
+          "In review",
+        );
+      },
+    );
+    assert.equal((await query("settings", defaults)).status, 200);
+    for (const page of sections) {
+      const response = await query(page);
+      assert.equal(response.status, 200, page);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+    }
+    await db.exec(
+      "update users set role='CUSTOMER' where email='admin@example.org'",
+    );
+    assert.equal((await query("orders")).status, 403);
+    await db.exec("update sessions set expires_at=now()-interval '1 minute'");
+    assert.equal((await query("orders")).status, 401);
+    token = undefined;
+  });
   const thirdParty = await getSessionUser(await login("test@example.org"));
   assert.equal((await getAccountGifts(thirdParty)).length, 0);
   await db.exec(`create function reject_link() returns trigger language plpgsql as $$ begin raise exception 'offline'; end $$;

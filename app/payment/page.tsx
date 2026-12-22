@@ -13,7 +13,7 @@ export default async function Page(props: CheckoutPageProps) {
   return (
     <Payment
       instanceID={gift.id}
-      templateId={gift.templateId}
+      templateId={gift.templateId} title={gift.title}
       amount={gift.price}
     />
   );
