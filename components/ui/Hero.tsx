@@ -44,7 +44,7 @@ export default function Hero({content}:{content:import("@/lib/admin/model").Cont
       </svg>
       <ScrollButton label={content.button} target={content.link}/>
       <div className="flex items-center justify-center [&>span+span]:before:content-['•'] [&>span+span]:before:mx-[.72em] [&>span+span]:before:text-[.75em] [&>span+span]:before:align-[.12em] mt-[17px] text-[#684f5b] leading-6 max-[701px]:text-[min(3.52vw,14px)] max-[701px]:mt-3 max-[701px]:[&>span+span]:before:mx-[.55em]">
-        <span>No Login Required</span>
+
         <span>Pay Once</span>
         <span>Link Stays Forever</span>
       </div>
