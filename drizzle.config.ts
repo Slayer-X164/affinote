@@ -12,6 +12,7 @@ export default defineConfig({
     "auth_identities",
     "sessions",
     "template_instance",
+    "reviews",
     "gift_drafts",
     "payment_attempts",
     "capture_events",

@@ -13,9 +13,9 @@
 # testing
 /coverage
 
-# Drizzle Kit introspection output for review
-/.drizzle/
-/db/migrations
+# Drizzle 
+.drizzle/
+
 # next.js
 /.next/
 /out/
@@ -51,6 +51,7 @@
 *.sql
 !db/sql/
 !db/sql/*.sql
+!db/migrations/*.sql
 
 # misc
 .DS_Store

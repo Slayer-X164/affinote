@@ -5,10 +5,15 @@ export const storeVisits = pgTable(
   {
     day: date()
       .notNull()
-      .default(sql`(now() at time zone 'Asia/Kolkata')::date`),
+      .default(sql`((now() AT TIME ZONE 'Asia/Kolkata'::text))::date`),
     visit: uuid().notNull(),
     template: text().notNull(),
     source: text().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.day, t.visit, t.template] })],
+  (t) => [
+    primaryKey({
+      columns: [t.day, t.visit, t.template],
+      name: "store_visits_pkey",
+    }),
+  ],
 ).enableRLS();

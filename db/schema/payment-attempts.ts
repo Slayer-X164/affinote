@@ -2,11 +2,13 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -17,9 +19,8 @@ export const paymentAttempts = pgTable(
   {
     id: uuid().defaultRandom().primaryKey(),
     instanceId: uuid("instance_id")
-      .notNull()
-      .references(() => templateInstance.id),
-    orderId: text("order_id").unique(),
+      .notNull(),
+    orderId: text("order_id"),
     amount: integer(),
     currency: text().notNull().default("INR"),
     state: text().notNull(),
@@ -29,24 +30,35 @@ export const paymentAttempts = pgTable(
       .defaultNow(),
     checkAfter: timestamp("check_after", { withTimezone: true })
       .notNull()
-      .default(sql`now()+interval '2 minutes'`),
+      .default(sql`(now() + '00:02:00'::interval)`),
   },
   (t) => [
-    check("payment_attempts_amount_check", sql`${t.amount}>0`),
-    check("payment_attempts_currency_check", sql`${t.currency}='INR'`),
+    unique("payment_attempts_order_id_key").on(t.orderId),
+    foreignKey({
+      columns: [t.instanceId],
+      foreignColumns: [templateInstance.id],
+      name: "payment_attempts_instance_id_fkey",
+    }),
+    check("payment_attempts_amount_check", sql`amount > 0`),
+    check(
+      "payment_attempts_currency_check",
+      sql`currency = 'INR'::text`,
+    ),
     check(
       "payment_attempts_state_check",
-      sql`${t.state} in ('creating','pending','captured','failed','review')`,
+      sql`state = ANY (ARRAY['creating'::text, 'pending'::text, 'captured'::text, 'failed'::text, 'review'::text])`,
     ),
     check(
       "payment_attempts_check",
-      sql`${t.legacy} or ${t.amount} is not null`,
+      sql`legacy OR (amount IS NOT NULL)`,
     ),
     uniqueIndex("active_attempt")
-      .on(t.instanceId)
-      .where(sql`${t.state} in ('creating','pending','captured','review')`),
+      .using("btree", t.instanceId.asc().nullsLast().op("uuid_ops"))
+      .where(
+        sql`(state = ANY (ARRAY['creating'::text, 'pending'::text, 'captured'::text, 'review'::text]))`,
+      ),
     index("due_attempt")
-      .on(t.checkAfter)
-      .where(sql`${t.state} in ('creating','pending')`),
+      .using("btree", t.checkAfter.asc().nullsLast().op("timestamptz_ops"))
+      .where(sql`(state = ANY (ARRAY['creating'::text, 'pending'::text]))`),
   ],
 ).enableRLS();

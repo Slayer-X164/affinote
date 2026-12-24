@@ -22,10 +22,15 @@ const user = await withDb((db) =>
 The split schema covers identity, sessions, template instances, private drafts, payment attempts, capture events and delivery jobs. Maintain each table in its own file under `db/schema/` and export it from `index.ts`.
 
 - `npm run db:pull` writes a fresh copy of the database definitions into the ignored `.drizzle/` folder for review. Copy intentional changes into the split source files.
-- `npm run db:generate` compares the split definitions with the previous snapshot and writes migration files locally.
+- `npm run db:generate` compares the split definitions with the previous snapshot and writes SQL migrations and snapshots under `db/migrations/`. Commit these files.
+- `npm run db:migrate` applies pending SQL migrations to the database selected by `DATABASE_URL`.
 - `npm run db:check` checks migration history consistency.
 
-The initial migration is a commented baseline for tables already present in Supabase. It does not create tables in an empty database. No command above applies migrations.
+Migration `0000` records the pulled 11-table Supabase schema. Migration `0001` brings it to the checked-in TypeScript schema by creating `reviews` and retiring the legacy anonymous read policy on `template_instance`.
+
+On a new, empty Supabase database, `npm run db:migrate` applies both migrations. The current Supabase database already has Drizzle history; `0000` is timestamped at its latest existing migration so Drizzle skips that baseline, while `0001` is pending. Do not execute `0000`'s SQL or add/remove migration-history rows manually. Migration `0001` creates `reviews` and removes the old anonymous read policy. Before applying it to an existing database, verify the server-side reader is active and complete the applicable checkout finalization/reconciliation steps below; test on staging first. The `0000` timestamp is specific to the current database history and must be resynchronized before adopting a different database.
+
+The scripts under `db/sql/` document one-time production rollout and data-reconciliation steps for databases that predate this migration history. They are not applied by `db:migrate` and should not be replayed on a new database.
 
 ## Gift ownership rollout
 

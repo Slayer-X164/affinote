@@ -105,7 +105,8 @@ const {
   getSessionUser,
   revokeSession,
 } = require("../lib/auth/session.ts");
-const { getAccountGifts } = require("../lib/account-gifts.ts");
+const { getAccountGifts, getAccountOrders } = require("../lib/account-gifts.ts");
+const { getDashboardOrders } = require("../app/(customer)/dashboard/records.ts");
 const { returnPath, failedPath } = require("../lib/auth/return-path.ts");
 const {
   defaults,
@@ -122,6 +123,7 @@ const maintain =
 const image = require("../app/api/photos/route.ts").POST;
 const media = require("../app/api/media/[id]/route.ts").GET;
 const history = require("../app/api/history/route.ts").GET;
+const invoicePayment = require("../app/api/orders/payment/route.ts").GET;
 const call = (
   handler,
   body,
@@ -689,6 +691,55 @@ test("checkout, recovery and payment isolation", async (t) => {
   assert.equal((await webhook(captured(first.id, 2), "conflict")).status, 409);
   assert.equal((await (await check()).json()).paid, true);
   assert.equal((await run("select * from delivery_jobs")).length, 1);
+  await t.test(
+    "invoices use owned captured payments and verified legacy charges",
+    async () => {
+      const details = (id) => call(invoicePayment, null, "/?instance=" + id);
+      const { orders, buyer } = await getDashboardOrders();
+      assert.equal(buyer.email, owner.email);
+      assert.equal(orders.length, 2);
+      const current = orders.find((row) => row.id === instanceID);
+      const legacy = orders.find((row) => row.paymentId === "pay_prior");
+      assert.equal(current.amount, amount);
+      assert.equal(current.reference, first.id);
+      assert.equal(current.href, "/v/" + instanceID);
+      assert.equal(current.title, "A Christmas Together for Sarah");
+      assert.equal(legacy.reference, "order_prior");
+      assert.equal(legacy.amount, null);
+      assert.equal((await details(legacyReceipt)).status, 404);
+      token = undefined;
+      assert.equal((await details(instanceID)).status, 401);
+      token = bob;
+      assert.equal((await details(instanceID)).status, 404);
+      token = alice;
+      providerPayment = { ...p, method: "upi", email: "private@example.org" };
+      const response = await details(instanceID);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      assert.deepEqual(await response.json(), { amount, method: "UPI" });
+      for (const change of [
+        { amount: amount + 1 },
+        { currency: "USD" },
+        { order_id: "order_wrong" },
+        { id: "pay_wrong" },
+        { captured: false },
+        { status: "authorized" },
+      ]) {
+        providerPayment = { ...p, ...change };
+        assert.equal((await details(instanceID)).status, 409);
+      }
+      providerPayment = {
+        ...captured("order_prior", "prior"),
+        amount: 4525,
+        method: "card",
+      };
+      assert.deepEqual(await (await details(legacy.id)).json(), {
+        amount: 4525,
+        method: "Card",
+      });
+      assert.equal((await getAccountOrders(owner, legacy.id))[0].amount, null);
+      providerPayment = p;
+    },
+  );
   assert.equal(
     (
       await run(

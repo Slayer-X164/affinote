@@ -2,7 +2,11 @@ import "server-only";
 
 import { and, desc, eq, sql } from "drizzle-orm";
 import { withDb, type Database } from "@/db";
-import { giftDrafts, templateInstance as instances } from "@/db/schema";
+import {
+  giftDrafts,
+  paymentAttempts,
+  templateInstance as instances,
+} from "@/db/schema";
 
 // Eligibility comes from the latest verified Google identity, including on retry.
 export async function linkGooglePurchases(
@@ -36,7 +40,57 @@ export async function linkGooglePurchases(
   `);
 }
 
-export type GiftView = "all" | "gifts" | "drafts" | "orders";
+const giftFields = {
+  id: instances.id,
+  templateId: instances.templateId,
+  recipient: sql<string | null>`left(coalesce(
+    ${instances.data}->>'recipient',
+    ${instances.data}->>'recipientName', ${instances.data}->>'receiver_name',
+    ${instances.data}->>'receiverName', ${instances.data}->>'person_name',
+    ${instances.data}->>'name'
+  ), 64)`,
+};
+
+export async function getAccountOrders(
+  user: { id: string; email: string },
+  instanceId?: string,
+) {
+  return withDb(async (db) => {
+    if (!instanceId) await linkGooglePurchases(db, user.id, user.email);
+    // Imported attempts are timestamped at migration, not when the gift was ordered.
+    const orderedAt = sql`case when ${paymentAttempts.legacy} is false
+      then ${paymentAttempts.createdAt} at time zone 'UTC'
+      else ${instances.createdAt} end`;
+    return db
+      .select({
+        ...giftFields,
+        createdAt: sql<string | null>`(${orderedAt})::text`,
+        orderId: instances.razorpayOrderId,
+        paymentId: sql<string>`btrim(${instances.paymentId})`,
+        amount: paymentAttempts.amount,
+      })
+      .from(instances)
+      .leftJoin(
+        paymentAttempts,
+        and(
+          eq(paymentAttempts.instanceId, instances.id),
+          eq(paymentAttempts.orderId, instances.razorpayOrderId),
+          eq(paymentAttempts.state, "captured"),
+        ),
+      )
+      .where(
+        and(
+          eq(instances.userId, user.id),
+          eq(instances.paid, true),
+          sql`nullif(btrim(${instances.paymentId}), '') is not null`,
+          instanceId ? eq(instances.id, instanceId) : undefined,
+        ),
+      )
+      .orderBy(sql`${orderedAt} desc nulls last`, desc(instances.id));
+  });
+}
+
+export type GiftView = "all" | "gifts" | "drafts";
 
 export async function getAccountGifts(
   user: { id: string; email: string },
@@ -46,32 +100,24 @@ export async function getAccountGifts(
     if (view !== "drafts") await linkGooglePurchases(db, user.id, user.email);
     const instancesForUser = await db
       .select({
-        id: instances.id,
-        templateId: instances.templateId,
+        ...giftFields,
         createdAt: instances.createdAt,
         paid: instances.paid,
         hasPayment: sql<boolean>`nullif(btrim(${instances.paymentId}), '') is not null`,
         hasOrder: sql<boolean>`nullif(btrim(${instances.razorpayOrderId}), '') is not null or exists (
             select 1 from public.payment_attempts a where a.instance_id=template_instance.id and a.state in ('creating','review')
           )`,
-        recipient: sql<string | null>`left(coalesce(
-          ${instances.data}->>'recipient',
-          ${instances.data}->>'recipientName', ${instances.data}->>'receiver_name',
-          ${instances.data}->>'receiverName', ${instances.data}->>'person_name',
-          ${instances.data}->>'name'
-        ), 64)`,
       })
       .from(instances)
       .where(
         and(
           eq(instances.userId, user.id),
-          view === "orders" ? eq(instances.paid, true) : undefined,
           view === "drafts" ? sql`${instances.paid} is not true` : undefined,
         ),
       )
       .orderBy(sql`${instances.createdAt} desc nulls last`, desc(instances.id));
     const gifts = instancesForUser.map((row) => ({ ...row, editable: false }));
-    if (view === "gifts" || view === "orders") return gifts;
+    if (view === "gifts") return gifts;
 
     const saved = await db
       .select({

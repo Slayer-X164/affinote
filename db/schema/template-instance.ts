@@ -31,25 +31,42 @@ export const templateInstance = pgTable(
     linkReason: text("link_reason"),
   },
   (table) => [
-    uniqueIndex("instance_checkout_key").on(table.userId, table.checkoutKey),
-    uniqueIndex("instance_payment")
-      .on(table.paymentId)
-      .where(sql`nullif(btrim(${table.paymentId}),'') is not null`),
-    uniqueIndex("instance_order")
-      .on(table.razorpayOrderId)
-      .where(sql`nullif(btrim(${table.razorpayOrderId}),'') is not null`),
-    index("instance_history").on(
-      table.userId,
-      table.createdAt.desc().nullsLast(),
-      table.id.desc(),
+    uniqueIndex("instance_checkout_key").using(
+      "btree",
+      table.userId.asc().nullsLast().op("uuid_ops"),
+      table.checkoutKey.asc().nullsLast().op("uuid_ops"),
     ),
-    index("template_instance_user_id_idx").on(table.userId),
+    uniqueIndex("instance_payment")
+      .using("btree", table.paymentId.asc().nullsLast().op("text_ops"))
+      .where(sql`(NULLIF(btrim(payment_id), ''::text) IS NOT NULL)`),
+    uniqueIndex("instance_order")
+      .using("btree", table.razorpayOrderId.asc().nullsLast().op("text_ops"))
+      .where(sql`(NULLIF(btrim(razorpay_order_id), ''::text) IS NOT NULL)`),
+    index("instance_history").using(
+      "btree",
+      table.userId.asc().nullsLast().op("uuid_ops"),
+      table.createdAt.desc().nullsLast().op("timestamp_ops"),
+      table.id.desc().nullsFirst().op("uuid_ops"),
+    ),
+    index("template_instance_user_id_idx").using(
+      "btree",
+      table.userId.asc().nullsLast().op("uuid_ops"),
+    ),
     index("template_instance_unowned_email_idx")
-      .on(sql`lower(btrim(${table.email}))`)
-      .where(sql`${table.userId} is null and ${table.paid}`),
-    index("template_instance_paid_idx").on(table.paid),
-    index("template_instance_created_at_idx").on(table.createdAt),
-    index("template_instance_template_id_idx").on(table.templateId),
+      .using("btree", sql`lower(btrim(email))`)
+      .where(sql`((user_id IS NULL) AND paid)`),
+    index("template_instance_paid_idx").using(
+      "btree",
+      table.paid.asc().nullsLast().op("bool_ops"),
+    ),
+    index("template_instance_created_at_idx").using(
+      "btree",
+      table.createdAt.asc().nullsLast().op("timestamp_ops"),
+    ),
+    index("template_instance_template_id_idx").using(
+      "btree",
+      table.templateId.asc().nullsLast().op("text_ops"),
+    ),
     foreignKey({
       columns: [table.userId],
       foreignColumns: [users.id],

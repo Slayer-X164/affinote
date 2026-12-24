@@ -18,6 +18,12 @@ export const paymentLimiter = new Ratelimit({
   prefix: "ratelimit_payment",
 });
 
+export const invoiceLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(40, "1 m"),
+  prefix: "ratelimit_invoice",
+});
+
 export const contactLimiter = new Ratelimit({
   redis,
   limiter: Ratelimit.slidingWindow(10, "1 m"),

@@ -52,7 +52,7 @@ export default function Navigation() {
               />
             )}
             <span className="text-[clamp(10px,2.9vw,13px)] leading-[14px] sm:leading-4">
-              {featured ? "Explore" : segment === "gifts" ? "Gifts" : label}
+              {featured ? "Explore Gifts" : segment === "gifts" ? "Gifts" : label}
             </span>
           </Link>
         );

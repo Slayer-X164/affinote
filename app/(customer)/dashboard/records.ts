@@ -1,8 +1,12 @@
 import "server-only";
 
-import {products} from "@/lib/admin/store";
-import {withDb} from "@/db";
-import { getAccountGifts, type GiftView } from "@/lib/account-gifts";
+import { products } from "@/lib/admin/store";
+import { withDb } from "@/db";
+import {
+  getAccountGifts,
+  getAccountOrders,
+  type GiftView,
+} from "@/lib/account-gifts";
 import { getCustomer } from "./customer";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -12,9 +16,69 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+function describeGift(
+  templates: Awaited<ReturnType<typeof products>>,
+  templateId: string,
+  recipient: string | null,
+) {
+  const template = templates.find((entry) => entry.id === templateId);
+  const title = template?.title ?? templateId.replace(/[-_]/g, " ");
+  return {
+    title: recipient?.trim() ? `${title} for ${recipient.trim()}` : title,
+    image: template?.image ?? "/dashboard/gift.svg",
+  };
+}
+
+const orderDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeZone: "Asia/Kolkata",
+});
+const orderTime = new Intl.DateTimeFormat("en-US", {
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+
+export async function getDashboardOrders() {
+  const user = await getCustomer();
+  const [rows, templates] = await Promise.all([
+    getAccountOrders(user),
+    withDb(products),
+  ]);
+  const orders = rows.map(
+    ({ id, templateId, recipient, createdAt, orderId, paymentId, amount }) => {
+      const date = createdAt
+        ? new Date(createdAt.replace(" ", "T") + "Z")
+        : null;
+      return {
+        id,
+        ...describeGift(templates, templateId, recipient),
+        // Keep the provider's unique, case-sensitive reference across visits and filters.
+        reference: (orderId || paymentId),
+        paymentId,
+        amount,
+        date: date?.toISOString() ?? "",
+        displayDate: date ? orderDate.format(date) : "Date unavailable",
+        displayTime: date ? orderTime.format(date) : "",
+        href: `/v/${id}`,
+      };
+    },
+  );
+  return {
+    orders,
+    buyer: { name: user.name, email: user.email },
+    asOf: Date.now(),
+  };
+}
+
+export type OrderHistory = Awaited<ReturnType<typeof getDashboardOrders>>;
+export type Order = OrderHistory["orders"][number];
+
 export async function getDashboardRecords(view: GiftView = "all") {
   const user = await getCustomer();
-  const [rows,Templates]=await Promise.all([getAccountGifts(user,view),withDb(products)]);
+  const [rows, templates] = await Promise.all([
+    getAccountGifts(user, view),
+    withDb(products),
+  ]);
   const gifts = rows.map(
     ({
       id,
@@ -26,7 +90,6 @@ export async function getDashboardRecords(view: GiftView = "all") {
       hasOrder,
       editable,
     }) => {
-      const template = Templates.find((entry) => entry.id === templateId);
       const status = paid
         ? "Live"
         : hasOrder || hasPayment
@@ -35,16 +98,10 @@ export async function getDashboardRecords(view: GiftView = "all") {
       const date = createdAt
         ? new Date(editable ? createdAt : createdAt.replace(" ", "T") + "Z")
         : null;
-      const title = template?.title ?? templateId.replace(/[-_]/g, " ");
       return {
         id,
         editable,
-        title: recipient?.trim() ? `${title} for ${recipient.trim()}` : title,
-        image: !template
-          ? "/dashboard/gift.svg"
-          : templateId === "christmas-together"
-            ? template.previewImg
-            : template.image,
+        ...describeGift(templates, templateId, recipient),
         date: date?.toISOString() ?? "",
         displayDate: date ? dateFormat.format(date) : "Date unavailable",
         status,
