@@ -8,7 +8,7 @@ export default function PageHeading({
   decorated?: boolean;
 }) {
   return (
-    <div className="mx-[2vw] mb-[1.1em] max-[480px]:mb-6 lg:mx-0 lg:mb-[1.25em] lg:pr-[18em]">
+    <div className="mx-[2vw] mb-[1.1em] max-[480px]:mb-3 lg:mx-0 lg:mb-[1.25em] lg:pr-[18em]">
       <h1 className="wrap-anywhere text-[1.9em] font-[750] lg:font-[650] tracking-[-.019em] lg:text-[1.98em]">
         {title}
         {decorated && (

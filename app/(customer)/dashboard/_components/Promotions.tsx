@@ -27,7 +27,7 @@ export function CreateGift() {
         <h2 className="text-[1.78em] leading-[1.17] font-[750] lg:font-[650] tracking-[-.019em] max-[480px]:text-[4.82vw] lg:text-[2.18em]">
           Create a new gift
         </h2>
-        <p className="mt-[.2em] mb-[.62em] max-w-[16em] text-[.97em] text-[#160e10] lg:mb-[1em] lg:max-w-[21em] lg:text-[1.1em] lg:leading-[1.35]">
+        <p className="mt-[.2em] mb-[.62em] max-w-[16em] text-[.97em] text-[#160e10]/80 lg:mb-[1em] lg:max-w-[21em] lg:text-[1.1em] lg:leading-[1.35]">
           Pick a template, add your personal touch and make someone’s day
           special.
         </p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import GiftList from "./_components/GiftList";
 import PageHeading from "./_components/PageHeading";
 import { CreateGift } from "./_components/Promotions";
+import ReviewBox from "./_components/ReviewBox";
 import type { getDashboardRecords } from "./records";
 
 const cards = [
@@ -79,7 +80,10 @@ export default function Overview({ firstName, records }: OverviewProps) {
           </Link>
         ))}
       </div>
-      <GiftList gifts={records?.published.slice(0, 3)} />
+      <div className="mt-[1em] grid items-start gap-[1em] lg:grid-cols-[minmax(0,1.35fr)_minmax(18em,.8fr)]">
+        <GiftList gifts={records?.published.slice(0, 3)} />
+        {records && <ReviewBox {...records.review} />}
+      </div>
     </>
   );
 }

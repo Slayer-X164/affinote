@@ -1,7 +1,9 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
 import { products } from "@/lib/admin/store";
 import { withDb } from "@/db";
+import { reviews } from "@/db/schema";
 import {
   getAccountGifts,
   getAccountOrders,
@@ -75,10 +77,30 @@ export type Order = OrderHistory["orders"][number];
 
 export async function getDashboardRecords(view: GiftView = "all") {
   const user = await getCustomer();
-  const [rows, templates] = await Promise.all([
+  const [rows, templates, submittedReviews] = await Promise.all([
     getAccountGifts(user, view),
     withDb(products),
+    withDb((db) =>
+      db
+        .select({ templateId: reviews.templateId })
+        .from(reviews)
+        .where(eq(reviews.userId, user.id)),
+    ),
   ]);
+  const reviewable = new Map(
+    rows
+      .filter((gift) => gift.paid && gift.hasPayment)
+      .map((gift) => [
+        gift.templateId,
+        {
+          templateId: gift.templateId,
+          title: describeGift(templates, gift.templateId, null).title,
+        },
+      ]),
+  );
+  const reviewedTemplateIds = new Set(
+    submittedReviews.map(({ templateId }) => templateId),
+  );
   const gifts = rows.map(
     ({
       id,
@@ -123,6 +145,12 @@ export async function getDashboardRecords(view: GiftView = "all") {
       .filter((gift) => gift.status === "Draft")
       .sort((a, b) => b.date.localeCompare(a.date)),
     orders: gifts.filter((gift) => gift.purchase),
+    review: {
+      options: [...reviewable.values()].map((option) => ({
+        ...option,
+        reviewed: reviewedTemplateIds.has(option.templateId),
+      })),
+    },
   };
 }
 

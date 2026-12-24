@@ -56,6 +56,7 @@ mock("../lib/ratelimit.ts", {
   allowCheckout: async () => true,
   redis: { get: async () => null, set: async () => "OK" },
   publicLimiter: { limit: async () => ({ success: true }) },
+  reviewLimiter: { limit: async () => ({ success: true }) },
   clientIp: () => "127.0.0.1",
 });
 mock("../lib/sendLinkViaEmail.ts", {
@@ -106,7 +107,10 @@ const {
   revokeSession,
 } = require("../lib/auth/session.ts");
 const { getAccountGifts, getAccountOrders } = require("../lib/account-gifts.ts");
-const { getDashboardOrders } = require("../app/(customer)/dashboard/records.ts");
+const {
+  getDashboardOrders,
+  getDashboardRecords,
+} = require("../app/(customer)/dashboard/records.ts");
 const { returnPath, failedPath } = require("../lib/auth/return-path.ts");
 const {
   defaults,
@@ -124,6 +128,7 @@ const image = require("../app/api/photos/route.ts").POST;
 const media = require("../app/api/media/[id]/route.ts").GET;
 const history = require("../app/api/history/route.ts").GET;
 const invoicePayment = require("../app/api/orders/payment/route.ts").GET;
+const submitReview = require("../app/api/reviews/route.ts").POST;
 const call = (
   handler,
   body,
@@ -220,6 +225,9 @@ test("checkout, recovery and payment isolation", async (t) => {
     UPDATE template_instance SET paid=true, payment_id='pay_during' WHERE razorpay_order_id='order_during';
   `);
   await db.exec(finalize);
+  await db.exec(
+    readFileSync("db/migrations/0001_icy_deathstrike.sql", "utf8"),
+  );
   assert.deepEqual(
     await run(
       "select a.state,g.legacy_guest from payment_attempts a join template_instance g on g.id=a.instance_id where a.order_id='order_during'",
@@ -691,6 +699,54 @@ test("checkout, recovery and payment isolation", async (t) => {
   assert.equal((await webhook(captured(first.id, 2), "conflict")).status, 409);
   assert.equal((await (await check()).json()).paid, true);
   assert.equal((await run("select * from delivery_jobs")).length, 1);
+  const review = {
+    templateId: slug,
+    stars: 5,
+    review: "A lovely gift and a smooth experience.",
+    showProfile: true,
+  };
+  token = undefined;
+  assert.equal((await call(submitReview, review)).status, 401);
+  token = bob;
+  assert.equal((await call(submitReview, review)).status, 403);
+  token = alice;
+  assert.equal(
+    (await call(submitReview, { ...review, templateId: "other" })).status,
+    403,
+  );
+  assert.equal(
+    (await call(submitReview, { ...review, review: "   " })).status,
+    400,
+  );
+  assert.deepEqual(
+    await (await call(submitReview, review)).json(),
+    { success: true },
+  );
+  assert.equal((await call(submitReview, review)).status, 409);
+  assert.deepEqual(
+    (
+      await db.query(
+        "select stars,review,status,show_profile from reviews where user_id=$1",
+        [owner.id],
+      )
+    ).rows,
+    [
+      {
+        stars: 5,
+        review: review.review,
+        status: "pending",
+        show_profile: true,
+      },
+    ],
+  );
+  const dashboardRecords = await getDashboardRecords();
+  assert.deepEqual(
+    dashboardRecords.review.options.map(({ templateId, reviewed }) => ({
+      templateId,
+      reviewed,
+    })),
+    [{ templateId: slug, reviewed: true }],
+  );
   await t.test(
     "invoices use owned captured payments and verified legacy charges",
     async () => {
