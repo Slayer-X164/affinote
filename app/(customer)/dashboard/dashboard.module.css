@@ -1,0 +1,17 @@
+.dashboard {
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.dashboard :is(h1, h2) {
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+
+.dashboard h1 {
+  letter-spacing: -0.035em;
+}
+
+.dashboard :is(h3, h4, h5, h6) {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}

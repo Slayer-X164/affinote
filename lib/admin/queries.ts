@@ -106,6 +106,24 @@ export async function read(
  ${p.day ? sql`and (date at time zone 'Asia/Kolkata')::date=${p.day}::date` : sql``}`,
       sql`date desc nulls last`,
     );
+  if (section === "reviews") {
+    const status = ["pending", "approved", "rejected"].includes(p.filter)
+      ? p.filter
+      : "";
+    return paginate(
+      sql`
+        select r.id, r.template_id, r.review, r.stars, r.status,
+          r.show_profile, r.created_at,
+          coalesce(nullif(u.name, ''), 'Customer') as customer_name,
+          coalesce(nullif(c.value->>'title', ''), r.template_id) as template_title
+        from reviews r
+        join users u on u.id = r.user_id
+        left join store_config c on c.key = 'template:' || r.template_id
+        where concat_ws(' ', r.template_id, r.review, u.name) ilike ${match}
+        ${status ? sql`and r.status = ${status}` : sql``}`,
+      sql`created_at desc`,
+    );
+  }
   const catalog = (await products(db)).map(
     ({
       id,

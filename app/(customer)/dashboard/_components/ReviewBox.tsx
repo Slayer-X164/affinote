@@ -202,7 +202,9 @@ export default function ReviewBox({ options }: ReviewBoxProps) {
           <button
             type="submit"
             disabled={busy}
-            className="min-h-10 w-full cursor-pointer rounded-lg bg-(--accent) px-4 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex min-h-[2.38em] items-center justify-center gap-[.36em] rounded-[.8em]
+      bg-[#b84e6c] px-[1.32em] py-[.5em] font-semibold lg:font-medium tracking-[-.005em] whitespace-nowrap text-white hover:bg-[#a13a59]
+      max-[480px]:min-h-8 max-[480px]:px-[.85em] w-full"
           >
             {busy ? "Submitting…" : "Submit review"}
           </button>

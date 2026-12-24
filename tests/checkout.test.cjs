@@ -333,6 +333,42 @@ test("checkout, recovery and payment isolation", async (t) => {
     await db.exec(
       "update users set role='ADMIN' where email='admin@example.org'",
     );
+    const [reviewFixture] = (
+      await db.query(
+        `insert into reviews(user_id,template_id,review,stars,show_profile)
+         select id,'flower-surprise','A thoughtful gift.',5,true
+         from users where email='sign-in@example.org' returning id`,
+      )
+    ).rows;
+    const pendingReviews = await get("reviews?filter=pending");
+    assert.equal(pendingReviews.total, 1);
+    assert.equal(pendingReviews.rows[0].id, reviewFixture.id);
+    assert.equal(
+      (await query("reviews", { id: reviewFixture.id, status: "pending" }))
+        .status,
+      400,
+    );
+    assert.equal(
+      (
+        await query("reviews", {
+          id: reviewFixture.id,
+          status: "approved",
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await get("reviews?filter=approved")).total, 1);
+    assert.equal(
+      (
+        await query("reviews", {
+          id: reviewFixture.id,
+          status: "rejected",
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await get("reviews?filter=rejected")).total, 1);
+    assert.equal((await get("logs?q=" + reviewFixture.id)).total, 2);
     const matches = await get("orders?q=order_during&filter=Paid");
     assert.deepEqual(
       matches.rows.map((r) => r.ref),

@@ -6,6 +6,7 @@ import Records from "../Records";
 import Reports from "../Reports";
 import Templates from "../Templates";
 import { ContentEditor, Settings } from "../Preferences";
+import Reviews from "../Reviews";
 
 export default async function Page({
   params,
@@ -54,6 +55,8 @@ export default async function Page({
           level={level}
         />
       );
+    case "reviews":
+      return <Reviews />;
     case "templates":
       return <Templates create={search.new === "1"} />;
     case "settings":

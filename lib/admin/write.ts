@@ -1,8 +1,8 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { Templates } from "@/data/template";
-import { adminActivity, storeConfig } from "@/db/schema";
+import { adminActivity, reviews, storeConfig } from "@/db/schema";
 import type { Database } from "@/db";
 import { RequestError } from "@/lib/checkout/access";
 import {
@@ -91,6 +91,22 @@ export async function write(
           content,
         );
         break;
+      }
+      case "reviews": {
+        const { id, status } = z
+          .strictObject({
+            id: z.uuid(),
+            status: z.enum(["approved", "rejected"]),
+          })
+          .parse(body);
+        const [updated] = await tx
+          .update(reviews)
+          .set({ status, updatedAt: new Date() })
+          .where(eq(reviews.id, id))
+          .returning({ id: reviews.id });
+        if (!updated) throw new RequestError(404, "Review not found.");
+        await log(`Review ${status}`, id);
+        return { success: true };
       }
       default:
         throw new RequestError(405, "Read only.");

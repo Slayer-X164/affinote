@@ -3,6 +3,7 @@ export const sections = [
   "dashboard",
   "templates",
   "orders",
+  "reviews",
   "customers",
   "settings",
   "content-editor",

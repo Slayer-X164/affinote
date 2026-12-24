@@ -7,11 +7,9 @@ import Skeleton from "@/components/ui/Skeleton";
 import Brand from "@/components/ui/Brand";
 import HeaderActions from "./_components/HeaderActions";
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
 import Image from "next/image";
 import Navigation from "./_components/Navigation";
-
-const figtree = Figtree({ subsets: ["latin"] });
+import styles from "./dashboard.module.css";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -36,7 +34,7 @@ export default async function DashboardLayout({
   if (!(await cookies()).get(sessionCookie)?.value) redirect("/login");
   return (
     <div
-      className={`${figtree.className} min-h-dvh bg-rose-50/50 leading-[1.28] font-[450] lg:font-normal tracking-[-0.005em] text-[#350611]
+      className={`${styles.dashboard} min-h-dvh bg-rose-50/50 leading-[1.28] font-[400] tracking-[-0.005em] text-[#350611]
         [--edge:#e6e6e6] [--muted:#414556] [--accent:#a4113a] [--div-bg:#ffffff]
         text-[clamp(13px,2.55vw,24px)] lg:text-[clamp(15px,1.12vw,22px)]
         [&_a]:transition-colors [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2
