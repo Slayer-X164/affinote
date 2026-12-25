@@ -40,6 +40,8 @@ export default function InvoiceDialog({
   }, []);
 
   async function download() {
+    // Keep html2canvas and jsPDF out of the OpenNext server bundle.
+    if (typeof window === "undefined") return;
     if (!invoice.current || amount === null || downloading) return;
     setFailed(false);
     setDownloading(true);

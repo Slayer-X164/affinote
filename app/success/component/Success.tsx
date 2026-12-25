@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import GiftQr from "@/components/ui/GiftQr";
 import Navbar from "@/components/ui/Navbar";
-import { ArrowRight, Check, CheckCircle2, Clock3, Copy, ExternalLink, Gift, RefreshCw, Share2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clock3, Copy, Gift, RefreshCw } from "lucide-react";
 
 const delays = [0, 2000, 4000, 8000, 12000, 20000];
 const button =
@@ -87,8 +88,8 @@ export default function Success({
                   Your gift is ready to make someone smile.
                 </h1>
                 <p className="mt-5 max-w-md text-base leading-7 text-[#684f5b] sm:text-lg">
-                  Your page is live and saved in My Gifts. Share the link with
-                  someone special whenever you&apos;re ready.
+                  Your page is live and saved in My Gifts. Share the link or QR code
+                  with someone special whenever you&apos;re ready.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link
@@ -144,8 +145,8 @@ export default function Success({
                     <Gift size={22} aria-hidden />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-[#350611]">Your private gift link</p>
-                    <p className="text-xs text-[#8e6b77]">Anyone with the link can view it</p>
+                    <p className="text-sm font-bold text-[#350611]">Share your gift</p>
+                    <p className="text-xs text-[#8e6b77]">Anyone with the link or QR code can view it</p>
                   </div>
                 </div>
                 <label className="text-xs font-bold uppercase tracking-[0.13em] text-[#a87a88]" htmlFor="gift-link">
@@ -173,13 +174,7 @@ export default function Success({
                   {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
                   {copied ? "Link copied" : "Copy link"}
                 </button>
-                <div className="mt-8 border-t border-[#f3e0e6] pt-6">
-                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.13em] text-[#a87a88]">What&apos;s next</p>
-                  <div className="space-y-3 text-sm font-medium text-[#684f5b]">
-                    <p className="flex items-center gap-3"><Share2 size={17} className="text-[#b63562]" aria-hidden /> Send the link to your recipient</p>
-                    <p className="flex items-center gap-3"><ExternalLink size={17} className="text-[#b63562]" aria-hidden /> Reopen it anytime from My Gifts</p>
-                  </div>
-                </div>
+                <GiftQr url={shareLink} />
               </>
             ) : (
               <>
