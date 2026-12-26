@@ -1,4 +1,36 @@
+export const wrapDefaults = {
+  relationship: "Partner",
+  lovePercentage: "2000",
+  mostUsedPhrase: "I miss you",
+  supportingPhrase: "Even 5 minutes after saying goodbye.",
+  memoryCaption: "Just us, by the sea.",
+  newYearMessage: "I want another year of your sleepy hellos, melting ice cream and long walks home.\n\nHappy 2027, my love! ♡",
+};
+
 export const Templates = [
+  {
+    id: "year-wrap",
+    category: ["couples"],
+    title: "Year Wrap",
+    description: "Relive your favourite moments of 2026 in a snowy, seven-part New Year love story.",
+    price: 69,
+    st_price: 129,
+    isFree: false,
+    previewImg: "/landing/gifts/year-wrap.png",
+    fields: [
+      { name: "receiverName", type: "text", placeholder: "Your favourite person", maxLength: 22 },
+      { name: "relationship", type: "text", placeholder: "e.g. partner, wife, husband, best friend", maxLength: 24 },
+      { name: "lovePhoto", type: "image", placeholder: "" },
+      { name: "lovePercentage", type: "digits", placeholder: "1–9999", defaultValue: wrapDefaults.lovePercentage, maxLength: 4 },
+      { name: "portraitPhoto", type: "image", placeholder: "" },
+      { name: "mostUsedPhrase", type: "text", placeholder: "Your go-to phrase", defaultValue: wrapDefaults.mostUsedPhrase, maxLength: 24 },
+      { name: "supportingPhrase", type: "text", placeholder: "Why you say it", defaultValue: wrapDefaults.supportingPhrase, maxLength: 64 },
+      { name: "memoryPhoto", type: "image", placeholder: "" },
+      { name: "memoryCaption", type: "text", placeholder: "A little caption", defaultValue: wrapDefaults.memoryCaption, maxLength: 38 },
+      { name: "newYearMessage", type: "textarea", placeholder: "Your letter", defaultValue: wrapDefaults.newYearMessage, maxLength: 200 },
+      { name: "senderName", type: "text", placeholder: "Your name", maxLength: 22 },
+    ],
+  },
   {
     id: "christmas-together",
     category: ["couples", "christmas"],

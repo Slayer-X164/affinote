@@ -25,7 +25,7 @@ async function Store() {
       <Navbar showAccount brand={prefs.name} logo={prefs.logo} />
       <main>
         <Hero content={content}/>
-        <NewlyLaunched template={items.find(t=>t.id==="christmas-together")} />
+        <NewlyLaunched template={items.find(t=>t.id==="year-wrap")} />
         <TemplateSection templates={items} featured={content.featured} />
         {content.reviews && <ReviewCarousel heading={content.reviewTitle}/>}
         <ContactBox />

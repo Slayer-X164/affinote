@@ -10,7 +10,15 @@ import { groupFields, labelFor, type Template } from "./fields";
 
 export default function StandardEditor({ template }: { template: Template }) {
   const { prepare } = useLocalPhotos();
-  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      template.fields.flatMap((field) =>
+        "defaultValue" in field && field.defaultValue
+          ? [[field.name, field.defaultValue]]
+          : [],
+      ),
+    ),
+  );
   const [uploads, setUploads] = useState<Record<string, boolean>>({});
 
   function update(name: string, value: string) {
@@ -30,17 +38,41 @@ export default function StandardEditor({ template }: { template: Template }) {
 
   return (
     <EditorLayout
-      restoreDraft={(data) => setDraft(data as Record<string, string>)}
+      restoreDraft={(data) =>
+        setDraft((initial) => ({
+          ...initial,
+          ...(data as Record<string, string>),
+        }))
+      }
       template={template}
       draft={draft}
       uploading={Object.values(uploads).some(Boolean)}
     >
       {groupFields(template).map(({ title, fields }, index) => (
         <FieldGroup key={title} title={title} open={index === 0}>
-          {fields.map(({ name, type, placeholder }) => {
+          {fields.map((field) => {
+            const { name, type, placeholder, maxLength } = field;
+            if ("options" in field && field.options) {
+              return (
+                <label key={name} className={labelClasses}>
+                  {labelFor(name)}
+                  <select
+                    name={name}
+                    className={inputClasses}
+                    value={draft[name]}
+                    onChange={(event) => update(name, event.target.value)}
+                  >
+                    {field.options.map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+              );
+            }
             const input = {
               className: inputClasses,
               name,
+              maxLength,
               value: draft[name] ?? "",
               placeholder: placeholder?.replace(/^example:\s*/i, ""),
               onChange: (
@@ -65,7 +97,10 @@ export default function StandardEditor({ template }: { template: Template }) {
                 {type === "textarea" ? (
                   <textarea {...input} rows={5} />
                 ) : (
-                  <input {...input} />
+                  <input
+                    {...input}
+                    inputMode={type === "digits" ? "numeric" : undefined}
+                  />
                 )}
               </label>
             );

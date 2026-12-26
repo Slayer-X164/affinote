@@ -52,7 +52,7 @@ export async function products(db: Database) {
           published: r.meta?.published ?? true,
           updated: r.updated ?? "",
           image:
-            base.id === "christmas-together"
+            base.id === "christmas-together" || base.id === "year-wrap"
               ? base.previewImg
               : "/landing/gifts/" + base.id + ".webp",
         },

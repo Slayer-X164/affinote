@@ -29,7 +29,7 @@ export default function NewlyLaunched({template}:{template?:(typeof Templates)[n
       <div className="grid grid-cols-[57.5%_1fr] bg-white overflow-hidden rounded-[clamp(16px,1.9cqw,24px)] border border-[#efb7c8] max-[701px]:grid-cols-1">
         <div className="relative min-h-[34.3cqw] max-[701px]:aspect-10/7">
           <Image
-            src="/christmas-together/launch.png"
+            src="/landing/gifts/year-wrap.png"
             alt="A couple holding hands in a snowy Christmas village"
             fill
             sizes="(max-width: 701px) 92vw, (max-width: 1330px) 55vw, 727px"

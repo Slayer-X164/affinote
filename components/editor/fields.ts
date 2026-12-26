@@ -1,10 +1,21 @@
 import type { Templates } from "@/data/template";
 
 export type Template = (typeof Templates)[number];
-type Field = Template["fields"][number];
+type Field = Template["fields"][number] & {
+  maxLength?: number;
+  options?: string[];
+};
 
 // Each entry names the first field of a section in catalog order.
 const sections: Record<string, Record<string, string>> = {
+  "year-wrap": {
+    receiverName: "Who it’s for",
+    lovePhoto: "Love growth",
+    portraitPhoto: "Top person",
+    mostUsedPhrase: "Your catchphrase",
+    memoryPhoto: "Favourite memory",
+    newYearMessage: "New Year letter",
+  },
   "five-reasons": {
     receiver_name: "Who it’s for",
     reason_1_title: "Reason 1",
@@ -84,6 +95,15 @@ const labels: Record<string, string> = {
   longMessage: "Letter",
   letter_text: "Letter",
 };
+
+export function fieldError(field: Field, value: string) {
+  if ("options" in field && field.options && !field.options.includes(value))
+    return "Choose a valid option.";
+  if (field.maxLength && value.length > field.maxLength)
+    return `Use at most ${field.maxLength} characters for ${labelFor(field.name)}.`;
+  if (field.type === "digits" && value && !/^[1-9]\d{0,3}$/.test(value))
+    return "Enter a love percentage from 1 to 9999.";
+}
 
 export function labelFor(name: string) {
   if (labels[name]) return labels[name];

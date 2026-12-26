@@ -40,7 +40,7 @@ import {
   type Intent,
   type Snapshot,
 } from "./checkout";
-import { labelFor, type Template } from "./fields";
+import { fieldError, labelFor, type Template } from "./fields";
 import LivePreview from "./LivePreview";
 import { FieldsSkeleton, PreviewSkeleton } from "./EditorSkeleton";
 
@@ -137,6 +137,13 @@ export default function EditorLayout({
         return false;
       }
     } else {
+      for (const field of template.fields) {
+        const error = fieldError(field, (value as Record<string, string>)[field.name] ?? "");
+        if (error) {
+          invalid(field.name, error);
+          return false;
+        }
+      }
       const missing = template.fields.find(
         ({ name }) => !(value as Record<string, string>)[name]?.trim(),
       );

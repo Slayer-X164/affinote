@@ -8,7 +8,7 @@ import {
   draftSchema,
   slug,
 } from "@/components/templates/christmas-together/schema";
-import type { Template } from "@/components/editor/fields";
+import { fieldError, type Template } from "@/components/editor/fields";
 import { ensurePhoto, photoOwner, validatePhoto } from "@/lib/media/r2";
 import { RequestError } from "./access";
 
@@ -84,6 +84,8 @@ export async function giftData(
       .parse(data[field.name] ?? "");
     if (!partial && !value.trim())
       throw new RequestError(400, "Complete all gift fields.");
+    const error = fieldError(field, value);
+    if (error) throw new RequestError(400, error);
     if (field.type === "image" && value) photo(value);
     cleaned[field.name] = value;
   }

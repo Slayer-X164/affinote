@@ -15,6 +15,13 @@
       "when": 1798107179506,
       "tag": "0001_icy_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798275948342,
+      "tag": "0002_year_wrap_catalog",
+      "breakpoints": true
     }
   ]
 }

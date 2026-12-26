@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 
 export const componentMap = {
+  "year-wrap": dynamic(() => import("./year-wrap/YearWrap")),
   "envolope-letter": dynamic(
     () => import("@/components/templates/EnvolopeTemplate"),
   ),

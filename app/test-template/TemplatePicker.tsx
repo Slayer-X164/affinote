@@ -8,6 +8,7 @@ const visibilityKey = "affinote:test-template:show-picker";
 const selectionKey = "affinote:test-template:selected";
 
 const templates = [
+  { name: "Year Wrap", Component: dynamic(() => import("@/components/templates/year-wrap/YearWrap"), { ssr: false }) },
   { name: "A Christmas Together", Component: dynamic(() => import("@/components/templates/christmas-together/ChristmasGame"), { ssr: false }) },
   { name: "Happy Couples Day", Component: dynamic(() => import("@/components/templates/CouplesDay"), { ssr: false }) },
   { name: "Happy Girlfriend Day", Component: dynamic(() => import("@/components/templates/HappyGirlfriendDay"), { ssr: false }) },
